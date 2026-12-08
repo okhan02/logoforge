@@ -1,0 +1,13 @@
+{
+  "name": "logoforge",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "typecheck": "npm run typecheck --workspace=@logoforge/logo-engine",
+    "test": "npm run test --workspace=@logoforge/logo-engine",
+    "build": "npm run build --workspace=@logoforge/logo-engine",
+    "preview:engine": "npm run preview --workspace=@logoforge/logo-engine"
+  }
+}

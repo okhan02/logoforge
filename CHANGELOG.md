@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.2.0] — 2026-12-08
+
+### Added
+- Created monorepo npm workspaces setup (`package.json`) and strict TypeScript package `@logoforge/logo-engine` (`packages/logo-engine`) with zero runtime dependencies.
+- Added strict `LogoConfig` schema, `normalizeLogoConfig`, and SVG/XML XSS sanitizer (`escapeXmlText`, `sanitizeSvgId`, `sanitizeHexColor`, `sanitizeBrandText`, `assertSafeSvgOutput`).
+- Added Color Engine with Hex/RGB/RGBA/HSL/CMYK conversions, WCAG 2.1 contrast checking, Monochrome/Analogous/Complementary/Gradient generators, and 10 curated Color Psychology & 16-Bit presets.
+- Added free SIL OFL / MIT font catalog and built-in 5×7 bitmap pixel font (`A–Z`, `a–z`, `0–9`, common symbols).
+- Added 12 scalable vector icons and 6 multi-tone 16×16 pixel icons.
+- Added Vector & 16-Bit Pixel SVG renderers supporting all 6 Logo Types, 7 SVG Styles, 3 Responsive Lockups (`horizontal`, `stacked`, `icon-only`), Light/Dark variants, and Clear Space padding.
+- Added zero-dependency 3D Voxel Mesh generator and HTML5 Canvas 2D renderer with depth `1–3`, 6-neighbor hidden-face culling, directional shading, procedural textures, and click-and-drag 3D orbit controls.
+- Added Scalability & Legibility Analyzer (`analyzeLogoUsability`) for `16px`/`32px` favicon checks and WCAG contrast scoring.
+- Added `guides/ADDING_LOGO_STYLES_AND_ICONS.md` (linked in `AGENTS.md`), Vitest unit test suite (6 files, 18 tests), and self-contained `file://`-safe visual preview (`packages/logo-engine/preview/index.html`).
+
 ## [0.1.0] — 2026-12-08
 
 ### Added

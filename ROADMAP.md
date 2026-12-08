@@ -11,14 +11,14 @@
 - [x] Author all 6 reusable playbooks in `guides/`
 - [x] Set up `desktop` (`E:\logoforge\desktop`) and `website` (`E:\logoforge\website`) Git worktrees
 
-## v0.2.0 — Shared Logo Engine (`packages/logo-engine`) *(Next)*
-- [ ] Implement all 6 Logo Types (Combination Mark, Wordmark, Lettermark, Pictorial Mark, Abstract Mark, Emblem)
-- [ ] Implement all Logo Styles (Minimalist/Flat, Geometric, Line Art/Monoline, Gradient/Modern Tech, 3D/Isometric, Vintage/Retro, **16-Bit Pixel Art SVG**, **3D Voxel Canvas**)
-- [ ] Integrate free typography (Sans-Serif, Serif, Display/Custom, Script + built-in Bitmap Pixel Font)
-- [ ] Build Color Engine (Palettes, Monochrome, Analogous, Complementary, Gradients, Color Psychology presets, Hex/RGB/RGBA/CMYK conversions)
-- [ ] Support Responsive Lockups (Horizontal, Stacked, Icon-Only), Light/Dark variants, and Clear Space rules
+## v0.2.0 — Shared Logo Engine (`packages/logo-engine`) *(Completed)*
+- [x] Implement all 6 Logo Types (Combination Mark, Wordmark, Lettermark, Pictorial Mark, Abstract Mark, Emblem)
+- [x] Implement all Logo Styles (Minimalist/Flat, Geometric, Line Art/Monoline, Gradient/Modern Tech, 3D/Isometric, Vintage/Retro, **16-Bit Pixel Art SVG**, **3D Voxel Canvas**)
+- [x] Integrate free typography (Sans-Serif, Serif, Display/Custom, Script + built-in Bitmap Pixel Font)
+- [x] Build Color Engine (Palettes, Monochrome, Analogous, Complementary, Gradients, Color Psychology presets, Hex/RGB/RGBA/CMYK conversions)
+- [x] Support Responsive Lockups (Horizontal, Stacked, Icon-Only), Light/Dark variants, and Clear Space rules
 
-## v0.3.0 — Desktop App Live Visual Studio (`desktop/` worktree)
+## v0.3.0 — Desktop App Live Visual Studio (`desktop/` worktree) *(Next)*
 - [ ] Scaffold Tauri v2 + React + TypeScript + Tailwind CSS desktop app
 - [ ] Implement dark-navy modern studio UI (`#081024` preview stage, crisp cards, live sliders, preset buttons)
 - [ ] Build Live Preview Stage with background switchers (Dark Grid, Light, Checker, Transparent), size presets (`16px` favicon check up to `380px+`), and 3D orbit controls for voxel/3D modes

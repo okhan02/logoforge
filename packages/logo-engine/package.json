@@ -1,0 +1,25 @@
+{
+  "name": "@logoforge/logo-engine",
+  "version": "0.2.0",
+  "description": "Zero-dependency offline SVG, 16-bit Pixel, and 3D Voxel logo generation engine for LogoForge.",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "preview": "node scripts/generate-preview.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.0",
+    "vitest": "^3.1.0"
+  }
+}

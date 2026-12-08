@@ -84,6 +84,7 @@ Before writing any code, creating files, or running modifying commands:
 ## 6. Linked Playbooks (`guides/`)
 - [Git Workflow & Worktrees](guides/GIT_WORKFLOW_AND_WORKTREES.md) — Branching and worktree rules across `main`, `desktop`, and `website`.
 - [Logo Engine Specification](guides/LOGO_ENGINE_SPEC.md) — Full spec for logo types, styles, typography, color engine, animations, exports, and offline code.
+- [Adding Logo Styles & Icons](guides/ADDING_LOGO_STYLES_AND_ICONS.md) — Playbook for extending vector icons, pixel icons, and rendering styles.
 - [UI/UX Design System](guides/UI_UX_DESIGN_SYSTEM.md) — Dark-navy studio UI standards, preview stage controls, and accessibility rules.
 - [Security & Patches](guides/SECURITY_AND_PATCHES.md) — Sanitization, dependency audits, Tauri sandbox rules, and patch checklist.
 - [Announcements & Releases](guides/ANNOUNCEMENTS_AND_RELEASES.md) — How approved updates and security patches are published on the website.
