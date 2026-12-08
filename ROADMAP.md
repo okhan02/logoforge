@@ -1,0 +1,56 @@
+# LogoForge Roadmap
+
+> **Approval Rule:** Every version below requires **Owner Review & Explicit Approval** before committing, pushing, merging, or publishing website announcements.
+
+---
+
+## v0.1.0 — Foundation & Workspace Setup *(Active)*
+- [ ] Create local project structure at `E:\logoforge\main`
+- [ ] Initialize Git on `main` and connect public GitHub repo `logoforge`
+- [ ] Author core governance files (`AGENTS.md`, `README.md`, `ROADMAP.md`, `PROGRESS.md`, `SECURITY.md`, `.gitignore`)
+- [ ] Author all 6 reusable playbooks in `guides/`
+- [ ] Set up `desktop` (`E:\logoforge\desktop`) and `website` (`E:\logoforge\website`) Git worktrees
+
+## v0.2.0 — Shared Logo Engine (`packages/logo-engine`)
+- [ ] Implement all 6 Logo Types (Combination Mark, Wordmark, Lettermark, Pictorial Mark, Abstract Mark, Emblem)
+- [ ] Implement all Logo Styles (Minimalist/Flat, Geometric, Line Art/Monoline, Gradient/Modern Tech, 3D/Isometric, Vintage/Retro, **16-Bit Pixel Art SVG**, **3D Voxel Canvas**)
+- [ ] Integrate free typography (Sans-Serif, Serif, Display/Custom, Script + built-in Bitmap Pixel Font)
+- [ ] Build Color Engine (Palettes, Monochrome, Analogous, Complementary, Gradients, Color Psychology presets, Hex/RGB/RGBA/CMYK conversions)
+- [ ] Support Responsive Lockups (Horizontal, Stacked, Icon-Only), Light/Dark variants, and Clear Space rules
+
+## v0.3.0 — Desktop App Live Visual Studio (`desktop/` worktree)
+- [ ] Scaffold Tauri v2 + React + TypeScript + Tailwind CSS desktop app
+- [ ] Implement dark-navy modern studio UI (`#081024` preview stage, crisp cards, live sliders, preset buttons)
+- [ ] Build Live Preview Stage with background switchers (Dark Grid, Light, Checker, Transparent), size presets (`16px` favicon check up to `380px+`), and 3D orbit controls for voxel/3D modes
+- [ ] Build Guided "No-Idea Wizard" for users who need help choosing a logo style
+- [ ] Complete Static Mode live customization
+
+## v0.4.0 — Animation Modes & Live Offline Code Generator
+- [ ] Implement pure-CSS SVG and HTML5 Canvas Animation Modes (Idle/Float, Build/Reveal, Showcase/Turntable, Interactive Hover, Speed Slider, `prefers-reduced-motion`)
+- [ ] Build live-updating, zero-dependency, 100% offline Code Exporter with one-click Copy & Download:
+  - Standalone SVG
+  - Standalone HTML/JS
+  - React/JSX
+  - Vue
+  - Desktop App embeds (Tauri, Electron, Qt WebView)
+
+## v0.5.0 — Complete Deliverables & Brand Kit Exporter
+- [ ] Vector exports: SVG, Vector PDF, EPS/AI-compatible vector
+- [ ] Raster exports: Transparent PNG, WebP, JPG, multi-size `favicon.ico`
+- [ ] Screen & UI Assets: App Icons (iOS/Android/Desktop), Social Media Avatars, Light/Dark variants
+- [ ] Auto-generated Brand Style Guide (Hex/RGB/CMYK specs, spacing, typography, usage rules)
+
+## v0.6.0 — Official Website & Update Announcements (`website/` worktree)
+- [ ] Scaffold Astro + Tailwind CSS site configured for GitHub Pages
+- [ ] Build public showcase and Desktop App download pages
+- [ ] Build dedicated Release Notes & Security Patch Announcements page
+
+## v0.7.0 — Security Hardening & Automated CI/CD
+- [ ] Enforce output code sanitization (XSS prevention) across all exporters
+- [ ] Configure GitHub Actions for linting, testing, and checksummed releases
+- [ ] Enable Dependabot and CodeQL security scanning
+
+## v1.0.0 — Full Public Release & Mobile App Expansion
+- [ ] Final QA, accessibility audit, and documentation review
+- [ ] Public v1.0.0 release announcement
+- [ ] Plan and initialize Mobile App expansion
