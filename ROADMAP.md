@@ -4,14 +4,14 @@
 
 ---
 
-## v0.1.0 — Foundation & Workspace Setup *(Active)*
-- [ ] Create local project structure at `E:\logoforge\main`
-- [ ] Initialize Git on `main` and connect public GitHub repo `logoforge`
-- [ ] Author core governance files (`AGENTS.md`, `README.md`, `ROADMAP.md`, `PROGRESS.md`, `SECURITY.md`, `.gitignore`)
-- [ ] Author all 6 reusable playbooks in `guides/`
-- [ ] Set up `desktop` (`E:\logoforge\desktop`) and `website` (`E:\logoforge\website`) Git worktrees
+## v0.1.0 — Foundation & Workspace Setup *(Completed)*
+- [x] Create local project structure at `E:\logoforge\main`
+- [x] Initialize Git on `main` and connect public GitHub repo `logoforge`
+- [x] Author core governance files (`PROJECT_INSTRUCTIONS.md`, `AGENTS.md`, `README.md`, `ROADMAP.md`, `PROGRESS.md`, `SECURITY.md`, `LICENSE`, `CHANGELOG.md`, `.gitignore`)
+- [x] Author all 6 reusable playbooks in `guides/`
+- [x] Set up `desktop` (`E:\logoforge\desktop`) and `website` (`E:\logoforge\website`) Git worktrees
 
-## v0.2.0 — Shared Logo Engine (`packages/logo-engine`)
+## v0.2.0 — Shared Logo Engine (`packages/logo-engine`) *(Next)*
 - [ ] Implement all 6 Logo Types (Combination Mark, Wordmark, Lettermark, Pictorial Mark, Abstract Mark, Emblem)
 - [ ] Implement all Logo Styles (Minimalist/Flat, Geometric, Line Art/Monoline, Gradient/Modern Tech, 3D/Isometric, Vintage/Retro, **16-Bit Pixel Art SVG**, **3D Voxel Canvas**)
 - [ ] Integrate free typography (Sans-Serif, Serif, Display/Custom, Script + built-in Bitmap Pixel Font)
