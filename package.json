@@ -2,12 +2,14 @@
   "name": "logoforge",
   "private": true,
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "apps/*"
   ],
   "scripts": {
-    "typecheck": "npm run typecheck --workspace=@logoforge/logo-engine",
-    "test": "npm run test --workspace=@logoforge/logo-engine",
-    "build": "npm run build --workspace=@logoforge/logo-engine",
+    "dev:desktop": "npm run dev --workspace=@logoforge/desktop",
+    "typecheck": "npm run typecheck --workspace=@logoforge/logo-engine && npm run typecheck --workspace=@logoforge/desktop",
+    "test": "npm run test --workspace=@logoforge/logo-engine && npm run test --workspace=@logoforge/desktop",
+    "build": "npm run build --workspace=@logoforge/logo-engine && npm run build --workspace=@logoforge/desktop",
     "preview:engine": "npm run preview --workspace=@logoforge/logo-engine"
   }
 }

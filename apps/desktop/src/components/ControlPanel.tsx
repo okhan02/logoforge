@@ -1,0 +1,450 @@
+import {
+  COLOR_PRESETS,
+  FONT_CATALOG,
+  PIXEL_ICONS,
+  VECTOR_ICONS,
+  generateAnalogousPalette,
+  generateComplementaryPalette,
+  generateMonochromePalette,
+  getColorReadout,
+  type LockupLayout,
+  type LogoConfig,
+  type LogoStyle,
+  type LogoType,
+  type VoxelTexture,
+} from '@logoforge/logo-engine';
+import { Tooltip } from './Tooltip';
+
+interface ControlPanelProps {
+  config: LogoConfig;
+  uiTheme: 'dark' | 'light';
+  onChange: (next: LogoConfig) => void;
+}
+
+const LOGO_TYPES: Array<{ id: LogoType; label: string }> = [
+  { id: 'combination', label: 'Combination' },
+  { id: 'wordmark', label: 'Wordmark' },
+  { id: 'lettermark', label: 'Lettermark' },
+  { id: 'pictorial', label: 'Pictorial' },
+  { id: 'abstract', label: 'Abstract' },
+  { id: 'emblem', label: 'Emblem' },
+];
+
+const LOGO_STYLES: Array<{ id: LogoStyle; label: string }> = [
+  { id: 'minimalist', label: 'Minimalist' },
+  { id: 'geometric', label: 'Geometric' },
+  { id: 'line-art', label: 'Line Art' },
+  { id: 'gradient', label: 'Gradient' },
+  { id: 'isometric-3d', label: '3D Isometric' },
+  { id: 'vintage', label: 'Vintage' },
+  { id: 'pixel-16bit', label: '16-Bit Pixel' },
+  { id: 'voxel-3d', label: '3D Voxel' },
+];
+
+const LOCKUPS: Array<{ id: LockupLayout; label: string }> = [
+  { id: 'horizontal', label: 'Horizontal' },
+  { id: 'stacked', label: 'Stacked' },
+  { id: 'icon-only', label: 'Icon-Only' },
+];
+
+const VOXEL_TEXTURES: Array<{ id: VoxelTexture; label: string }> = [
+  { id: 'solid', label: 'Solid' },
+  { id: 'brick', label: 'Brick' },
+  { id: 'grain', label: 'Grain' },
+  { id: 'circuit', label: 'Circuit' },
+];
+
+/**
+ * Left Studio Control Panel for Static Mode customization.
+ * Updates `LogoConfig` in real time so the Live Preview Stage reflects every change instantly.
+ */
+export function ControlPanel({ config, uiTheme, onChange }: ControlPanelProps) {
+  const isDark = uiTheme === 'dark';
+  const cardCls = isDark
+    ? 'rounded-xl border border-slate-800 bg-slate-900/70 p-3.5'
+    : 'rounded-xl border border-slate-200 bg-white p-3.5';
+  const inputCls = isDark
+    ? 'w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100 focus:border-sky-400 focus:outline-none'
+    : 'w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-900 focus:border-sky-500 focus:outline-none';
+  const pillBase = 'rounded-lg border px-2.5 py-1.5 text-xs font-medium transition';
+  const pillInactive = isDark
+    ? 'border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-500'
+    : 'border-slate-300 bg-slate-50 text-slate-700 hover:border-slate-400';
+  const pillActive = 'border-sky-400 bg-sky-500/20 text-sky-300 font-semibold';
+  const pillActiveLight = 'border-sky-600 bg-sky-50 text-sky-700 font-semibold';
+
+  const update = (patch: Partial<LogoConfig>) => onChange({ ...config, ...patch });
+  const updatePalette = (patch: Partial<LogoConfig['palette']>) =>
+    onChange({ ...config, palette: { ...config.palette, ...patch } });
+
+  const primaryReadout = getColorReadout(config.palette.primary);
+  const isPixelOrVoxel = config.style === 'pixel-16bit' || config.style === 'voxel-3d';
+
+  return (
+    <aside
+      className={`w-full shrink-0 space-y-3.5 overflow-y-auto border-r p-4 lg:w-[360px] ${
+        isDark ? 'border-slate-800 bg-[#0B132B]' : 'border-slate-200 bg-slate-50'
+      }`}
+    >
+      {/* 1. Brand Text */}
+      <div className={cardCls}>
+        <h2 className="mb-2.5 text-xs font-bold uppercase tracking-wider text-sky-400">
+          1. Brand Text
+        </h2>
+        <div className="grid grid-cols-2 gap-2">
+          <label className="block text-[11px]">
+            <span className="mb-1 block text-slate-400">Primary Name</span>
+            <input
+              type="text"
+              value={config.brandName}
+              maxLength={32}
+              onChange={(e) => update({ brandName: e.target.value })}
+              className={inputCls}
+            />
+          </label>
+          <label className="block text-[11px]">
+            <span className="mb-1 block text-slate-400">Accent Word</span>
+            <input
+              type="text"
+              value={config.brandAccent}
+              maxLength={24}
+              onChange={(e) => update({ brandAccent: e.target.value })}
+              className={inputCls}
+            />
+          </label>
+        </div>
+        <label className="mt-2 block text-[11px]">
+          <span className="mb-1 block text-slate-400">Tagline (Optional)</span>
+          <input
+            type="text"
+            value={config.tagline}
+            maxLength={48}
+            onChange={(e) => update({ tagline: e.target.value })}
+            className={inputCls}
+          />
+        </label>
+      </div>
+
+      {/* 2. Logo Type & Style */}
+      <div className={cardCls}>
+        <div className="mb-2 flex items-center text-xs font-bold uppercase tracking-wider text-sky-400">
+          <span>2. Logo Type &amp; Style</span>
+          <Tooltip
+            label="Logo Type vs. Style"
+            explanation="Type controls the structure (Wordmark = text only, Combination = icon + text). Style controls the visual look (Flat, 16-Bit Pixel, or 3D Voxel)."
+          />
+        </div>
+
+        <p className="mb-1.5 text-[11px] text-slate-400">Logo Type (6)</p>
+        <div className="grid grid-cols-3 gap-1.5">
+          {LOGO_TYPES.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => update({ logoType: t.id })}
+              className={`${pillBase} ${
+                config.logoType === t.id ? (isDark ? pillActive : pillActiveLight) : pillInactive
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        <p className="mb-1.5 mt-3 text-[11px] text-slate-400">Visual Style (8)</p>
+        <div className="grid grid-cols-2 gap-1.5">
+          {LOGO_STYLES.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => update({ style: s.id })}
+              className={`${pillBase} ${
+                config.style === s.id ? (isDark ? pillActive : pillActiveLight) : pillInactive
+              }`}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* 3. Conditional 16-Bit Pixel & 3D Voxel Controls */}
+      {isPixelOrVoxel && (
+        <div className={cardCls}>
+          <div className="mb-2 flex items-center text-xs font-bold uppercase tracking-wider text-amber-400">
+            <span>{config.style === 'voxel-3d' ? '3D Voxel Controls' : '16-Bit Pixel Controls'}</span>
+            <Tooltip
+              label="Voxel Depth & 16-Bit Crisp Edges"
+              explanation="Depth controls how thick the 3D blocks are (1–3). Pixel Outline and Bevel add classic retro arcade highlights."
+            />
+          </div>
+
+          {config.style === 'pixel-16bit' && (
+            <div className="flex gap-3 text-xs">
+              <label className="flex items-center gap-1.5">
+                <input
+                  type="checkbox"
+                  checked={config.pixelOutline}
+                  onChange={(e) => update({ pixelOutline: e.target.checked })}
+                />
+                1px Outline
+              </label>
+              <label className="flex items-center gap-1.5">
+                <input
+                  type="checkbox"
+                  checked={config.pixelBevel}
+                  onChange={(e) => update({ pixelBevel: e.target.checked })}
+                />
+                16-Bit Bevel
+              </label>
+            </div>
+          )}
+
+          {config.style === 'voxel-3d' && (
+            <div className="space-y-2.5">
+              <label className="block text-[11px]">
+                <span className="mb-1 flex justify-between text-slate-400">
+                  <span>Block Depth</span>
+                  <strong className="text-sky-400">{config.voxelDepth}</strong>
+                </span>
+                <input
+                  type="range"
+                  min={1}
+                  max={3}
+                  step={1}
+                  value={config.voxelDepth}
+                  onChange={(e) =>
+                    update({ voxelDepth: Number(e.target.value) as 1 | 2 | 3 })
+                  }
+                  className="w-full accent-sky-400"
+                />
+              </label>
+
+              <div>
+                <p className="mb-1 text-[11px] text-slate-400">Procedural Block Texture</p>
+                <div className="grid grid-cols-4 gap-1.5">
+                  {VOXEL_TEXTURES.map((tex) => (
+                    <button
+                      key={tex.id}
+                      type="button"
+                      onClick={() => update({ voxelTexture: tex.id })}
+                      className={`${pillBase} ${
+                        config.voxelTexture === tex.id
+                          ? isDark
+                            ? pillActive
+                            : pillActiveLight
+                          : pillInactive
+                      }`}
+                    >
+                      {tex.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* 4. Icon, Font & Responsive Lockup */}
+      <div className={cardCls}>
+        <div className="mb-2 flex items-center text-xs font-bold uppercase tracking-wider text-sky-400">
+          <span>3. Icon, Font &amp; Lockup</span>
+          <Tooltip
+            label="Responsive Lockup & Clear Space"
+            explanation="Lockup arranges your icon and text (Horizontal for headers, Stacked for cards, Icon-Only for favicons). Clear Space keeps breathing room around the logo."
+          />
+        </div>
+
+        <div className="grid grid-cols-2 gap-2">
+          <label className="block text-[11px]">
+            <span className="mb-1 block text-slate-400">
+              {isPixelOrVoxel ? 'Pixel Symbol' : 'Vector Symbol'}
+            </span>
+            {isPixelOrVoxel ? (
+              <select
+                value={config.pixelIconId}
+                onChange={(e) => update({ pixelIconId: e.target.value })}
+                className={inputCls}
+              >
+                {PIXEL_ICONS.map((icon) => (
+                  <option key={icon.id} value={icon.id}>
+                    {icon.name}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <select
+                value={config.iconId}
+                onChange={(e) => update({ iconId: e.target.value })}
+                className={inputCls}
+              >
+                {VECTOR_ICONS.map((icon) => (
+                  <option key={icon.id} value={icon.id}>
+                    {icon.name}
+                  </option>
+                ))}
+              </select>
+            )}
+          </label>
+
+          <label className="block text-[11px]">
+            <span className="mb-1 block text-slate-400">Free Font</span>
+            <select
+              value={config.fontId}
+              onChange={(e) => update({ fontId: e.target.value })}
+              className={inputCls}
+            >
+              {FONT_CATALOG.map((font) => (
+                <option key={font.id} value={font.id}>
+                  {font.name} ({font.category})
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        <p className="mb-1.5 mt-2.5 text-[11px] text-slate-400">Lockup Layout</p>
+        <div className="grid grid-cols-3 gap-1.5">
+          {LOCKUPS.map((l) => (
+            <button
+              key={l.id}
+              type="button"
+              onClick={() => update({ lockup: l.id })}
+              className={`${pillBase} ${
+                config.lockup === l.id ? (isDark ? pillActive : pillActiveLight) : pillInactive
+              }`}
+            >
+              {l.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-3 grid grid-cols-2 gap-3">
+          <label className="block text-[11px]">
+            <span className="mb-1 flex justify-between text-slate-400">
+              <span>Clear Space</span>
+              <strong>{Math.round(config.clearSpaceRatio * 100)}%</strong>
+            </span>
+            <input
+              type="range"
+              min={0.1}
+              max={0.5}
+              step={0.05}
+              value={config.clearSpaceRatio}
+              onChange={(e) => update({ clearSpaceRatio: Number(e.target.value) })}
+              className="w-full accent-sky-400"
+            />
+          </label>
+
+          <label className="block text-[11px]">
+            <span className="mb-1 flex justify-between text-slate-400">
+              <span>Stroke Width</span>
+              <strong>{config.strokeWidth}px</strong>
+            </span>
+            <input
+              type="range"
+              min={1}
+              max={6}
+              step={0.5}
+              value={config.strokeWidth}
+              onChange={(e) => update({ strokeWidth: Number(e.target.value) })}
+              className="w-full accent-sky-400"
+            />
+          </label>
+        </div>
+      </div>
+
+      {/* 5. Color Engine */}
+      <div className={cardCls}>
+        <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-sky-400">
+          4. Color Engine
+        </h2>
+
+        <div className="grid grid-cols-3 gap-2 text-[11px]">
+          <label className="flex flex-col items-center gap-1 rounded-lg border border-slate-800 p-1.5">
+            <span className="text-slate-400">Primary</span>
+            <input
+              type="color"
+              value={config.palette.primary}
+              onChange={(e) => updatePalette({ primary: e.target.value.toUpperCase() })}
+              className="h-7 w-full cursor-pointer rounded border-0 bg-transparent"
+            />
+          </label>
+          <label className="flex flex-col items-center gap-1 rounded-lg border border-slate-800 p-1.5">
+            <span className="text-slate-400">Secondary</span>
+            <input
+              type="color"
+              value={config.palette.secondary}
+              onChange={(e) => updatePalette({ secondary: e.target.value.toUpperCase() })}
+              className="h-7 w-full cursor-pointer rounded border-0 bg-transparent"
+            />
+          </label>
+          <label className="flex flex-col items-center gap-1 rounded-lg border border-slate-800 p-1.5">
+            <span className="text-slate-400">Accent</span>
+            <input
+              type="color"
+              value={config.palette.accent}
+              onChange={(e) => updatePalette({ accent: e.target.value.toUpperCase() })}
+              className="h-7 w-full cursor-pointer rounded border-0 bg-transparent"
+            />
+          </label>
+        </div>
+
+        <p className="mb-1.5 mt-2.5 text-[11px] text-slate-400">Auto-Harmony</p>
+        <div className="grid grid-cols-3 gap-1.5">
+          <button
+            type="button"
+            onClick={() => update({ palette: generateMonochromePalette(config.palette.primary) })}
+            className={`${pillBase} ${pillInactive}`}
+          >
+            Mono
+          </button>
+          <button
+            type="button"
+            onClick={() => update({ palette: generateAnalogousPalette(config.palette.primary) })}
+            className={`${pillBase} ${pillInactive}`}
+          >
+            Analogous
+          </button>
+          <button
+            type="button"
+            onClick={() => update({ palette: generateComplementaryPalette(config.palette.primary) })}
+            className={`${pillBase} ${pillInactive}`}
+          >
+            Complement
+          </button>
+        </div>
+
+        <label className="mt-2.5 block text-[11px]">
+          <span className="mb-1 block text-slate-400">Color Psychology &amp; Studio Presets</span>
+          <select
+            value=""
+            onChange={(e) => {
+              const found = COLOR_PRESETS.find((p) => p.id === e.target.value);
+              if (found) update({ palette: found.palette });
+            }}
+            className={inputCls}
+          >
+            <option value="" disabled>
+              Choose a curated preset...
+            </option>
+            {COLOR_PRESETS.map((preset) => (
+              <option key={preset.id} value={preset.id}>
+                {preset.name} — {preset.psychologyTag}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <div className="mt-2.5 rounded-lg bg-slate-950/70 p-2 font-mono text-[10px] text-slate-300">
+          <div>HEX: {primaryReadout.hex}</div>
+          <div>
+            RGB: ({primaryReadout.rgb.r}, {primaryReadout.rgb.g}, {primaryReadout.rgb.b})
+          </div>
+          <div>CMYK: {primaryReadout.cmykString}</div>
+        </div>
+      </div>
+    </aside>
+  );
+}

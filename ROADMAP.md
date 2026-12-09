@@ -18,14 +18,14 @@
 - [x] Build Color Engine (Palettes, Monochrome, Analogous, Complementary, Gradients, Color Psychology presets, Hex/RGB/RGBA/CMYK conversions)
 - [x] Support Responsive Lockups (Horizontal, Stacked, Icon-Only), Light/Dark variants, and Clear Space rules
 
-## v0.3.0 — Desktop App Live Visual Studio (`desktop/` worktree) *(Next)*
-- [ ] Scaffold Tauri v2 + React + TypeScript + Tailwind CSS desktop app
-- [ ] Implement dark-navy modern studio UI (`#081024` preview stage, crisp cards, live sliders, preset buttons)
-- [ ] Build Live Preview Stage with background switchers (Dark Grid, Light, Checker, Transparent), size presets (`16px` favicon check up to `380px+`), and 3D orbit controls for voxel/3D modes
-- [ ] Build Guided "No-Idea Wizard" for users who need help choosing a logo style
-- [ ] Complete Static Mode live customization
+## v0.3.0 — Desktop App Live Visual Studio (`desktop/` worktree) *(Completed)*
+- [x] Scaffold Tauri v2 + React + TypeScript + Tailwind CSS desktop app
+- [x] Implement dark-navy modern studio UI (`#081024` preview stage, crisp cards, live sliders, preset buttons)
+- [x] Build Live Preview Stage with background switchers (Dark Grid, Light, Checker, Transparent), size presets (`16px` favicon check up to `380px+`), and 3D orbit controls for voxel/3D modes
+- [x] Build Guided "No-Idea Wizard" for users who need help choosing a logo style
+- [x] Complete Static Mode live customization
 
-## v0.4.0 — Animation Modes & Live Offline Code Generator
+## v0.4.0 — Animation Modes & Live Offline Code Generator *(Next)*
 - [ ] Implement pure-CSS SVG and HTML5 Canvas Animation Modes (Idle/Float, Build/Reveal, Showcase/Turntable, Interactive Hover, Speed Slider, `prefers-reduced-motion`)
 - [ ] Build live-updating, zero-dependency, 100% offline Code Exporter with one-click Copy & Download:
   - Standalone SVG

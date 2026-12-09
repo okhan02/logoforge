@@ -1,0 +1,9 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "identifier": "default",
+  "description": "Strict least-privilege capabilities for LogoForge Studio (no shell, fs, or network access).",
+  "windows": ["main"],
+  "permissions": [
+    "core:default"
+  ]
+}

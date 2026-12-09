@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.3.0] — 2026-12-10
+
+### Added
+- Configured npm workspaces (`apps/*`) and scaffolded `apps/desktop` (`@logoforge/desktop`) with Vite, React 19, TypeScript (strict), and Tailwind CSS v4.
+- Added least-privilege Tauri v2 native shell configuration (`apps/desktop/src-tauri/`) with `core:default` capabilities and strict CSP headers.
+- Built the Live Visual Studio UI (`StudioHeader`, `ControlPanel`, `PreviewStage`, `VoxelViewport`, `UsabilityStrip`, `Tooltip`) supporting all 6 Logo Types, all 8 Styles, interactive 3D Voxel orbit controls, `Dark Grid` / `Light` / `Checker` / `Transparent` stage switchers, `16px`–`380px` size presets, real-time 0–100 Usability Score, Light vs. Dark cards, and 16px Browser Tab Favicon preview.
+- Built the 4-step Guided "No-Idea Wizard" (`NoIdeaWizard` + `wizardRecommendations.ts`) generating 3 tailored live-rendered designs.
+- Added `guides/DESKTOP_APP_DEVELOPMENT.md` (linked in `AGENTS.md`) and Vitest unit tests (`apps/desktop/tests/wizard.test.ts`).
+
 ## [0.2.0] — 2026-12-08
 
 ### Added
