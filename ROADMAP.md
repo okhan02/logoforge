@@ -25,16 +25,16 @@
 - [x] Build Guided "No-Idea Wizard" for users who need help choosing a logo style
 - [x] Complete Static Mode live customization
 
-## v0.4.0 — Animation Modes & Live Offline Code Generator *(Next)*
-- [ ] Implement pure-CSS SVG and HTML5 Canvas Animation Modes (Idle/Float, Build/Reveal, Showcase/Turntable, Interactive Hover, Speed Slider, `prefers-reduced-motion`)
-- [ ] Build live-updating, zero-dependency, 100% offline Code Exporter with one-click Copy & Download:
+## v0.4.0 — Animation Modes & Live Offline Code Generator *(Completed)*
+- [x] Implement pure-CSS SVG and HTML5 Canvas Animation Modes (Idle/Float, Build/Reveal, Showcase/Turntable, Interactive Hover, Speed Slider, `prefers-reduced-motion`)
+- [x] Build live-updating, zero-dependency, 100% offline Code Exporter with one-click Copy & Download:
   - Standalone SVG
   - Standalone HTML/JS
   - React/JSX
   - Vue
   - Desktop App embeds (Tauri, Electron, Qt WebView)
 
-## v0.5.0 — Complete Deliverables & Brand Kit Exporter
+## v0.5.0 — Complete Deliverables & Brand Kit Exporter *(Next)*
 - [ ] Vector exports: SVG, Vector PDF, EPS/AI-compatible vector
 - [ ] Raster exports: Transparent PNG, WebP, JPG, multi-size `favicon.ico`
 - [ ] Screen & UI Assets: App Icons (iOS/Android/Desktop), Social Media Avatars, Light/Dark variants

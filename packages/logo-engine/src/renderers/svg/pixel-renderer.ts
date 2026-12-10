@@ -6,9 +6,10 @@
  * 16-bit top-left highlight / bottom-right shadow bevels.
  */
 
+import { buildSvgAnimationMarkup } from '../../animations/svg-css.js';
 import { shiftHexLightness } from '../../colors/conversions.js';
 import { getPixelIconById } from '../../icons/pixel-icons.js';
-import { assertSafeSvgOutput } from '../../security/sanitizer.js';
+import { assertSafeSvgOutput, escapeXmlText } from '../../security/sanitizer.js';
 import { textToPixelGrid } from '../../typography/pixel-font.js';
 import type { LogoConfig, SvgRenderResult } from '../../types/logo.js';
 
@@ -355,12 +356,20 @@ export function renderPixelLogoSvg(config: LogoConfig): SvgRenderResult {
   const clearSpacePx = Math.max(8, Math.round(Math.min(contentWidth, contentHeight) * config.clearSpaceRatio));
   const totalWidth = contentWidth + clearSpacePx * 2;
   const totalHeight = contentHeight + clearSpacePx * 2;
+  const anim = buildSvgAnimationMarkup(config, totalWidth, totalHeight);
+  const rootClassAttr = anim.rootClass ? ` class="${anim.rootClass}"` : '';
+  const artGroupOpen = anim.artClass
+    ? `<g class="${anim.artClass}"><g transform="translate(${clearSpacePx}, ${clearSpacePx})">`
+    : `<g transform="translate(${clearSpacePx}, ${clearSpacePx})">`;
+  const artGroupClose = anim.artClass ? '</g></g>' : '</g>';
 
   const svg = [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalWidth} ${totalHeight}" width="${totalWidth}" height="${totalHeight}" shape-rendering="crispEdges" role="img" aria-label="${config.brandName}">`,
-    `<g transform="translate(${clearSpacePx}, ${clearSpacePx})">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalWidth} ${totalHeight}" width="${totalWidth}" height="${totalHeight}"${rootClassAttr} shape-rendering="crispEdges" role="img" aria-label="${escapeXmlText(config.brandName)}">`,
+    anim.styleBlock,
+    artGroupOpen,
     ...bodyParts,
-    '</g>',
+    artGroupClose,
+    anim.overlayMarkup,
     '</svg>',
   ].join('');
 

@@ -21,23 +21,38 @@ export function UsabilityStrip({ config, uiTheme }: UsabilityStripProps) {
 
   const report = useMemo(() => analyzeLogoUsability(config), [config]);
 
-  const darkVariant = useMemo(
-    () => renderLogoSvg({ ...config, idPrefix: `${config.idPrefix}-cmp-dark`, theme: 'dark' }),
+  const previewConfig = useMemo<LogoConfig>(
+    () =>
+      config.style === 'voxel-3d'
+        ? {
+            ...config,
+            style: 'pixel-16bit',
+            animation: { ...config.animation, enabled: false },
+          }
+        : {
+            ...config,
+            animation: { ...config.animation, enabled: false },
+          },
     [config],
   );
+
+  const darkVariant = useMemo(
+    () => renderLogoSvg({ ...previewConfig, idPrefix: `${config.idPrefix}-cmp-dark`, theme: 'dark' }),
+    [previewConfig, config.idPrefix],
+  );
   const lightVariant = useMemo(
-    () => renderLogoSvg({ ...config, idPrefix: `${config.idPrefix}-cmp-light`, theme: 'light' }),
-    [config],
+    () => renderLogoSvg({ ...previewConfig, idPrefix: `${config.idPrefix}-cmp-light`, theme: 'light' }),
+    [previewConfig, config.idPrefix],
   );
   const faviconVariant = useMemo(
     () =>
       renderLogoSvg({
-        ...config,
+        ...previewConfig,
         idPrefix: `${config.idPrefix}-fav16`,
         lockup: 'icon-only',
         theme: 'dark',
       }),
-    [config],
+    [previewConfig, config.idPrefix],
   );
 
   const badgeStyles =
@@ -49,7 +64,7 @@ export function UsabilityStrip({ config, uiTheme }: UsabilityStripProps) {
 
   return (
     <section
-      className={`grid grid-cols-1 gap-4 border-t p-4 lg:grid-cols-3 ${
+      className={`grid w-full min-w-0 max-w-full grid-cols-1 gap-4 border-t p-4 lg:grid-cols-3 ${
         isDark ? 'border-slate-800 bg-[#0B132B]' : 'border-slate-200 bg-slate-50'
       }`}
     >

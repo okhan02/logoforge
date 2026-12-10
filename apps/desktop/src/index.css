@@ -3,8 +3,15 @@
 /*
  * LogoForge Studio Visual Theme Helpers
  * Defines the dark-navy studio grid, checkerboard transparency pattern,
- * and reduced-motion accessibility rule.
+ * viewport overflow lock, and reduced-motion accessibility rule.
  */
+
+html,
+body,
+#root {
+  max-width: 100%;
+  overflow-x: hidden;
+}
 
 .stage-dark-grid {
   background-color: #081024;
@@ -29,6 +36,46 @@
   background-color: transparent;
   background-image: radial-gradient(rgba(148, 163, 184, 0.25) 1px, transparent 1px);
   background-size: 16px 16px;
+}
+
+/* Studio-themed scrollbars for Code Exporter */
+.code-scroll-dark {
+  scrollbar-width: thin;
+  scrollbar-color: #334155 #020617;
+}
+.code-scroll-dark::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.code-scroll-dark::-webkit-scrollbar-track {
+  background: #020617;
+}
+.code-scroll-dark::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 9999px;
+}
+.code-scroll-dark::-webkit-scrollbar-thumb:hover {
+  background: #38bdf8;
+}
+
+.code-scroll-light {
+  scrollbar-width: thin;
+  scrollbar-color: #94a3b8 #f1f5f9;
+}
+.code-scroll-light::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.code-scroll-light::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+.code-scroll-light::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 9999px;
+}
+
+.studio-checkbox-dark {
+  color-scheme: dark;
 }
 
 @media (prefers-reduced-motion: reduce) {

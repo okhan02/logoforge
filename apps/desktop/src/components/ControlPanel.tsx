@@ -5,6 +5,7 @@ import {
   VECTOR_ICONS,
   generateAnalogousPalette,
   generateComplementaryPalette,
+  generateGradientStops,
   generateMonochromePalette,
   getColorReadout,
   type LockupLayout,
@@ -13,12 +14,14 @@ import {
   type LogoType,
   type VoxelTexture,
 } from '@logoforge/logo-engine';
+import { AnimationPanel } from './AnimationPanel';
 import { Tooltip } from './Tooltip';
 
 interface ControlPanelProps {
   config: LogoConfig;
   uiTheme: 'dark' | 'light';
   onChange: (next: LogoConfig) => void;
+  onReplayBuild: () => void;
 }
 
 const LOGO_TYPES: Array<{ id: LogoType; label: string }> = [
@@ -58,7 +61,7 @@ const VOXEL_TEXTURES: Array<{ id: VoxelTexture; label: string }> = [
  * Left Studio Control Panel for Static Mode customization.
  * Updates `LogoConfig` in real time so the Live Preview Stage reflects every change instantly.
  */
-export function ControlPanel({ config, uiTheme, onChange }: ControlPanelProps) {
+export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: ControlPanelProps) {
   const isDark = uiTheme === 'dark';
   const cardCls = isDark
     ? 'rounded-xl border border-slate-800 bg-slate-900/70 p-3.5'
@@ -86,6 +89,16 @@ export function ControlPanel({ config, uiTheme, onChange }: ControlPanelProps) {
         isDark ? 'border-slate-800 bg-[#0B132B]' : 'border-slate-200 bg-slate-50'
       }`}
     >
+      {config.animation.enabled && (
+        <AnimationPanel
+          animation={config.animation}
+          style={config.style}
+          uiTheme={uiTheme}
+          onChange={(animation) => update({ animation })}
+          onReplayBuild={onReplayBuild}
+        />
+      )}
+
       {/* 1. Brand Text */}
       <div className={cardCls}>
         <h2 className="mb-2.5 text-xs font-bold uppercase tracking-wider text-sky-400">
@@ -180,20 +193,26 @@ export function ControlPanel({ config, uiTheme, onChange }: ControlPanelProps) {
           </div>
 
           {config.style === 'pixel-16bit' && (
-            <div className="flex gap-3 text-xs">
-              <label className="flex items-center gap-1.5">
+            <div className="flex gap-4 text-xs">
+              <label className="flex cursor-pointer items-center gap-2">
                 <input
                   type="checkbox"
                   checked={config.pixelOutline}
                   onChange={(e) => update({ pixelOutline: e.target.checked })}
+                  className={`h-4 w-4 cursor-pointer rounded accent-sky-400 ${
+                    isDark ? 'studio-checkbox-dark' : ''
+                  }`}
                 />
                 1px Outline
               </label>
-              <label className="flex items-center gap-1.5">
+              <label className="flex cursor-pointer items-center gap-2">
                 <input
                   type="checkbox"
                   checked={config.pixelBevel}
                   onChange={(e) => update({ pixelBevel: e.target.checked })}
+                  className={`h-4 w-4 cursor-pointer rounded accent-sky-400 ${
+                    isDark ? 'studio-checkbox-dark' : ''
+                  }`}
                 />
                 16-Bit Bevel
               </label>
@@ -320,6 +339,22 @@ export function ControlPanel({ config, uiTheme, onChange }: ControlPanelProps) {
           ))}
         </div>
 
+        <p className="mb-1.5 mt-2.5 text-[11px] text-slate-400">Logo Theme Variant</p>
+        <div className="grid grid-cols-2 gap-1.5">
+          {(['dark', 'light'] as const).map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => update({ theme: t })}
+              className={`${pillBase} ${
+                config.theme === t ? (isDark ? pillActive : pillActiveLight) : pillInactive
+              }`}
+            >
+              {t === 'dark' ? 'Dark Background' : 'Light Background'}
+            </button>
+          ))}
+        </div>
+
         <div className="mt-3 grid grid-cols-2 gap-3">
           <label className="block text-[11px]">
             <span className="mb-1 flex justify-between text-slate-400">
@@ -392,7 +427,7 @@ export function ControlPanel({ config, uiTheme, onChange }: ControlPanelProps) {
         </div>
 
         <p className="mb-1.5 mt-2.5 text-[11px] text-slate-400">Auto-Harmony</p>
-        <div className="grid grid-cols-3 gap-1.5">
+        <div className="grid grid-cols-4 gap-1.5">
           <button
             type="button"
             onClick={() => update({ palette: generateMonochromePalette(config.palette.primary) })}
@@ -405,14 +440,32 @@ export function ControlPanel({ config, uiTheme, onChange }: ControlPanelProps) {
             onClick={() => update({ palette: generateAnalogousPalette(config.palette.primary) })}
             className={`${pillBase} ${pillInactive}`}
           >
-            Analogous
+            Analog
           </button>
           <button
             type="button"
             onClick={() => update({ palette: generateComplementaryPalette(config.palette.primary) })}
             className={`${pillBase} ${pillInactive}`}
           >
-            Complement
+            Comp
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const stops = generateGradientStops(
+                config.palette.primary,
+                config.palette.accent,
+                3,
+              );
+              updatePalette({
+                primary: stops[0] ?? config.palette.primary,
+                secondary: stops[1] ?? config.palette.secondary,
+                accent: stops[2] ?? config.palette.accent,
+              });
+            }}
+            className={`${pillBase} ${pillInactive}`}
+          >
+            Gradient
           </button>
         </div>
 

@@ -1,0 +1,98 @@
+import { describe, expect, it } from 'vitest';
+import {
+  assertSafeSvgOutput,
+  exportLogoCode,
+  type CodeExportFormat,
+} from '../src/index.js';
+
+const ALL_FORMATS: CodeExportFormat[] = [
+  'svg',
+  'html',
+  'react',
+  'vue',
+  'desktop-tauri',
+  'desktop-electron',
+  'desktop-qt',
+];
+
+describe('Live Offline Code Exporters', () => {
+  it('exports all 7 formats cleanly for animated SVG logos with zero external URLs', () => {
+    for (const format of ALL_FORMATS) {
+      const res = exportLogoCode(
+        {
+          brandName: 'NOVA',
+          brandAccent: 'FORGE',
+          style: 'gradient',
+          animation: { enabled: true, mode: 'idle', speed: 1, particles: true, loopBuild: false },
+        },
+        format,
+      );
+
+      expect(res.code.length).toBeGreaterThan(50);
+      const withoutSvgNs = res.code.replace(/http:\/\/www\.w3\.org\/2000\/svg/g, '');
+      expect(withoutSvgNs).not.toMatch(/https?:\/\//i);
+      if (format === 'svg') {
+        expect(assertSafeSvgOutput(res.code).safe).toBe(true);
+      }
+      if (format === 'html') {
+        expect(res.code).not.toContain('type="module"');
+      }
+    }
+  });
+
+  it('provides a crisp 16-Bit Pixel SVG fallback with note when exporting voxel-3d as svg', () => {
+    const res = exportLogoCode(
+      {
+        brandName: 'VOXEL',
+        style: 'voxel-3d',
+        voxelDepth: 2,
+        animation: { enabled: true, mode: 'showcase', speed: 1.5, particles: true, loopBuild: false },
+      },
+      'svg',
+    );
+
+    expect(res.code).toContain('shape-rendering="crispEdges"');
+    expect(res.note).toBeTruthy();
+    expect(assertSafeSvgOutput(res.code).safe).toBe(true);
+  });
+
+  it('exports self-contained file://-safe HTML with classic script for voxel-3d', () => {
+    const res = exportLogoCode(
+      {
+        brandName: 'VOXEL',
+        style: 'voxel-3d',
+        animation: { enabled: true, mode: 'build', speed: 1, particles: true, loopBuild: true },
+      },
+      'html',
+    );
+
+    expect(res.code).toContain('<canvas id="logoforge-voxel-canvas"');
+    expect(res.code).toContain('prefers-reduced-motion');
+    expect(res.code).not.toContain('type="module"');
+    const withoutSvgNs = res.code.replace(/http:\/\/www\.w3\.org\/2000\/svg/g, '');
+    expect(withoutSvgNs).not.toMatch(/https?:\/\//i);
+  });
+
+  it('neutralizes XSS payloads across all exporters', () => {
+    const xssConfig = {
+      brandName: '</script><script>alert(1)</script>',
+      brandAccent: 'onload=alert(2)',
+      tagline: 'javascript:alert(3)',
+      style: 'minimalist' as const,
+    };
+
+    for (const format of ALL_FORMATS) {
+      const res = exportLogoCode(xssConfig, format);
+      expect(res.code).not.toContain('<script>alert(1)</script>');
+      expect(res.code).not.toContain('onload=alert(2)');
+      expect(res.code).not.toContain('javascript:alert(3)');
+    }
+  });
+
+  it('produces clean non-duplicated filenames for LOGO + FORGE and LOGO alone', () => {
+    const both = exportLogoCode({ brandName: 'LOGO', brandAccent: 'FORGE' }, 'svg');
+    const single = exportLogoCode({ brandName: 'LOGO', brandAccent: '' }, 'svg');
+    expect(both.filename).toBe('logo-forge.svg');
+    expect(single.filename).toBe('logo.svg');
+  });
+});

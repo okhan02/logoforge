@@ -7,6 +7,7 @@
  * (`horizontal`, `stacked`, `icon-only`), Light/Dark variants, and Clear Space.
  */
 
+import { buildSvgAnimationMarkup } from '../../animations/svg-css.js';
 import { shiftHexLightness } from '../../colors/conversions.js';
 import { getVectorIconById, type VectorIconDef, type VectorShape } from '../../icons/vector-icons.js';
 import { assertSafeSvgOutput, escapeXmlText } from '../../security/sanitizer.js';
@@ -252,13 +253,21 @@ export function renderLogoSvg(rawConfig?: Partial<LogoConfig>): SvgRenderResult 
   const clearSpacePx = Math.max(10, Math.round(Math.min(contentWidth, contentHeight) * config.clearSpaceRatio));
   const totalWidth = contentWidth + clearSpacePx * 2;
   const totalHeight = contentHeight + clearSpacePx * 2;
+  const anim = buildSvgAnimationMarkup(config, totalWidth, totalHeight);
+  const rootClassAttr = anim.rootClass ? ` class="${anim.rootClass}"` : '';
+  const artGroupOpen = anim.artClass
+    ? `<g class="${anim.artClass}"><g transform="translate(${clearSpacePx}, ${clearSpacePx})">`
+    : `<g transform="translate(${clearSpacePx}, ${clearSpacePx})">`;
+  const artGroupClose = anim.artClass ? '</g></g>' : '</g>';
 
   const svg = [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalWidth} ${totalHeight}" width="${totalWidth}" height="${totalHeight}" role="img" aria-label="${safePrimary}">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalWidth} ${totalHeight}" width="${totalWidth}" height="${totalHeight}"${rootClassAttr} role="img" aria-label="${safePrimary}">`,
+    anim.styleBlock,
     defs,
-    `<g transform="translate(${clearSpacePx}, ${clearSpacePx})">`,
+    artGroupOpen,
     ...body,
-    '</g>',
+    artGroupClose,
+    anim.overlayMarkup,
     '</svg>',
   ].join('');
 

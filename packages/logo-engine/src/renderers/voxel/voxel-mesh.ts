@@ -139,27 +139,52 @@ export function buildLogoVoxelMesh(rawConfig?: Partial<LogoConfig>): VoxelMesh {
   }
 
   if (includeText) {
-    const label =
+    const primaryLabel =
       config.logoType === 'lettermark'
         ? config.brandName.slice(0, 2).toUpperCase()
-        : config.brandName.slice(0, 6).toUpperCase();
-    const textGrid = textToPixelGrid(label, 1);
+        : config.brandName.slice(0, 8).toUpperCase();
+    const accentLabel =
+      config.logoType !== 'lettermark' && config.brandAccent
+        ? config.brandAccent.slice(0, 8).toUpperCase()
+        : '';
+
+    const primaryGrid = textToPixelGrid(primaryLabel, 1);
+    const accentGrid = accentLabel ? textToPixelGrid(accentLabel, 1) : null;
+    const gapCols = accentGrid ? 2 : 0;
+    const totalTextWidth = primaryGrid.width + (accentGrid ? gapCols + accentGrid.width : 0);
+
+    const textCells: Array<{ x: number; y: number; color: string; role: VoxelCell['role'] }> = [
+      ...primaryGrid.pixels.map((p) => ({
+        x: p.x,
+        y: p.y,
+        color: textColor,
+        role: 'text' as const,
+      })),
+      ...(accentGrid
+        ? accentGrid.pixels.map((p) => ({
+            x: primaryGrid.width + gapCols + p.x,
+            y: p.y,
+            color: config.palette.accent,
+            role: 'accent' as const,
+          }))
+        : []),
+    ];
 
     if (includeIcon && config.lockup === 'stacked') {
-      const offX = Math.floor((16 - textGrid.width) / 2);
+      const offX = Math.floor((16 - totalTextWidth) / 2);
       const offY = 18;
-      for (const p of textGrid.pixels) {
-        base2D.push({ x: offX + p.x, y: offY + p.y, color: textColor, role: 'text' });
+      for (const p of textCells) {
+        base2D.push({ x: offX + p.x, y: offY + p.y, color: p.color, role: p.role });
       }
     } else if (includeIcon) {
       const offX = 18;
       const offY = 4;
-      for (const p of textGrid.pixels) {
-        base2D.push({ x: offX + p.x, y: offY + p.y, color: textColor, role: 'text' });
+      for (const p of textCells) {
+        base2D.push({ x: offX + p.x, y: offY + p.y, color: p.color, role: p.role });
       }
     } else {
-      for (const p of textGrid.pixels) {
-        base2D.push({ x: p.x, y: p.y, color: textColor, role: 'text' });
+      for (const p of textCells) {
+        base2D.push({ x: p.x, y: p.y, color: p.color, role: p.role });
       }
     }
   }

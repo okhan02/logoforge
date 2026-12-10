@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.4.0] — 2026-12-10
+
+### Added
+- Extended `LogoConfig` with `AnimationConfig` (`enabled`, `mode`, `speed` `0.25x–2.5x`, `particles`, `loopBuild`) and added JS/JSON/filename sanitization helpers (`escapeJsString`, `serializeSafeJson`, `sanitizeFilename`).
+- Added Pure-CSS SVG animation generator (`svg-css.ts`) across all 7 SVG styles (including 16-Bit Pixel Art SVG) and zero-dependency 3D Voxel Canvas animator (`voxel-animator.ts`) across `idle`, `build`, `showcase`, and `hover` modes with `prefers-reduced-motion` support.
+- Added 5 zero-dependency, 100% offline code exporters (`code-exporters.ts`): Standalone SVG (`.svg`, with crisp 16-Bit Pixel SVG fallback for `voxel-3d`), Standalone HTML/JS (`.html`, `file://`-safe classic script), React/JSX (`.jsx`), Vue 3 SFC (`.vue`), and Desktop App Embeds (Tauri v2, Electron, Qt WebView).
+- Upgraded Studio UI (`StudioHeader`, `AnimationPanel`, `CodeExporterDock`, `PreviewStage`, `VoxelViewport`, `UsabilityStrip`, `ControlPanel`) with Static/Animation Mode toggle, 4 Animation Mode cards, Speed slider, Replay Build, Auto-Loop Build, Pixel Sparkles, collapsible Code Exporter Dock with Wrap Lines / Copy Code / Download, themed scrollbars, and 3D Voxel Primary + Accent text parity.
+- Added `guides/ANIMATION_AND_CODE_EXPORT.md` (linked in `AGENTS.md`) and expanded Vitest test suite (10 test files, 30 tests passing).
+
 ## [0.3.0] — 2026-12-10
 
 ### Added

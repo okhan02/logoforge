@@ -1,10 +1,22 @@
 # LogoForge Progress Log
 
-**Active Version:** `v0.4.0 — Animation Modes & Live Offline Code Generator`  
-**Last Completed Version:** `v0.3.0 — Desktop App Live Visual Studio (desktop/ worktree)`  
+**Active Version:** `v0.5.0 — Complete Deliverables & Brand Kit Exporter`  
+**Last Completed Version:** `v0.4.0 — Animation Modes & Live Offline Code Generator`  
 **Last Updated:** 2026-12-10
 
 ---
+
+## Session 4 — 2026-12-10 (`v0.4.0` Completed)
+- **Status:** Completed & Approved by Owner
+- **Completed:**
+  - Extended `LogoConfig` (`packages/logo-engine/src/types/logo.ts`) with `AnimationConfig` (`enabled`, `mode`, `speed` `0.25x–2.5x`, `particles`, `loopBuild`) and added JS/JSON/filename sanitization helpers (`escapeJsString`, `serializeSafeJson`, `sanitizeFilename`).
+  - Built Pure-CSS SVG animation generator (`src/animations/svg-css.ts`) across all 7 SVG styles (including 16-Bit Pixel Art SVG) and zero-dependency 3D Voxel Canvas animator (`src/animations/voxel-animator.ts`) across `idle`, `build`, `showcase`, and `hover` modes with `prefers-reduced-motion` support.
+  - Built 5 zero-dependency, 100% offline code exporters (`src/exporters/code-exporters.ts`): Standalone SVG (`.svg`, with crisp 16-Bit Pixel fallback for `voxel-3d`), Standalone HTML/JS (`.html`, `file://`-safe classic script), React/JSX (`.jsx`), Vue 3 SFC (`.vue`), and Desktop App Embeds (Tauri v2, Electron, Qt WebView).
+  - Upgraded `apps/desktop` Studio UI (`StudioHeader`, `AnimationPanel`, `CodeExporterDock`, `PreviewStage`, `VoxelViewport`, `UsabilityStrip`, `ControlPanel`) with Static/Animation Mode toggle, 4 Animation Mode cards, Speed slider, Replay Build, Auto-Loop, Pixel Sparkles, collapsible Code Exporter Dock with Wrap Lines / Copy Code / Download, themed scrollbars, and 3D Voxel Primary + Accent text parity.
+  - Added `guides/ANIMATION_AND_CODE_EXPORT.md` (linked in `AGENTS.md`) and expanded Vitest test suite (10 test files, 30 tests passing).
+  - Verified `npm run build`, `npm run typecheck`, `npm test`, and live browser QA + Owner review at `http://localhost:5173/`.
+- **Next:**
+  - Plan and build `v0.5.0 — Complete Deliverables & Brand Kit Exporter`.
 
 ## Session 3 — 2026-12-10 (`v0.3.0` Completed)
 - **Status:** Completed & Approved by Owner
@@ -16,8 +28,6 @@
   - Built interactive 4-step Guided "No-Idea Wizard" (`NoIdeaWizard`, `wizardRecommendations.ts`) generating 3 tailored live-rendered designs.
   - Added `guides/DESKTOP_APP_DEVELOPMENT.md` (linked in `AGENTS.md`) and Vitest unit tests (`apps/desktop/tests/wizard.test.ts`).
   - Verified `npm run build`, `npm run typecheck`, and `npm test` (7 test files, 20 tests passing), plus live Owner testing on `http://localhost:5173/`.
-- **Next:**
-  - Plan and build `v0.4.0 — Animation Modes & Live Offline Code Generator`.
 
 ## Session 2 — 2026-12-08 (`v0.2.0` Completed)
 - **Status:** Completed & Approved by Owner

@@ -31,4 +31,22 @@ describe('3D Voxel Engine Core', () => {
 
     expect(shadeHexColor('#38BDF8', 0.8)).toContain('rgb(');
   });
+
+  it('renders both primary text and accent text in 3D Voxel meshes', () => {
+    const withAccent = buildLogoVoxelMesh({
+      brandName: 'LOGO',
+      brandAccent: 'FORGE',
+      logoType: 'wordmark',
+      voxelDepth: 1,
+    });
+    const withoutAccent = buildLogoVoxelMesh({
+      brandName: 'LOGO',
+      brandAccent: '',
+      logoType: 'wordmark',
+      voxelDepth: 1,
+    });
+
+    expect(withAccent.voxels.length).toBeGreaterThan(withoutAccent.voxels.length);
+    expect(withAccent.voxels.some((v) => v.role === 'accent')).toBe(true);
+  });
 });

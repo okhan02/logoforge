@@ -44,6 +44,32 @@ export type FontCategory =
 /** Procedural surface texture options for 3D Voxel blocks. */
 export type VoxelTexture = 'solid' | 'brick' | 'grain' | 'circuit';
 
+/** Supported animation modes across Pure-CSS SVG and 3D Voxel Canvas. */
+export type AnimationMode = 'idle' | 'build' | 'showcase' | 'hover';
+
+/** Animation configuration embedded into `LogoConfig`. */
+export interface AnimationConfig {
+  /** When false, renders in crisp Static Mode with zero animation CSS/loops. */
+  enabled: boolean;
+  /** Active animation choreography. */
+  mode: AnimationMode;
+  /** Speed multiplier from 0.25x to 2.5x (default 1.0x). */
+  speed: number;
+  /** Enables rising pixel sparkles in 3D Voxel mode. */
+  particles: boolean;
+  /** Automatically loops the `build` entrance animation. */
+  loopBuild: boolean;
+}
+
+/** Default animation settings (Static Mode at rest, ready for 1.0x Idle). */
+export const DEFAULT_ANIMATION_CONFIG: AnimationConfig = {
+  enabled: false,
+  mode: 'idle',
+  speed: 1.0,
+  particles: true,
+  loopBuild: false,
+};
+
 /** Color palette structure used across all renderers. */
 export interface ColorPalette {
   primary: string;
@@ -81,6 +107,8 @@ export interface LogoConfig {
   voxelDepth: 1 | 2 | 3;
   /** Procedural texture applied to 3D Voxel faces. */
   voxelTexture: VoxelTexture;
+  /** Animation mode, speed, and particle settings. */
+  animation: AnimationConfig;
 }
 
 /** Result returned by the SVG renderer. */
@@ -194,6 +222,7 @@ export const DEFAULT_LOGO_CONFIG: LogoConfig = {
   pixelBevel: true,
   voxelDepth: 2,
   voxelTexture: 'solid',
+  animation: DEFAULT_ANIMATION_CONFIG,
 };
 
 /**
@@ -271,5 +300,12 @@ export function normalizeLogoConfig(partial?: Partial<LogoConfig>): LogoConfig {
     pixelBevel: src.pixelBevel ?? DEFAULT_LOGO_CONFIG.pixelBevel,
     voxelDepth,
     voxelTexture: src.voxelTexture ?? DEFAULT_LOGO_CONFIG.voxelTexture,
+    animation: {
+      enabled: src.animation?.enabled ?? DEFAULT_ANIMATION_CONFIG.enabled,
+      mode: src.animation?.mode ?? DEFAULT_ANIMATION_CONFIG.mode,
+      speed: clampNumber(src.animation?.speed, 0.25, 2.5, DEFAULT_ANIMATION_CONFIG.speed),
+      particles: src.animation?.particles ?? DEFAULT_ANIMATION_CONFIG.particles,
+      loopBuild: src.animation?.loopBuild ?? DEFAULT_ANIMATION_CONFIG.loopBuild,
+    },
   };
 }

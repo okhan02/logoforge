@@ -6,6 +6,7 @@
  * (`solid`, `brick`, `grain`, `circuit`) — with zero WebGL or 3D libraries.
  */
 
+import type { VoxelFrameState } from '../../animations/voxel-animator.js';
 import { hexToRgb } from '../../colors/conversions.js';
 import type { VoxelCamera, VoxelMesh } from '../../types/logo.js';
 
@@ -19,6 +20,7 @@ export interface VoxelCanvasOptions {
   backgroundColor?: string;
   showGridFloor?: boolean;
   outlineFaces?: boolean;
+  frameState?: VoxelFrameState;
 }
 
 /** Rotates a 3D point by camera `yaw` (Y-axis) and `pitch` (X-axis). */
@@ -67,19 +69,44 @@ export function renderVoxelMeshToCanvas(
     ctx.fillRect(0, 0, width, height);
   }
 
+  const frame = options.frameState;
+  const activeCamera = frame ? frame.camera : camera;
+  const buildProgress = frame ? frame.buildProgress : 1;
   const spanX = Math.max(1, mesh.bounds.maxX - mesh.bounds.minX);
   const spanY = Math.max(1, mesh.bounds.maxY - mesh.bounds.minY);
   const baseScale = (Math.min(width, height) * 0.68) / Math.max(spanX, spanY);
-  const scale = baseScale * Math.max(0.4, Math.min(2.5, camera.zoom));
+  const scale =
+    baseScale *
+    Math.max(0.4, Math.min(2.5, activeCamera.zoom)) *
+    (frame ? frame.scaleMult : 1);
   const cx = width / 2;
-  const cy = height / 2;
+  const cy = height / 2 + (frame ? frame.offsetY : 0);
+
+  // Determine vertical layer threshold for block-by-block build animation
+  const yCutoff =
+    buildProgress < 0.999
+      ? mesh.bounds.maxY - buildProgress * (mesh.bounds.maxY - mesh.bounds.minY)
+      : -Infinity;
 
   // Project and depth-sort exposed faces
-  const projectedFaces = mesh.faces.map((face) => {
-    const pts = face.vertices.map((v) => rotatePoint3D(v, camera.yaw, camera.pitch));
-    const avgZ = (pts[0]!.z + pts[1]!.z + pts[2]!.z + pts[3]!.z) / 4;
-    return { face, pts, avgZ };
-  });
+  const projectedFaces = mesh.faces
+    .filter((face) => {
+      if (buildProgress >= 0.999) return true;
+      const avgMeshY =
+        (face.vertices[0][1] +
+          face.vertices[1][1] +
+          face.vertices[2][1] +
+          face.vertices[3][1]) /
+        4;
+      return avgMeshY >= yCutoff;
+    })
+    .map((face) => {
+      const pts = face.vertices.map((v) =>
+        rotatePoint3D(v, activeCamera.yaw, activeCamera.pitch),
+      );
+      const avgZ = (pts[0]!.z + pts[1]!.z + pts[2]!.z + pts[3]!.z) / 4;
+      return { face, pts, avgZ };
+    });
 
   // Back-to-front painter's sort (smaller Z is further away in this camera convention)
   projectedFaces.sort((a, b) => a.avgZ - b.avgZ);
@@ -125,6 +152,17 @@ export function renderVoxelMeshToCanvas(
       ctx.lineWidth = 0.8;
       ctx.stroke();
     }
+  }
+
+  // Optional rising pixel sparkles for 3D Voxel animations
+  if (frame && frame.particles.length > 0) {
+    ctx.save();
+    for (const p of frame.particles) {
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = p.color;
+      ctx.fillRect(cx + p.x * width, cy + p.y * height, p.size, p.size);
+    }
+    ctx.restore();
   }
 }
 

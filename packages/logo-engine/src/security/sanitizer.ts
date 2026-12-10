@@ -101,3 +101,48 @@ export function assertSafeSvgOutput(svg: string): { safe: boolean; violations: s
     violations,
   };
 }
+
+/**
+ * Escapes a string for safe embedding inside single- or double-quoted
+ * JavaScript/JSX string literals, preventing syntax breakage or script breakout.
+ */
+export function escapeJsString(input: string): string {
+  return input
+    .replace(/\\/g, '\\\\')
+    .replace(/'/g, "\\'")
+    .replace(/"/g, '\\"')
+    .replace(/`/g, '\\`')
+    .replace(/\$/g, '\\$')
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/\n/g, '\\n')
+    .replace(/\r/g, '\\r')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+}
+
+/**
+ * Serializes any JSON-compatible value safely for inline `<script>` embedding.
+ * Neutralizes `<`, `>`, and `&` so `</script>` sequences can never break out.
+ */
+export function serializeSafeJson(value: unknown): string {
+  return JSON.stringify(value)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026');
+}
+
+/**
+ * Produces a safe, cross-platform lowercase filename without path traversal
+ * (`..`, slashes) or reserved Windows characters.
+ */
+export function sanitizeFilename(baseName: string, extension: string): string {
+  const cleanBase = baseName
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+  const cleanExt = extension.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const safeBase = cleanBase || 'logoforge-logo';
+  return cleanExt ? `${safeBase}.${cleanExt}` : safeBase;
+}
