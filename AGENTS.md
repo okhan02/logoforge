@@ -86,6 +86,7 @@ Before writing any code, creating files, or running modifying commands:
 - [Logo Engine Specification](guides/LOGO_ENGINE_SPEC.md) — Full spec for logo types, styles, typography, color engine, animations, exports, and offline code.
 - [Adding Logo Styles & Icons](guides/ADDING_LOGO_STYLES_AND_ICONS.md) — Playbook for extending vector icons, pixel icons, and rendering styles.
 - [Animation & Offline Code Export](guides/ANIMATION_AND_CODE_EXPORT.md) — Playbook for Pure-CSS SVG animations, 3D Voxel animations, and offline code exporters.
+- [Deliverables & Brand Kit Exporter](guides/DELIVERABLES_AND_BRAND_KIT.md) — Playbook for Vector PDF/EPS, Raster/Favicon.ico, App/Social UI assets, Brand Style Guide, and ZIP bundler.
 - [UI/UX Design System](guides/UI_UX_DESIGN_SYSTEM.md) — Dark-navy studio UI standards, preview stage controls, and accessibility rules.
 - [Desktop App Development](guides/DESKTOP_APP_DEVELOPMENT.md) — Running, testing, and extending `apps/desktop` safely.
 - [Security & Patches](guides/SECURITY_AND_PATCHES.md) — Sanitization, dependency audits, Tauri sandbox rules, and patch checklist.

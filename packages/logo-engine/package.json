@@ -1,6 +1,6 @@
 {
   "name": "@logoforge/logo-engine",
-  "version": "0.2.0",
+  "version": "0.5.0",
   "description": "Zero-dependency offline SVG, 16-bit Pixel, and 3D Voxel logo generation engine for LogoForge.",
   "type": "module",
   "license": "MIT",

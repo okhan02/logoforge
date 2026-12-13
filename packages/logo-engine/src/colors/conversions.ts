@@ -215,6 +215,46 @@ export function checkWcagContrast(foregroundHex: string, backgroundHex: string):
   };
 }
 
+/**
+ * Ensures `foregroundHex` meets at least `minRatio` WCAG contrast against
+ * `backgroundHex` by adjusting HSL lightness (darkening on light backgrounds,
+ * lightening on dark backgrounds) while preserving hue.
+ */
+export function ensureContrastColor(
+  foregroundHex: string,
+  backgroundHex: string,
+  minRatio = 4.5,
+): string {
+  const safeFg = sanitizeHexColor(foregroundHex, '#38BDF8').slice(0, 7);
+  const safeBg = sanitizeHexColor(backgroundHex, '#FFFFFF').slice(0, 7);
+
+  if (getContrastRatio(safeFg, safeBg) >= minRatio) {
+    return safeFg;
+  }
+
+  const isLightBg = getRelativeLuminance(safeBg) > 0.5;
+  const hsl = rgbToHsl(hexToRgb(safeFg));
+  const boostedSat = hsl.s > 10 ? Math.min(95, hsl.s + 12) : hsl.s;
+
+  if (isLightBg) {
+    for (let l = Math.min(90, hsl.l); l >= 4; l -= 2) {
+      const candidate = rgbToHex(hslToRgb({ h: hsl.h, s: boostedSat, l }));
+      if (getContrastRatio(candidate, safeBg) >= minRatio) {
+        return candidate;
+      }
+    }
+    return '#0F172A';
+  }
+
+  for (let l = Math.max(10, hsl.l); l <= 96; l += 2) {
+    const candidate = rgbToHex(hslToRgb({ h: hsl.h, s: boostedSat, l }));
+    if (getContrastRatio(candidate, safeBg) >= minRatio) {
+      return candidate;
+    }
+  }
+  return '#F8FAFC';
+}
+
 /** Produces a complete Hex, RGB, RGBA, HSL, and CMYK readout for a brand color. */
 export function getColorReadout(hex: string, alpha = 1): ColorReadout {
   const safeHex = sanitizeHexColor(hex, '#38BDF8').slice(0, 7);

@@ -1,4 +1,4 @@
-import { Download, Moon, Sparkles, Sun, Wand2 } from 'lucide-react';
+import { Download, Globe, Moon, Package, Sparkles, Sun, Wand2 } from 'lucide-react';
 
 interface StudioHeaderProps {
   uiTheme: 'dark' | 'light';
@@ -6,6 +6,8 @@ interface StudioHeaderProps {
   onToggleAnimationMode: (enabled: boolean) => void;
   onQuickDownloadSvg: () => void;
   onQuickDownloadHtml: () => void;
+  onOpenWebsitePreview: () => void;
+  onOpenBrandKit: () => void;
   onToggleUiTheme: () => void;
   onOpenWizard: () => void;
 }
@@ -20,6 +22,8 @@ export function StudioHeader({
   onToggleAnimationMode,
   onQuickDownloadSvg,
   onQuickDownloadHtml,
+  onOpenWebsitePreview,
+  onOpenBrandKit,
   onToggleUiTheme,
   onOpenWizard,
 }: StudioHeaderProps) {
@@ -40,11 +44,15 @@ export function StudioHeader({
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-base font-bold tracking-tight">LogoForge Studio</h1>
-            <span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-[11px] font-semibold text-sky-400">
-              v0.4.0
+            <span
+              className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                isDark ? 'bg-sky-500/15 text-sky-400' : 'bg-sky-100 text-sky-700'
+              }`}
+            >
+              v0.5.0
             </span>
           </div>
-          <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+          <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
             100% Free &amp; Offline Logo + Code Studio
           </p>
         </div>
@@ -63,7 +71,9 @@ export function StudioHeader({
           onClick={() => onToggleAnimationMode(false)}
           className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
             !animationEnabled
-              ? 'bg-emerald-500/20 text-emerald-300'
+              ? isDark
+                ? 'bg-emerald-500/20 text-emerald-300'
+                : 'bg-emerald-100 text-emerald-700'
               : isDark
                 ? 'text-slate-400 hover:text-slate-200'
                 : 'text-slate-600 hover:text-slate-900'
@@ -76,7 +86,9 @@ export function StudioHeader({
           onClick={() => onToggleAnimationMode(true)}
           className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
             animationEnabled
-              ? 'bg-sky-500/20 text-sky-300'
+              ? isDark
+                ? 'bg-sky-500/20 text-sky-300'
+                : 'bg-sky-100 text-sky-700'
               : isDark
                 ? 'text-slate-400 hover:text-slate-200'
                 : 'text-slate-600 hover:text-slate-900'
@@ -112,6 +124,28 @@ export function StudioHeader({
         >
           <Download className="h-3.5 w-3.5 text-indigo-400" />
           .HTML
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenWebsitePreview}
+          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+            isDark
+              ? 'border-sky-500/40 bg-sky-500/10 text-sky-300 hover:border-sky-400 hover:bg-sky-500/20'
+              : 'border-sky-500/40 bg-sky-50 text-sky-700 hover:border-sky-600'
+          }`}
+        >
+          <Globe className="h-3.5 w-3.5" />
+          Preview on Website
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenBrandKit}
+          className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-bold text-slate-950 shadow-md transition hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+        >
+          <Package className="h-3.5 w-3.5" />
+          Export Brand Kit
         </button>
 
         <button

@@ -71,6 +71,28 @@ export function downloadTextFile(filename: string, content: string, mimeType: st
   URL.revokeObjectURL(url);
 }
 
+/** Triggers a 100% offline client-side binary file download (PDF, PNG, ICO, ZIP, etc.). */
+export function downloadBinaryFile(filename: string, bytes: Uint8Array, mimeType: string): void {
+  const copy = new Uint8Array(bytes);
+  const blob = new Blob([copy], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  document.body.removeChild(anchor);
+  URL.revokeObjectURL(url);
+}
+
+/** Formats a byte count into a human-readable KB / MB string. */
+export function formatByteSize(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes < 0) return '0 B';
+  if (bytes < 1024) return `${Math.round(bytes)} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
 /**
  * Copies text to the clipboard using `navigator.clipboard` with a safe
  * off-screen `<textarea>` + `execCommand('copy')` fallback for restricted contexts.

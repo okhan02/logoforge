@@ -1,7 +1,6 @@
 import {
   COLOR_PRESETS,
   FONT_CATALOG,
-  PIXEL_ICONS,
   VECTOR_ICONS,
   generateAnalogousPalette,
   generateComplementaryPalette,
@@ -40,6 +39,9 @@ const LOGO_STYLES: Array<{ id: LogoStyle; label: string }> = [
   { id: 'gradient', label: 'Gradient' },
   { id: 'isometric-3d', label: '3D Isometric' },
   { id: 'vintage', label: 'Vintage' },
+  { id: 'atmospheric', label: 'Atmospheric' },
+  { id: 'neo-brutalist', label: 'Neo-Brutalist' },
+  { id: 'stamp-seal', label: 'Stamp & Seal' },
   { id: 'pixel-16bit', label: '16-Bit Pixel' },
   { id: 'voxel-3d', label: '3D Voxel' },
 ];
@@ -75,6 +77,9 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
     : 'border-slate-300 bg-slate-50 text-slate-700 hover:border-slate-400';
   const pillActive = 'border-sky-400 bg-sky-500/20 text-sky-300 font-semibold';
   const pillActiveLight = 'border-sky-600 bg-sky-50 text-sky-700 font-semibold';
+  const labelCls = isDark ? 'text-slate-400' : 'text-slate-600';
+  const headingCls = isDark ? 'text-sky-400' : 'text-sky-700';
+  const amberHeadingCls = isDark ? 'text-amber-400' : 'text-amber-700';
 
   const update = (patch: Partial<LogoConfig>) => onChange({ ...config, ...patch });
   const updatePalette = (patch: Partial<LogoConfig['palette']>) =>
@@ -101,12 +106,12 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
 
       {/* 1. Brand Text */}
       <div className={cardCls}>
-        <h2 className="mb-2.5 text-xs font-bold uppercase tracking-wider text-sky-400">
+        <h2 className={`mb-2.5 text-xs font-bold uppercase tracking-wider ${headingCls}`}>
           1. Brand Text
         </h2>
         <div className="grid grid-cols-2 gap-2">
           <label className="block text-[11px]">
-            <span className="mb-1 block text-slate-400">Primary Name</span>
+            <span className={`mb-1 block ${labelCls}`}>Primary Name</span>
             <input
               type="text"
               value={config.brandName}
@@ -116,7 +121,7 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
             />
           </label>
           <label className="block text-[11px]">
-            <span className="mb-1 block text-slate-400">Accent Word</span>
+            <span className={`mb-1 block ${labelCls}`}>Accent Word</span>
             <input
               type="text"
               value={config.brandAccent}
@@ -127,7 +132,7 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
           </label>
         </div>
         <label className="mt-2 block text-[11px]">
-          <span className="mb-1 block text-slate-400">Tagline (Optional)</span>
+          <span className={`mb-1 block ${labelCls}`}>Tagline (Optional)</span>
           <input
             type="text"
             value={config.tagline}
@@ -140,7 +145,7 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
 
       {/* 2. Logo Type & Style */}
       <div className={cardCls}>
-        <div className="mb-2 flex items-center text-xs font-bold uppercase tracking-wider text-sky-400">
+        <div className={`mb-2 flex items-center text-xs font-bold uppercase tracking-wider ${headingCls}`}>
           <span>2. Logo Type &amp; Style</span>
           <Tooltip
             label="Logo Type vs. Style"
@@ -148,13 +153,19 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
           />
         </div>
 
-        <p className="mb-1.5 text-[11px] text-slate-400">Logo Type (6)</p>
+        <p className={`mb-1.5 text-[11px] ${labelCls}`}>Logo Type (6)</p>
         <div className="grid grid-cols-3 gap-1.5">
           {LOGO_TYPES.map((t) => (
             <button
               key={t.id}
               type="button"
-              onClick={() => update({ logoType: t.id })}
+              onClick={() => {
+                if (t.id === 'wordmark' && config.lockup === 'icon-only') {
+                  update({ logoType: t.id, lockup: 'horizontal' });
+                } else {
+                  update({ logoType: t.id });
+                }
+              }}
               className={`${pillBase} ${
                 config.logoType === t.id ? (isDark ? pillActive : pillActiveLight) : pillInactive
               }`}
@@ -163,8 +174,13 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
             </button>
           ))}
         </div>
+        {config.logoType === 'wordmark' && (
+          <p className={`mt-1.5 text-[11px] ${labelCls}`}>
+            Wordmark renders text only (no symbol). Pick Combination or Emblem for Icon-Only lockups.
+          </p>
+        )}
 
-        <p className="mb-1.5 mt-3 text-[11px] text-slate-400">Visual Style (8)</p>
+        <p className={`mb-1.5 mt-3 text-[11px] ${labelCls}`}>Visual Style (11)</p>
         <div className="grid grid-cols-2 gap-1.5">
           {LOGO_STYLES.map((s) => (
             <button
@@ -184,7 +200,7 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
       {/* 3. Conditional 16-Bit Pixel & 3D Voxel Controls */}
       {isPixelOrVoxel && (
         <div className={cardCls}>
-          <div className="mb-2 flex items-center text-xs font-bold uppercase tracking-wider text-amber-400">
+          <div className={`mb-2 flex items-center text-xs font-bold uppercase tracking-wider ${amberHeadingCls}`}>
             <span>{config.style === 'voxel-3d' ? '3D Voxel Controls' : '16-Bit Pixel Controls'}</span>
             <Tooltip
               label="Voxel Depth & 16-Bit Crisp Edges"
@@ -222,9 +238,9 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
           {config.style === 'voxel-3d' && (
             <div className="space-y-2.5">
               <label className="block text-[11px]">
-                <span className="mb-1 flex justify-between text-slate-400">
+                <span className={`mb-1 flex justify-between ${labelCls}`}>
                   <span>Block Depth</span>
-                  <strong className="text-sky-400">{config.voxelDepth}</strong>
+                  <strong className={headingCls}>{config.voxelDepth}</strong>
                 </span>
                 <input
                   type="range"
@@ -240,7 +256,7 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
               </label>
 
               <div>
-                <p className="mb-1 text-[11px] text-slate-400">Procedural Block Texture</p>
+                <p className={`mb-1 text-[11px] ${labelCls}`}>Procedural Block Texture</p>
                 <div className="grid grid-cols-4 gap-1.5">
                   {VOXEL_TEXTURES.map((tex) => (
                     <button
@@ -267,7 +283,7 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
 
       {/* 4. Icon, Font & Responsive Lockup */}
       <div className={cardCls}>
-        <div className="mb-2 flex items-center text-xs font-bold uppercase tracking-wider text-sky-400">
+        <div className={`mb-2 flex items-center text-xs font-bold uppercase tracking-wider ${headingCls}`}>
           <span>3. Icon, Font &amp; Lockup</span>
           <Tooltip
             label="Responsive Lockup & Clear Space"
@@ -277,38 +293,24 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
 
         <div className="grid grid-cols-2 gap-2">
           <label className="block text-[11px]">
-            <span className="mb-1 block text-slate-400">
-              {isPixelOrVoxel ? 'Pixel Symbol' : 'Vector Symbol'}
-            </span>
-            {isPixelOrVoxel ? (
-              <select
-                value={config.pixelIconId}
-                onChange={(e) => update({ pixelIconId: e.target.value })}
-                className={inputCls}
-              >
-                {PIXEL_ICONS.map((icon) => (
-                  <option key={icon.id} value={icon.id}>
-                    {icon.name}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <select
-                value={config.iconId}
-                onChange={(e) => update({ iconId: e.target.value })}
-                className={inputCls}
-              >
-                {VECTOR_ICONS.map((icon) => (
-                  <option key={icon.id} value={icon.id}>
-                    {icon.name}
-                  </option>
-                ))}
-              </select>
-            )}
+            <span className={`mb-1 block ${labelCls}`}>Brand Symbol</span>
+            <select
+              value={config.iconId}
+              onChange={(e) =>
+                update({ iconId: e.target.value, pixelIconId: e.target.value })
+              }
+              className={inputCls}
+            >
+              {VECTOR_ICONS.map((icon) => (
+                <option key={icon.id} value={icon.id}>
+                  {icon.name}
+                </option>
+              ))}
+            </select>
           </label>
 
           <label className="block text-[11px]">
-            <span className="mb-1 block text-slate-400">Free Font</span>
+            <span className={`mb-1 block ${labelCls}`}>Free Font</span>
             <select
               value={config.fontId}
               onChange={(e) => update({ fontId: e.target.value })}
@@ -323,13 +325,19 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
           </label>
         </div>
 
-        <p className="mb-1.5 mt-2.5 text-[11px] text-slate-400">Lockup Layout</p>
+        <p className={`mb-1.5 mt-2.5 text-[11px] ${labelCls}`}>Lockup Layout</p>
         <div className="grid grid-cols-3 gap-1.5">
           {LOCKUPS.map((l) => (
             <button
               key={l.id}
               type="button"
-              onClick={() => update({ lockup: l.id })}
+              onClick={() => {
+                if (l.id === 'icon-only' && config.logoType === 'wordmark') {
+                  update({ lockup: l.id, logoType: 'combination' });
+                } else {
+                  update({ lockup: l.id });
+                }
+              }}
               className={`${pillBase} ${
                 config.lockup === l.id ? (isDark ? pillActive : pillActiveLight) : pillInactive
               }`}
@@ -339,7 +347,7 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
           ))}
         </div>
 
-        <p className="mb-1.5 mt-2.5 text-[11px] text-slate-400">Logo Theme Variant</p>
+        <p className={`mb-1.5 mt-2.5 text-[11px] ${labelCls}`}>Logo Theme Variant</p>
         <div className="grid grid-cols-2 gap-1.5">
           {(['dark', 'light'] as const).map((t) => (
             <button
@@ -357,7 +365,7 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
 
         <div className="mt-3 grid grid-cols-2 gap-3">
           <label className="block text-[11px]">
-            <span className="mb-1 flex justify-between text-slate-400">
+            <span className={`mb-1 flex justify-between ${labelCls}`}>
               <span>Clear Space</span>
               <strong>{Math.round(config.clearSpaceRatio * 100)}%</strong>
             </span>
@@ -372,19 +380,20 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
             />
           </label>
 
-          <label className="block text-[11px]">
-            <span className="mb-1 flex justify-between text-slate-400">
+          <label className={`block text-[11px] ${isPixelOrVoxel ? 'opacity-50' : ''}`}>
+            <span className={`mb-1 flex justify-between ${labelCls}`}>
               <span>Stroke Width</span>
-              <strong>{config.strokeWidth}px</strong>
+              <strong>{isPixelOrVoxel ? 'Vector only' : `${config.strokeWidth}px`}</strong>
             </span>
             <input
               type="range"
               min={1}
               max={6}
               step={0.5}
+              disabled={isPixelOrVoxel}
               value={config.strokeWidth}
               onChange={(e) => update({ strokeWidth: Number(e.target.value) })}
-              className="w-full accent-sky-400"
+              className="w-full accent-sky-400 disabled:cursor-not-allowed"
             />
           </label>
         </div>
@@ -392,13 +401,17 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
 
       {/* 5. Color Engine */}
       <div className={cardCls}>
-        <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-sky-400">
+        <h2 className={`mb-2 text-xs font-bold uppercase tracking-wider ${headingCls}`}>
           4. Color Engine
         </h2>
 
         <div className="grid grid-cols-3 gap-2 text-[11px]">
-          <label className="flex flex-col items-center gap-1 rounded-lg border border-slate-800 p-1.5">
-            <span className="text-slate-400">Primary</span>
+          <label
+            className={`flex flex-col items-center gap-1 rounded-lg border p-1.5 ${
+              isDark ? 'border-slate-800' : 'border-slate-200'
+            }`}
+          >
+            <span className={labelCls}>Primary</span>
             <input
               type="color"
               value={config.palette.primary}
@@ -406,8 +419,12 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
               className="h-7 w-full cursor-pointer rounded border-0 bg-transparent"
             />
           </label>
-          <label className="flex flex-col items-center gap-1 rounded-lg border border-slate-800 p-1.5">
-            <span className="text-slate-400">Secondary</span>
+          <label
+            className={`flex flex-col items-center gap-1 rounded-lg border p-1.5 ${
+              isDark ? 'border-slate-800' : 'border-slate-200'
+            }`}
+          >
+            <span className={labelCls}>Secondary</span>
             <input
               type="color"
               value={config.palette.secondary}
@@ -415,8 +432,12 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
               className="h-7 w-full cursor-pointer rounded border-0 bg-transparent"
             />
           </label>
-          <label className="flex flex-col items-center gap-1 rounded-lg border border-slate-800 p-1.5">
-            <span className="text-slate-400">Accent</span>
+          <label
+            className={`flex flex-col items-center gap-1 rounded-lg border p-1.5 ${
+              isDark ? 'border-slate-800' : 'border-slate-200'
+            }`}
+          >
+            <span className={labelCls}>Accent</span>
             <input
               type="color"
               value={config.palette.accent}
@@ -426,7 +447,7 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
           </label>
         </div>
 
-        <p className="mb-1.5 mt-2.5 text-[11px] text-slate-400">Auto-Harmony</p>
+        <p className={`mb-1.5 mt-2.5 text-[11px] ${labelCls}`}>Auto-Harmony</p>
         <div className="grid grid-cols-4 gap-1.5">
           <button
             type="button"
@@ -470,7 +491,7 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
         </div>
 
         <label className="mt-2.5 block text-[11px]">
-          <span className="mb-1 block text-slate-400">Color Psychology &amp; Studio Presets</span>
+          <span className={`mb-1 block ${labelCls}`}>Color Psychology &amp; Studio Presets</span>
           <select
             value=""
             onChange={(e) => {

@@ -16,7 +16,7 @@ export type LogoType =
   | 'abstract'
   | 'emblem';
 
-/** The 8 supported visual styles (7 SVG styles + 3D Voxel Canvas). */
+/** The 11 supported visual styles (10 SVG styles + 3D Voxel Canvas). */
 export type LogoStyle =
   | 'minimalist'
   | 'geometric'
@@ -24,6 +24,9 @@ export type LogoStyle =
   | 'gradient'
   | 'isometric-3d'
   | 'vintage'
+  | 'atmospheric'
+  | 'neo-brutalist'
+  | 'stamp-seal'
   | 'pixel-16bit'
   | 'voxel-3d';
 
@@ -39,6 +42,7 @@ export type FontCategory =
   | 'serif'
   | 'display'
   | 'script'
+  | 'monospace'
   | 'pixel-bitmap';
 
 /** Procedural surface texture options for 3D Voxel blocks. */
@@ -205,7 +209,7 @@ export const DEFAULT_LOGO_CONFIG: LogoConfig = {
   lockup: 'horizontal',
   theme: 'dark',
   iconId: 'prism-hex',
-  pixelIconId: 'pixel-anvil',
+  pixelIconId: 'prism-hex',
   fontId: 'inter-sans',
   palette: {
     primary: '#38BDF8',
@@ -247,6 +251,11 @@ export function normalizeLogoConfig(partial?: Partial<LogoConfig>): LogoConfig {
   const clampedDepth = clampNumber(rawDepth, 1, 3, 2);
   const voxelDepth: 1 | 2 | 3 = clampedDepth <= 1 ? 1 : clampedDepth >= 3 ? 3 : 2;
 
+  const resolvedIconId = sanitizeSvgId(src.iconId ?? DEFAULT_LOGO_CONFIG.iconId);
+  const resolvedPixelIconId = sanitizeSvgId(
+    src.pixelIconId ?? (src.iconId ? resolvedIconId : DEFAULT_LOGO_CONFIG.pixelIconId),
+  );
+
   return {
     idPrefix: sanitizeSvgId(src.idPrefix ?? DEFAULT_LOGO_CONFIG.idPrefix),
     brandName: sanitizeBrandText(src.brandName ?? DEFAULT_LOGO_CONFIG.brandName, 32) || 'LOGO',
@@ -256,8 +265,8 @@ export function normalizeLogoConfig(partial?: Partial<LogoConfig>): LogoConfig {
     style: src.style ?? DEFAULT_LOGO_CONFIG.style,
     lockup: src.lockup ?? DEFAULT_LOGO_CONFIG.lockup,
     theme: src.theme ?? DEFAULT_LOGO_CONFIG.theme,
-    iconId: sanitizeSvgId(src.iconId ?? DEFAULT_LOGO_CONFIG.iconId),
-    pixelIconId: sanitizeSvgId(src.pixelIconId ?? DEFAULT_LOGO_CONFIG.pixelIconId),
+    iconId: resolvedIconId,
+    pixelIconId: resolvedPixelIconId,
     fontId: sanitizeSvgId(src.fontId ?? DEFAULT_LOGO_CONFIG.fontId),
     palette: {
       primary: sanitizeHexColor(

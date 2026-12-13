@@ -34,13 +34,13 @@
   - Vue
   - Desktop App embeds (Tauri, Electron, Qt WebView)
 
-## v0.5.0 — Complete Deliverables & Brand Kit Exporter *(Next)*
-- [ ] Vector exports: SVG, Vector PDF, EPS/AI-compatible vector
-- [ ] Raster exports: Transparent PNG, WebP, JPG, multi-size `favicon.ico`
-- [ ] Screen & UI Assets: App Icons (iOS/Android/Desktop), Social Media Avatars, Light/Dark variants
-- [ ] Auto-generated Brand Style Guide (Hex/RGB/CMYK specs, spacing, typography, usage rules)
+## v0.5.0 — Complete Deliverables & Brand Kit Exporter *(Completed)*
+- [x] Vector exports: SVG, Vector PDF, EPS/AI-compatible vector
+- [x] Raster exports: Transparent PNG, WebP, JPG, multi-size `favicon.ico`
+- [x] Screen & UI Assets: App Icons (iOS/Android/Desktop), Social Media Avatars, Light/Dark variants
+- [x] Auto-generated Brand Style Guide (Hex/RGB/CMYK specs, spacing, typography, usage rules)
 
-## v0.6.0 — Official Website & Update Announcements (`website/` worktree)
+## v0.6.0 — Official Website & Update Announcements (`website/` worktree) *(Next)*
 - [ ] Scaffold Astro + Tailwind CSS site configured for GitHub Pages
 - [ ] Build public showcase and Desktop App download pages
 - [ ] Build dedicated Release Notes & Security Patch Announcements page

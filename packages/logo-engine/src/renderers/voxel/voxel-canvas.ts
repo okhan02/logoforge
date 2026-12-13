@@ -23,6 +23,85 @@ export interface VoxelCanvasOptions {
   frameState?: VoxelFrameState;
 }
 
+/** Default 3/4 isometric hero camera angle for immediate 3D depth perception. */
+export const DEFAULT_VOXEL_CAMERA: VoxelCamera = {
+  yaw: -0.45,
+  pitch: 0.28,
+  zoom: 1,
+};
+
+/** Comfort envelope around the default hero angle before smooth auto-recentering triggers. */
+export const VOXEL_CAMERA_COMFORT = {
+  maxYawOffset: 0.95,
+  minPitch: -0.55,
+  maxPitch: 0.78,
+  minZoom: 0.85,
+  maxZoom: 1.25,
+} as const;
+
+/** Normalizes an angle delta in radians into `[-PI, PI]`. */
+function wrapAngleDelta(delta: number): number {
+  let d = (delta + Math.PI) % (Math.PI * 2);
+  if (d < 0) d += Math.PI * 2;
+  return d - Math.PI;
+}
+
+/**
+ * Returns true if the camera has been orbited or zoomed outside the comfortable
+ * hero viewing envelope and should smoothly recenter on pointer release.
+ */
+export function isVoxelCameraOutOfComfort(
+  camera: VoxelCamera,
+  anchor: VoxelCamera = DEFAULT_VOXEL_CAMERA,
+): boolean {
+  const yawDiff = Math.abs(wrapAngleDelta(camera.yaw - anchor.yaw));
+  return (
+    yawDiff > VOXEL_CAMERA_COMFORT.maxYawOffset ||
+    camera.pitch < VOXEL_CAMERA_COMFORT.minPitch ||
+    camera.pitch > VOXEL_CAMERA_COMFORT.maxPitch ||
+    camera.zoom < VOXEL_CAMERA_COMFORT.minZoom ||
+    camera.zoom > VOXEL_CAMERA_COMFORT.maxZoom
+  );
+}
+
+/**
+ * Smoothly interpolates `current` camera toward `target` using exponential damping.
+ * Returns `settled: true` once all deltas are below `0.002`.
+ */
+export function stepVoxelCameraRecenter(
+  current: VoxelCamera,
+  target: VoxelCamera,
+  dtSec: number,
+): { camera: VoxelCamera; settled: boolean } {
+  const safeDt = Math.min(0.1, Math.max(0.001, dtSec));
+  const alpha = 1 - Math.exp(-safeDt * 6.5);
+
+  const yawDelta = wrapAngleDelta(target.yaw - current.yaw);
+  const pitchDelta = target.pitch - current.pitch;
+  const zoomDelta = target.zoom - current.zoom;
+
+  const nextYaw = current.yaw + yawDelta * alpha;
+  const nextPitch = current.pitch + pitchDelta * alpha;
+  const nextZoom = current.zoom + zoomDelta * alpha;
+
+  if (
+    Math.abs(yawDelta) < 0.002 &&
+    Math.abs(pitchDelta) < 0.002 &&
+    Math.abs(zoomDelta) < 0.002
+  ) {
+    return { camera: { ...target }, settled: true };
+  }
+
+  return {
+    camera: {
+      yaw: nextYaw,
+      pitch: nextPitch,
+      zoom: nextZoom,
+    },
+    settled: false,
+  };
+}
+
 /** Rotates a 3D point by camera `yaw` (Y-axis) and `pitch` (X-axis). */
 export function rotatePoint3D(
   point: readonly [number, number, number],
@@ -74,7 +153,11 @@ export function renderVoxelMeshToCanvas(
   const buildProgress = frame ? frame.buildProgress : 1;
   const spanX = Math.max(1, mesh.bounds.maxX - mesh.bounds.minX);
   const spanY = Math.max(1, mesh.bounds.maxY - mesh.bounds.minY);
-  const baseScale = (Math.min(width, height) * 0.68) / Math.max(spanX, spanY);
+  const midX = (mesh.bounds.minX + mesh.bounds.maxX) / 2;
+  const midY = (mesh.bounds.minY + mesh.bounds.maxY) / 2;
+  const midZ = (mesh.bounds.minZ + mesh.bounds.maxZ) / 2;
+  const fillFactor = activeCamera.yaw === 0 && activeCamera.pitch === 0 ? 0.9 : 0.72;
+  const baseScale = Math.min((width * fillFactor) / spanX, (height * fillFactor) / spanY);
   const scale =
     baseScale *
     Math.max(0.4, Math.min(2.5, activeCamera.zoom)) *
@@ -88,7 +171,7 @@ export function renderVoxelMeshToCanvas(
       ? mesh.bounds.maxY - buildProgress * (mesh.bounds.maxY - mesh.bounds.minY)
       : -Infinity;
 
-  // Project and depth-sort exposed faces
+  // Project and depth-sort exposed faces centered around the mesh's geometric midpoint
   const projectedFaces = mesh.faces
     .filter((face) => {
       if (buildProgress >= 0.999) return true;
@@ -102,7 +185,11 @@ export function renderVoxelMeshToCanvas(
     })
     .map((face) => {
       const pts = face.vertices.map((v) =>
-        rotatePoint3D(v, activeCamera.yaw, activeCamera.pitch),
+        rotatePoint3D(
+          [v[0] - midX, v[1] - midY, v[2] - midZ],
+          activeCamera.yaw,
+          activeCamera.pitch,
+        ),
       );
       const avgZ = (pts[0]!.z + pts[1]!.z + pts[2]!.z + pts[3]!.z) / 4;
       return { face, pts, avgZ };

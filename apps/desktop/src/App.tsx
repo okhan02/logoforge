@@ -6,10 +6,12 @@ import {
 import { useState } from 'react';
 import { CodeExporterDock } from './components/CodeExporterDock';
 import { ControlPanel } from './components/ControlPanel';
+import { ExportBrandKitModal } from './components/ExportBrandKitModal';
 import { NoIdeaWizard } from './components/NoIdeaWizard';
 import { PreviewStage } from './components/PreviewStage';
 import { StudioHeader } from './components/StudioHeader';
 import { UsabilityStrip } from './components/UsabilityStrip';
+import { WebsitePreviewModal } from './components/WebsitePreviewModal';
 import { downloadTextFile } from './utils/exportHelpers';
 
 /**
@@ -22,6 +24,8 @@ export function App() {
   const [config, setConfig] = useState<LogoConfig>(DEFAULT_LOGO_CONFIG);
   const [uiTheme, setUiTheme] = useState<'dark' | 'light'>('dark');
   const [wizardOpen, setWizardOpen] = useState(false);
+  const [brandKitOpen, setBrandKitOpen] = useState(false);
+  const [websitePreviewOpen, setWebsitePreviewOpen] = useState(false);
   const [replayToken, setReplayToken] = useState(0);
 
   const handleQuickDownload = (format: 'svg' | 'html') => {
@@ -46,6 +50,8 @@ export function App() {
         }
         onQuickDownloadSvg={() => handleQuickDownload('svg')}
         onQuickDownloadHtml={() => handleQuickDownload('html')}
+        onOpenWebsitePreview={() => setWebsitePreviewOpen(true)}
+        onOpenBrandKit={() => setBrandKitOpen(true)}
         onToggleUiTheme={() => setUiTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
         onOpenWizard={() => setWizardOpen(true)}
       />
@@ -78,6 +84,20 @@ export function App() {
         initialTagline={config.tagline}
         onClose={() => setWizardOpen(false)}
         onSelectConfig={(nextConfig) => setConfig(nextConfig)}
+      />
+
+      <ExportBrandKitModal
+        open={brandKitOpen}
+        config={config}
+        uiTheme={uiTheme}
+        onClose={() => setBrandKitOpen(false)}
+      />
+
+      <WebsitePreviewModal
+        open={websitePreviewOpen}
+        config={config}
+        uiTheme={uiTheme}
+        onClose={() => setWebsitePreviewOpen(false)}
       />
     </div>
   );

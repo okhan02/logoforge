@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.5.0] — 2026-12-14
+
+### Added
+- **Complete Deliverables & Brand Kit Exporter (`packages/logo-engine/src/deliverables/` & `ExportBrandKitModal.tsx`):**
+  - Pure-TS Vector exporters (`vector-exporters.ts`): clean Static SVG (`.svg`), `%PDF-1.4` Vector PDF (`.pdf`) with exact UTF-8 byte `xref` offsets, and `%!PS-Adobe-3.0 EPSF-3.0` EPS (`.eps`), with automatic 16-Bit Pixel SVG geometry fallback when `voxel-3d` is active.
+  - Raster & Favicon exporters (`raster-exporters.ts`): transparent PNG, WebP, JPG, and multi-size `favicon.ico` (`16px`/`32px`/`48px` PNG-in-ICO) using straight upright `STRAIGHT_VOXEL_CAMERA` (`yaw: 0, pitch: 0`) for 3D Voxel rasters.
+  - App & Social UI Assets (`ui-assets.ts`): iOS, Android, Desktop app icons and Social Media avatars with Light/Dark variant support.
+  - Offline Brand Style Guide (`brand-guide.ts`): self-contained `brand-style-guide.html` with inline SVG swatches, Hex/RGB/RGBA/CMYK readouts, WCAG contrast badges, typography specimens, and `@media print` dark stages.
+  - 1-Click Brand Kit ZIP (`zip-builder.ts`): zero-dependency CRC32 ZIP archive bundler (`buildBrandKitZip`).
+- **2026 Trend-Driven Visual Styles, Presets, Fonts & Symbols:**
+  - 3 new visual styles (`atmospheric`, `neo-brutalist`, `stamp-seal`) compatible with Static Mode, all 4 Animation Modes, Light/Dark variants, and all vector/raster/code exports.
+  - 5 WCAG-checked 2026 Color Presets (`Transformative Teal`, `Cloud Dancer Minimal`, `Warm Earth & Clay`, `Electric Botanical`, `Atmospheric Lilac`).
+  - 4 free SIL OFL 1.1 font stacks (`Editorial High-Contrast Serif`, `Friendly Rounded Sans`, `Utilitarian Mono`, `Neo-Deco Display`).
+  - 4 new unified symbols (`Compass Rose`, `Orbit Planet`, `Pulse Wave`, `Alpine Ridge`) with matched Vector and 16×16 Pixel/Voxel silhouettes.
+- **Embedded Live Demo Website Preview (`WebsitePreviewModal.tsx` & `websitePreviewHtml.ts`):**
+  - 100% offline, CSP-safe sandboxed `<iframe srcDoc>` preview with `Desktop (100% / 1280px)`, `Tablet (768px)`, and `Mobile (375px)` viewports, `Dark Site` / `Light Site` toggle, simulated browser tab with live 16px favicon, and Static + Animated + 3D Voxel support.
+- Added `guides/DELIVERABLES_AND_BRAND_KIT.md` (linked in `AGENTS.md`) and expanded Vitest test suite to 13 test files (62 tests passing).
+
+### Fixed
+- Wired `strokeWidth` (`1px`–`6px`) visibly across all 9 vector styles and wordmarks while keeping it disabled (`"Vector only"`) in `pixel-16bit` and `voxel-3d`.
+- Removed end-bounce/overshoot on `build` (`Reveal / Build`) animation in both Pure-CSS SVG (`cubic-bezier(0.22, 1, 0.36, 1)`) and 3D Voxel (`scaleMult: 1`, cubic ease-out settling).
+- Added geometric midpoint centering and smooth damped auto-recentering (`stepVoxelCameraRecenter`) on pointer release when 3D Voxel is dragged far off-angle.
+- Fixed 3D Voxel rendering inside the zero-script sandboxed Website Preview iframe by feeding offscreen host canvas PNG frames to `<img>` slots, and fixed sticky navbar scrolling (`overflow-x: clip`).
+- Added inline SVG data-URI favicon to `apps/desktop/index.html` (eliminating `/favicon.ico` 404), fixed Light Studio UI active pill contrast and bidirectional Stage theme sync, and resolved accessibility findings (`aria-label="Preview Scale"`, `<pre tabIndex={0}>`).
+
+### Security
+- Fixed React/JSX attribute quote escaping in `code-exporters.ts` (`aria-label={'...'}`) so quotes and XSS payloads inside brand names always emit valid, safe JSX.
+- Verified zero external network URLs, zero `<script>` tags in generated HTML previews/guides, strict least-privilege Tauri v2 CSP (`connect-src 'none'`), and 0 production vulnerabilities (`npm audit --omit=dev`).
+
 ## [0.4.0] — 2026-12-10
 
 ### Added

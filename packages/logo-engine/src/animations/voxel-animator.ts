@@ -16,6 +16,21 @@ export interface VoxelHoverState {
   normY: number;
 }
 
+export interface VoxelHoverSmoothState {
+  /** Smoothed hover intensity (`0` at rest, `1` when hovered). */
+  amount: number;
+  /** Smoothed normalized cursor X (`-1` to `+1`). */
+  tiltX: number;
+  /** Smoothed normalized cursor Y (`-1` to `+1`). */
+  tiltY: number;
+}
+
+export const DEFAULT_VOXEL_HOVER_SMOOTH: VoxelHoverSmoothState = {
+  amount: 0,
+  tiltX: 0,
+  tiltY: 0,
+};
+
 export interface VoxelParticle {
   /** Normalized X offset (`-0.5` to `0.5` of canvas width). */
   x: number;
@@ -70,6 +85,33 @@ function buildSparkleParticles(
 }
 
 /**
+ * Smoothly interpolates 3D Voxel hover tilt and lift using speed-scaled
+ * exponential damping. Returns to rest when pointer leaves or while dragging.
+ */
+export function stepVoxelHoverState(
+  current: VoxelHoverSmoothState,
+  target: VoxelHoverState,
+  dtSec: number,
+  speed: number,
+  isDragging = false,
+): VoxelHoverSmoothState {
+  const safeDt = Math.min(0.1, Math.max(0.001, dtSec));
+  const safeSpeed = Math.min(2.5, Math.max(0.25, speed));
+  const alpha = 1 - Math.exp(-safeDt * 7.5 * safeSpeed);
+
+  const active = target.hovered && !isDragging;
+  const targetAmount = active ? 1 : 0;
+  const targetTiltX = active ? target.normX : 0;
+  const targetTiltY = active ? target.normY : 0;
+
+  return {
+    amount: current.amount + (targetAmount - current.amount) * alpha,
+    tiltX: current.tiltX + (targetTiltX - current.tiltX) * alpha,
+    tiltY: current.tiltY + (targetTiltY - current.tiltY) * alpha,
+  };
+}
+
+/**
  * Evaluates a single animation frame for the 3D Voxel Canvas renderer.
  * Returns a static frame immediately when animations are disabled or
  * `reducedMotion` is true.
@@ -82,6 +124,7 @@ export function computeVoxelFrameState(
   hoverState: VoxelHoverState = DEFAULT_HOVER,
   reducedMotion = false,
   paletteColors: readonly string[] = ['#38BDF8', '#6366F1', '#F59E0B'],
+  smoothHover?: VoxelHoverSmoothState,
 ): VoxelFrameState {
   if (!anim.enabled || reducedMotion) {
     return {
@@ -114,11 +157,9 @@ export function computeVoxelFrameState(
     const buildDuration = 1.8;
     const cycleDuration = 2.6;
     const rawTime = anim.loopBuild ? t % cycleDuration : Math.min(t, buildDuration);
-    const buildProgress = Math.max(0.05, Math.min(1, rawTime / buildDuration));
-    const pop =
-      buildProgress >= 0.92
-        ? 1 + Math.sin(((buildProgress - 0.92) / 0.08) * Math.PI) * 0.08
-        : 1;
+    const linearT = Math.max(0, Math.min(1, rawTime / buildDuration));
+    const eased = 1 - Math.pow(1 - linearT, 3);
+    const buildProgress = Math.max(0.05, eased);
     const burstParticles =
       anim.particles && buildProgress >= 0.85
         ? buildSparkleParticles(elapsedSec, speed, paletteColors, 1)
@@ -127,10 +168,10 @@ export function computeVoxelFrameState(
     return {
       camera: {
         ...baseCamera,
-        yaw: baseCamera.yaw + (1 - buildProgress) * 0.55,
+        yaw: baseCamera.yaw + (1 - eased) * 0.55,
       },
-      offsetY: (1 - buildProgress) * -10,
-      scaleMult: pop,
+      offsetY: eased >= 1 ? 0 : (1 - eased) * -10,
+      scaleMult: 1,
       buildProgress,
       particles: burstParticles,
     };
@@ -150,8 +191,14 @@ export function computeVoxelFrameState(
     };
   }
 
-  // 'hover' mode: calm at rest, tilts toward cursor and pops forward on hover
-  if (!hoverState.hovered) {
+  // 'hover' mode: calm at rest, smoothly tilts toward cursor and pops forward on hover
+  const smooth = smoothHover ?? {
+    amount: hoverState.hovered ? 1 : 0,
+    tiltX: hoverState.hovered ? hoverState.normX : 0,
+    tiltY: hoverState.hovered ? hoverState.normY : 0,
+  };
+
+  if (smooth.amount <= 0.005) {
     return {
       camera: { ...baseCamera },
       offsetY: 0,
@@ -164,12 +211,15 @@ export function computeVoxelFrameState(
   return {
     camera: {
       ...baseCamera,
-      yaw: baseCamera.yaw + hoverState.normX * 0.45,
-      pitch: Math.max(-1.25, Math.min(1.25, baseCamera.pitch + hoverState.normY * 0.35)),
+      yaw: baseCamera.yaw + smooth.tiltX * 0.42 + Math.sin(t * 2.2) * 0.04 * smooth.amount,
+      pitch: Math.max(-1.25, Math.min(1.25, baseCamera.pitch + smooth.tiltY * 0.3)),
     },
-    offsetY: -4,
-    scaleMult: 1.08,
+    offsetY: -5 * smooth.amount + Math.sin(t * 2.8) * 1.5 * smooth.amount,
+    scaleMult: 1 + 0.07 * smooth.amount,
     buildProgress: 1,
-    particles: anim.particles ? buildSparkleParticles(elapsedSec, speed, paletteColors, 0.85) : [],
+    particles:
+      anim.particles && smooth.amount > 0.02
+        ? buildSparkleParticles(elapsedSec, speed, paletteColors, 0.85 * smooth.amount)
+        : [],
   };
 }

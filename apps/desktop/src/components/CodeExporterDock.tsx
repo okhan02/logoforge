@@ -60,11 +60,17 @@ export function CodeExporterDock({ config, uiTheme }: CodeExporterDockProps) {
         <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
-          className="inline-flex items-center gap-2 text-xs font-bold tracking-wide text-sky-400 hover:text-sky-300"
+          className={`inline-flex items-center gap-2 text-xs font-bold tracking-wide ${
+            isDark ? 'text-sky-400 hover:text-sky-300' : 'text-sky-700 hover:text-sky-800'
+          }`}
         >
           <Code2 className="h-4 w-4 shrink-0" />
           <span>Live Offline Code Exporter</span>
-          <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-400">
+          <span
+            className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+              isDark ? 'bg-emerald-500/15 text-emerald-400' : 'bg-emerald-100 text-emerald-700'
+            }`}
+          >
             Zero Dependencies
           </span>
           {expanded ? <ChevronDown className="h-4 w-4 shrink-0" /> : <ChevronUp className="h-4 w-4 shrink-0" />}
@@ -79,7 +85,9 @@ export function CodeExporterDock({ config, uiTheme }: CodeExporterDockProps) {
                 onClick={() => setActiveTab(tab.id)}
                 className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
                   activeTab === tab.id
-                    ? 'border-sky-400 bg-sky-500/20 text-sky-300 font-semibold'
+                    ? isDark
+                      ? 'border-sky-400 bg-sky-500/20 text-sky-300 font-semibold'
+                      : 'border-sky-600 bg-sky-50 text-sky-700 font-semibold'
                     : isDark
                       ? 'border-slate-800 bg-slate-900 text-slate-300 hover:border-slate-600'
                       : 'border-slate-300 bg-slate-50 text-slate-700 hover:border-slate-400'
@@ -97,7 +105,9 @@ export function CodeExporterDock({ config, uiTheme }: CodeExporterDockProps) {
         <div className="min-w-0 max-w-full space-y-2.5 px-4 pb-4">
           {activeTab === 'desktop' && (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] text-slate-400">Target Framework:</span>
+              <span className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                Target Framework:
+              </span>
               {(
                 [
                   { id: 'desktop-tauri', label: 'Tauri v2' },
@@ -111,10 +121,12 @@ export function CodeExporterDock({ config, uiTheme }: CodeExporterDockProps) {
                   onClick={() => setDesktopTarget(fw.id)}
                   className={`rounded-md border px-2 py-0.5 text-[11px] font-medium ${
                     desktopTarget === fw.id
-                      ? 'border-indigo-400 bg-indigo-500/20 text-indigo-300'
+                      ? isDark
+                        ? 'border-indigo-400 bg-indigo-500/20 text-indigo-300'
+                        : 'border-indigo-600 bg-indigo-50 text-indigo-700 font-semibold'
                       : isDark
                         ? 'border-slate-800 bg-slate-900 text-slate-400'
-                        : 'border-slate-300 bg-slate-100 text-slate-600'
+                        : 'border-slate-300 bg-slate-100 text-slate-700'
                   }`}
                 >
                   {fw.label}
@@ -146,7 +158,9 @@ export function CodeExporterDock({ config, uiTheme }: CodeExporterDockProps) {
                 aria-pressed={wrapLines}
                 className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
                   wrapLines
-                    ? 'border-sky-400 bg-sky-500/20 text-sky-400'
+                    ? isDark
+                      ? 'border-sky-400 bg-sky-500/20 text-sky-300'
+                      : 'border-sky-600 bg-sky-50 text-sky-700'
                     : isDark
                       ? 'border-slate-700 bg-slate-800 text-slate-200 hover:border-sky-400'
                       : 'border-slate-300 bg-white text-slate-800 hover:border-sky-500'
@@ -181,7 +195,9 @@ export function CodeExporterDock({ config, uiTheme }: CodeExporterDockProps) {
           </div>
 
           <pre
-            className={`max-h-64 w-full max-w-full overflow-auto rounded-xl border p-3 font-mono text-[11px] leading-relaxed ${
+            tabIndex={0}
+            aria-label="Generated logo code"
+            className={`max-h-64 w-full max-w-full overflow-auto rounded-xl border p-3 font-mono text-[11px] leading-relaxed focus:outline-none focus:ring-2 focus:ring-sky-400 ${
               isDark
                 ? 'code-scroll-dark border-slate-800 bg-slate-950 text-sky-100'
                 : 'code-scroll-light border-slate-300 bg-slate-50 text-slate-900'

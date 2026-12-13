@@ -9,6 +9,7 @@
  * - Procedural block texture metadata (`solid`, `brick`, `grain`, `circuit`)
  */
 
+import { ensureContrastColor } from '../../colors/conversions.js';
 import { getPixelIconById } from '../../icons/pixel-icons.js';
 import { textToPixelGrid } from '../../typography/pixel-font.js';
 import {
@@ -102,15 +103,33 @@ const CUBE_FACES: readonly FaceSpec[] = [
   },
 ];
 
+function getVoxelInitials(brandName: string): string {
+  const words = brandName.trim().split(/\s+/).filter(Boolean);
+  if (words.length >= 2) {
+    return words
+      .slice(0, 3)
+      .map((w) => w.charAt(0).toUpperCase())
+      .join('');
+  }
+  return brandName.slice(0, 2).toUpperCase() || 'LF';
+}
+
 /**
  * Builds a centered 3D `VoxelMesh` from a `LogoConfig`, performing 6-neighbor
  * hidden-face culling so interior faces are never drawn.
  */
 export function buildLogoVoxelMesh(rawConfig?: Partial<LogoConfig>): VoxelMesh {
   const config = normalizeLogoConfig(rawConfig);
-  const icon = getPixelIconById(config.pixelIconId);
+  const icon = getPixelIconById(config.pixelIconId || config.iconId);
   const depth = config.voxelDepth;
-  const textColor = config.theme === 'dark' ? config.palette.textLight : config.palette.textDark;
+  const textColor =
+    config.theme === 'dark'
+      ? config.palette.textLight
+      : ensureContrastColor(config.palette.textDark, config.palette.backgroundLight, 4.5);
+  const accentColor =
+    config.theme === 'dark'
+      ? config.palette.accent
+      : ensureContrastColor(config.palette.accent, config.palette.backgroundLight, 4.5);
 
   const paletteMap: Record<string, { color: string; role: VoxelCell['role'] }> = {
     '1': { color: config.palette.primary, role: 'icon' },
@@ -119,72 +138,125 @@ export function buildLogoVoxelMesh(rawConfig?: Partial<LogoConfig>): VoxelMesh {
   };
 
   const base2D: Array<{ x: number; y: number; color: string; role: VoxelCell['role'] }> = [];
+  const iconCells: Array<{ x: number; y: number; color: string; role: VoxelCell['role'] }> = [];
 
-  const includeIcon = config.logoType !== 'wordmark' && config.logoType !== 'lettermark';
-  const includeText =
-    config.lockup !== 'icon-only' &&
-    config.logoType !== 'pictorial' &&
-    config.logoType !== 'abstract';
-
-  if (includeIcon) {
-    for (let y = 0; y < icon.grid.length; y += 1) {
-      const row = icon.grid[y] ?? '';
-      for (let x = 0; x < row.length; x += 1) {
-        const entry = paletteMap[row[x] ?? '.'];
-        if (entry) {
-          base2D.push({ x, y, color: entry.color, role: entry.role });
-        }
+  for (let y = 0; y < icon.grid.length; y += 1) {
+    const row = icon.grid[y] ?? '';
+    for (let x = 0; x < row.length; x += 1) {
+      const entry = paletteMap[row[x] ?? '.'];
+      if (entry) {
+        iconCells.push({ x, y, color: entry.color, role: entry.role });
       }
     }
   }
 
-  if (includeText) {
-    const primaryLabel =
-      config.logoType === 'lettermark'
-        ? config.brandName.slice(0, 2).toUpperCase()
-        : config.brandName.slice(0, 8).toUpperCase();
-    const accentLabel =
-      config.logoType !== 'lettermark' && config.brandAccent
-        ? config.brandAccent.slice(0, 8).toUpperCase()
-        : '';
+  const primaryLabel = config.brandName.slice(0, 8).toUpperCase();
+  const accentLabel = config.brandAccent ? config.brandAccent.slice(0, 8).toUpperCase() : '';
+  const primaryGrid = textToPixelGrid(primaryLabel, 1);
+  const accentGrid = accentLabel ? textToPixelGrid(accentLabel, 1) : null;
+  const gapCols = accentGrid ? 4 : 0;
+  const totalTextWidth = primaryGrid.width + (accentGrid ? gapCols + accentGrid.width : 0);
 
-    const primaryGrid = textToPixelGrid(primaryLabel, 1);
-    const accentGrid = accentLabel ? textToPixelGrid(accentLabel, 1) : null;
-    const gapCols = accentGrid ? 2 : 0;
-    const totalTextWidth = primaryGrid.width + (accentGrid ? gapCols + accentGrid.width : 0);
+  const buildWordmarkCells = (): Array<{
+    x: number;
+    y: number;
+    color: string;
+    role: VoxelCell['role'];
+  }> => [
+    ...primaryGrid.pixels.map((p) => ({
+      x: p.x,
+      y: p.y,
+      color: textColor,
+      role: 'text' as const,
+    })),
+    ...(accentGrid
+      ? accentGrid.pixels.map((p) => ({
+          x: primaryGrid.width + gapCols + p.x,
+          y: p.y,
+          color: accentColor,
+          role: 'accent' as const,
+        }))
+      : []),
+  ];
 
-    const textCells: Array<{ x: number; y: number; color: string; role: VoxelCell['role'] }> = [
-      ...primaryGrid.pixels.map((p) => ({
-        x: p.x,
-        y: p.y,
-        color: textColor,
-        role: 'text' as const,
-      })),
-      ...(accentGrid
-        ? accentGrid.pixels.map((p) => ({
-            x: primaryGrid.width + gapCols + p.x,
-            y: p.y,
-            color: config.palette.accent,
-            role: 'accent' as const,
-          }))
-        : []),
+  if (config.logoType === 'pictorial' || (config.logoType === 'combination' && config.lockup === 'icon-only')) {
+    base2D.push(...iconCells);
+  } else if (config.logoType === 'abstract') {
+    for (const c of iconCells) {
+      base2D.push({ x: c.x + 2, y: c.y + 2, color: c.color, role: c.role });
+    }
+    const maxC = 19;
+    const corners: Array<[number, number]> = [
+      [0, 0], [1, 0], [0, 1],
+      [maxC, 0], [maxC - 1, 0], [maxC, 1],
+      [0, maxC], [1, maxC], [0, maxC - 1],
+      [maxC, maxC], [maxC - 1, maxC], [maxC, maxC - 1],
     ];
+    for (const [cx, cy] of corners) {
+      base2D.push({ x: cx, y: cy, color: accentColor, role: 'accent' });
+    }
+  } else if (config.logoType === 'lettermark') {
+    const initials = getVoxelInitials(config.brandName);
+    const letterGrid = textToPixelGrid(initials, 1);
+    const frameW = Math.max(16, letterGrid.width + 6);
+    const frameH = 15;
+    for (let x = 0; x < frameW; x += 1) {
+      base2D.push({ x, y: 0, color: config.palette.primary, role: 'icon' });
+      base2D.push({ x, y: frameH - 1, color: config.palette.secondary, role: 'icon' });
+    }
+    for (let y = 1; y < frameH - 1; y += 1) {
+      base2D.push({ x: 0, y, color: config.palette.primary, role: 'icon' });
+      base2D.push({ x: frameW - 1, y, color: config.palette.secondary, role: 'icon' });
+    }
+    const tx = Math.floor((frameW - letterGrid.width) / 2);
+    const ty = Math.floor((frameH - letterGrid.height) / 2);
+    for (const p of letterGrid.pixels) {
+      base2D.push({ x: tx + p.x, y: ty + p.y, color: textColor, role: 'text' });
+    }
+  } else if (config.logoType === 'emblem') {
+    const compact = config.lockup === 'icon-only';
+    const fullWord = [config.brandName, config.brandAccent].filter(Boolean).join(' ').slice(0, 10);
+    const emblemTextGrid = compact ? null : textToPixelGrid(fullWord, 1);
+    const innerW = Math.max(16, emblemTextGrid ? emblemTextGrid.width : 0) + 6;
+    const innerH = compact ? 22 : 16 + (emblemTextGrid?.height ?? 0) + 7;
 
-    if (includeIcon && config.lockup === 'stacked') {
+    for (let x = 1; x < innerW - 1; x += 1) {
+      base2D.push({ x, y: 0, color: config.palette.primary, role: 'icon' });
+      base2D.push({ x, y: innerH - 1, color: config.palette.secondary, role: 'icon' });
+    }
+    for (let y = 1; y < innerH - 1; y += 1) {
+      base2D.push({ x: 0, y, color: config.palette.primary, role: 'icon' });
+      base2D.push({ x: innerW - 1, y, color: config.palette.secondary, role: 'icon' });
+    }
+    const ix = Math.floor((innerW - 16) / 2);
+    const iy = compact ? 3 : 2;
+    for (const c of iconCells) {
+      base2D.push({ x: ix + c.x, y: iy + c.y, color: c.color, role: c.role });
+    }
+    if (emblemTextGrid) {
+      const tx = Math.floor((innerW - emblemTextGrid.width) / 2);
+      const ty = 20;
+      for (const p of emblemTextGrid.pixels) {
+        base2D.push({ x: tx + p.x, y: ty + p.y, color: textColor, role: 'text' });
+      }
+    }
+  } else if (config.logoType === 'wordmark') {
+    base2D.push(...buildWordmarkCells());
+  } else {
+    // Combination Mark (Horizontal or Stacked)
+    base2D.push(...iconCells);
+    const textCells = buildWordmarkCells();
+    if (config.lockup === 'stacked') {
       const offX = Math.floor((16 - totalTextWidth) / 2);
       const offY = 18;
       for (const p of textCells) {
         base2D.push({ x: offX + p.x, y: offY + p.y, color: p.color, role: p.role });
       }
-    } else if (includeIcon) {
+    } else {
       const offX = 18;
       const offY = 4;
       for (const p of textCells) {
         base2D.push({ x: offX + p.x, y: offY + p.y, color: p.color, role: p.role });
-      }
-    } else {
-      for (const p of textCells) {
-        base2D.push({ x: p.x, y: p.y, color: p.color, role: p.role });
       }
     }
   }

@@ -12,6 +12,7 @@ export interface SvgAnimationMarkup {
   styleBlock: string;
   rootClass: string;
   artClass: string;
+  hitBoxMarkup: string;
   overlayMarkup: string;
 }
 
@@ -36,6 +37,7 @@ export function buildSvgAnimationMarkup(
       styleBlock: '',
       rootClass: '',
       artClass: '',
+      hitBoxMarkup: '',
       overlayMarkup: '',
     };
   }
@@ -52,6 +54,7 @@ export function buildSvgAnimationMarkup(
 
   let modeCss = '';
   let includeGleam = false;
+  let hitBoxMarkup = '';
 
   if (mode === 'idle') {
     includeGleam = true;
@@ -87,8 +90,7 @@ export function buildSvgAnimationMarkup(
         animation: ${p}-build ${buildDur} cubic-bezier(0.22, 1, 0.36, 1) ${iter} ${fillMode};
       }
       @keyframes ${p}-build {
-        0% { opacity: 0; transform: scale(0.76) translateY(10px); }
-        65% { opacity: 1; transform: scale(1.04) translateY(-2px); }
+        0% { opacity: 0; transform: scale(0.84) translateY(10px); }
         100% { opacity: 1; transform: scale(1) translateY(0px); }
       }
     `;
@@ -117,17 +119,21 @@ export function buildSvgAnimationMarkup(
       }
     `;
   } else {
-    // 'hover' mode: static at rest, springs to life smoothly on hover/focus
+    // 'hover' mode: static at rest, springs to life smoothly on hover/focus without edge flicker
     includeGleam = true;
-    const hoverDur = scaledDuration(0.35, speed);
-    const gleamDur = scaledDuration(0.9, speed);
+    const hoverDur = scaledDuration(0.45, speed);
+    const gleamDur = scaledDuration(1.1, speed);
+    hitBoxMarkup = `<rect x="0" y="0" width="${totalWidth}" height="${totalHeight}" fill="transparent" pointer-events="all"/>`;
     modeCss = `
       .${rootClass} {
         cursor: pointer;
+        overflow: visible;
       }
       .${artClass} {
+        pointer-events: none;
         transform-box: fill-box;
         transform-origin: center center;
+        will-change: transform, filter;
         transition: transform ${hoverDur} cubic-bezier(0.22, 1, 0.36, 1), filter ${hoverDur} ease;
       }
       .${gleamClass} {
@@ -166,6 +172,7 @@ export function buildSvgAnimationMarkup(
     styleBlock,
     rootClass,
     artClass,
+    hitBoxMarkup,
     overlayMarkup,
   };
 }

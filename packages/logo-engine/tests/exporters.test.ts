@@ -89,6 +89,27 @@ describe('Live Offline Code Exporters', () => {
     }
   });
 
+  it('produces valid, safe JSX aria-label when brand text contains double quotes or XSS payloads', () => {
+    const cases = [
+      { brandName: 'Acme "Pro"', brandAccent: "O'Reilly", style: 'minimalist' as const },
+      { brandName: '"><img src=x onerror=alert(1)>', brandAccent: '', style: 'minimalist' as const },
+      { brandName: '"><img src=x onerror=alert(1)>', brandAccent: 'Acme "Pro"', style: 'voxel-3d' as const },
+    ];
+
+    for (const cfg of cases) {
+      const res = exportLogoCode(cfg, 'react');
+      // JSX double-quoted attributes do not interpret \" escapes; must never emit aria-label="...\"..."
+      expect(res.code).not.toMatch(/aria-label="[^"]*\\"/);
+      expect(res.code).not.toContain('onerror=alert(1)');
+      expect(res.code).not.toContain('<img');
+      if (cfg.style === 'voxel-3d') {
+        expect(res.code).toMatch(/canvas\.setAttribute\('aria-label', '(?:\\.|[^'\\\n])*'\);/);
+      } else {
+        expect(res.code).toMatch(/aria-label=\{'(?:\\.|[^'\\\n])*'\}/);
+      }
+    }
+  });
+
   it('produces clean non-duplicated filenames for LOGO + FORGE and LOGO alone', () => {
     const both = exportLogoCode({ brandName: 'LOGO', brandAccent: 'FORGE' }, 'svg');
     const single = exportLogoCode({ brandName: 'LOGO', brandAccent: '' }, 'svg');

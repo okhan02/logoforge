@@ -1,9 +1,15 @@
 import {
+  DEFAULT_VOXEL_CAMERA,
+  DEFAULT_VOXEL_HOVER_SMOOTH,
   buildLogoVoxelMesh,
   computeVoxelFrameState,
+  isVoxelCameraOutOfComfort,
   renderVoxelMeshToCanvas,
+  stepVoxelCameraRecenter,
+  stepVoxelHoverState,
   type LogoConfig,
   type VoxelCamera,
+  type VoxelHoverSmoothState,
   type VoxelHoverState,
 } from '@logoforge/logo-engine';
 import { RotateCcw } from 'lucide-react';
@@ -17,11 +23,7 @@ interface VoxelViewportProps {
   height?: number;
 }
 
-const DEFAULT_CAMERA: VoxelCamera = {
-  yaw: -0.45,
-  pitch: 0.35,
-  zoom: 1,
-};
+const DEFAULT_CAMERA: VoxelCamera = DEFAULT_VOXEL_CAMERA;
 
 /**
  * Interactive 3D Voxel Canvas Viewport with smooth click-and-drag orbit controls,
@@ -38,8 +40,12 @@ export function VoxelViewport({
   const [camera, setCamera] = useState<VoxelCamera>(DEFAULT_CAMERA);
   const cameraRef = useRef<VoxelCamera>(DEFAULT_CAMERA);
   const hoverRef = useRef<VoxelHoverState>({ hovered: false, normX: 0, normY: 0 });
+  const smoothHoverRef = useRef<VoxelHoverSmoothState>({ ...DEFAULT_VOXEL_HOVER_SMOOTH });
   const startMsRef = useRef<number>(performance.now());
+  const lastFrameMsRef = useRef<number>(performance.now());
   const draggingRef = useRef(false);
+  const recenteringRef = useRef(false);
+  const [recenterTick, setRecenterTick] = useState(0);
   const lastPointerRef = useRef({ x: 0, y: 0 });
 
   const mesh = useMemo(() => buildLogoVoxelMesh(config), [config]);
@@ -61,6 +67,7 @@ export function VoxelViewport({
 
     const onPointerDown = (e: PointerEvent) => {
       draggingRef.current = true;
+      recenteringRef.current = false;
       lastPointerRef.current = { x: e.clientX, y: e.clientY };
       canvas.setPointerCapture?.(e.pointerId);
     };
@@ -100,6 +107,10 @@ export function VoxelViewport({
     const onPointerUp = () => {
       if (!draggingRef.current) return;
       draggingRef.current = false;
+      if (isVoxelCameraOutOfComfort(cameraRef.current, DEFAULT_CAMERA)) {
+        recenteringRef.current = true;
+        setRecenterTick((n) => n + 1);
+      }
       setCamera({ ...cameraRef.current });
     };
 
@@ -140,11 +151,64 @@ export function VoxelViewport({
       renderVoxelMeshToCanvas(ctx, width, height, mesh, cameraRef.current, {
         outlineFaces: true,
       });
-      return undefined;
+
+      if (!recenteringRef.current || reducedMotion) {
+        return undefined;
+      }
+
+      let staticRafId = 0;
+      let prevMs = performance.now();
+      const stepRecenter = (now: number) => {
+        const dtSec = Math.max(0.001, (now - prevMs) / 1000);
+        prevMs = now;
+        const { camera: nextCam, settled } = stepVoxelCameraRecenter(
+          cameraRef.current,
+          DEFAULT_CAMERA,
+          dtSec,
+        );
+        cameraRef.current = nextCam;
+        renderVoxelMeshToCanvas(ctx, width, height, mesh, cameraRef.current, {
+          outlineFaces: true,
+        });
+        if (settled) {
+          recenteringRef.current = false;
+          setCamera({ ...nextCam });
+          return;
+        }
+        staticRafId = requestAnimationFrame(stepRecenter);
+      };
+
+      staticRafId = requestAnimationFrame(stepRecenter);
+      return () => cancelAnimationFrame(staticRafId);
     }
 
     let rafId = 0;
+    lastFrameMsRef.current = performance.now();
     const tick = (now: number) => {
+      const dtSec = Math.max(0.001, (now - lastFrameMsRef.current) / 1000);
+      lastFrameMsRef.current = now;
+
+      if (recenteringRef.current && !draggingRef.current) {
+        const { camera: nextCam, settled } = stepVoxelCameraRecenter(
+          cameraRef.current,
+          DEFAULT_CAMERA,
+          dtSec,
+        );
+        cameraRef.current = nextCam;
+        if (settled) {
+          recenteringRef.current = false;
+          setCamera({ ...nextCam });
+        }
+      }
+
+      smoothHoverRef.current = stepVoxelHoverState(
+        smoothHoverRef.current,
+        hoverRef.current,
+        dtSec,
+        config.animation.speed,
+        draggingRef.current,
+      );
+
       const elapsedSec = (now - startMsRef.current) / 1000;
       const frameState = computeVoxelFrameState(
         mesh,
@@ -154,6 +218,7 @@ export function VoxelViewport({
         hoverRef.current,
         reducedMotion,
         paletteColors,
+        smoothHoverRef.current,
       );
       renderVoxelMeshToCanvas(ctx, width, height, mesh, cameraRef.current, {
         outlineFaces: true,
@@ -164,7 +229,7 @@ export function VoxelViewport({
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [mesh, camera, width, height, config.animation, config.palette]);
+  }, [mesh, camera, recenterTick, width, height, config.animation, config.palette]);
 
   const displayWidth = scalePx ? Math.max(120, Math.min(560, Math.round(scalePx * 1.4))) : width;
 
@@ -184,6 +249,7 @@ export function VoxelViewport({
         <button
           type="button"
           onClick={() => {
+            recenteringRef.current = false;
             cameraRef.current = { ...DEFAULT_CAMERA };
             setCamera({ ...DEFAULT_CAMERA });
           }}

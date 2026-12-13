@@ -11,7 +11,7 @@ import { hexToRgb, hslToRgb, rgbToHex, rgbToHsl } from './conversions.js';
 export interface ColorPreset {
   id: string;
   name: string;
-  category: 'psychology' | 'studio-16bit';
+  category: 'psychology' | 'studio-16bit' | 'trend-2026';
   psychologyTag: string;
   description: string;
   palette: ColorPalette;
@@ -158,6 +158,49 @@ export const COLOR_PRESETS: readonly ColorPreset[] = [
     psychologyTag: '16-Bit Retro',
     description: 'High-voltage arcade magenta, electric cyan, and laser yellow.',
     palette: buildPalette('#F472B6', '#38BDF8', '#FDE047'),
+  },
+  {
+    id: 'transformative-teal',
+    name: 'Transformative Teal',
+    category: 'trend-2026',
+    psychologyTag: '2026 Trend • Clarity • Future',
+    description: 'Bio-digital teal paired with crisp sky blue and warm amber highlights.',
+    palette: buildPalette('#14B8A6', '#0EA5E9', '#F59E0B'),
+  },
+  {
+    id: 'cloud-dancer-minimal',
+    name: 'Cloud Dancer Minimal',
+    category: 'trend-2026',
+    psychologyTag: '2026 Trend • Calm • Editorial',
+    description: 'Soft warm off-white stage with serene slate-blue and warm ochre accents.',
+    palette: {
+      ...buildPalette('#5B6B82', '#94A3B8', '#D97706'),
+      backgroundLight: '#F8F7F4',
+    },
+  },
+  {
+    id: 'warm-earth-clay',
+    name: 'Warm Earth & Clay',
+    category: 'trend-2026',
+    psychologyTag: '2026 Trend • Organic • Craft',
+    description: 'Sun-baked terracotta and deep rust grounded by golden ochre.',
+    palette: buildPalette('#D97757', '#9A3412', '#EAB308'),
+  },
+  {
+    id: 'electric-botanical',
+    name: 'Electric Botanical',
+    category: 'trend-2026',
+    psychologyTag: '2026 Trend • Bio-Tech • Fresh',
+    description: 'Vibrant botanical green and deep teal energized by lime-volt highlights.',
+    palette: buildPalette('#16A34A', '#0D9488', '#BEF264'),
+  },
+  {
+    id: 'atmospheric-lilac',
+    name: 'Atmospheric Lilac',
+    category: 'trend-2026',
+    psychologyTag: '2026 Trend • Ambient • AI',
+    description: 'Luminous digital lilac and soft lavender mist with sky-cyan contrast.',
+    palette: buildPalette('#8B5CF6', '#C4B5FD', '#38BDF8'),
   },
 ];
 

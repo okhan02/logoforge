@@ -91,13 +91,13 @@ export function analyzeLogoUsability(rawConfig?: Partial<LogoConfig>): Usability
     });
   }
 
-  if (config.style === 'vintage' && config.lockup !== 'icon-only') {
+  if ((config.style === 'vintage' || config.style === 'stamp-seal') && config.lockup !== 'icon-only') {
     score -= 5;
     findings.push({
       id: 'vintage-detail-density',
       severity: 'info',
-      title: 'Vintage ring detail at tiny sizes',
-      message: 'Dashed vintage borders simplify best at 64px and above.',
+      title: `${config.style === 'stamp-seal' ? 'Stamp & Seal' : 'Vintage'} ring detail at tiny sizes`,
+      message: 'Dashed seal borders simplify best at 64px and above.',
       recommendation: 'Use Minimalist or Geometric style for tiny 16px browser tabs.',
     });
   }

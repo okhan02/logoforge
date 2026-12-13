@@ -51,37 +51,37 @@ const CATEGORY_MAP: Record<
   'tech-saas': {
     presetId: 'tech-trust',
     iconId: 'prism-hex',
-    pixelIconId: 'pixel-lightning',
+    pixelIconId: 'prism-hex',
     altIconId: 'orbit-rings',
   },
   'gaming-creative': {
     presetId: 'neon-arcade',
     iconId: 'rocket-bolt',
-    pixelIconId: 'pixel-crown',
+    pixelIconId: 'rocket-bolt',
     altIconId: 'spark-forge',
   },
   'finance-trust': {
     presetId: 'growth-finance',
     iconId: 'crest-shield',
-    pixelIconId: 'pixel-shield',
+    pixelIconId: 'crest-shield',
     altIconId: 'cube-grid',
   },
   'minimal-luxury': {
     presetId: 'luxury-minimal',
     iconId: 'laurel-seal',
-    pixelIconId: 'pixel-gem',
+    pixelIconId: 'laurel-seal',
     altIconId: 'wave-knot',
   },
   'eco-wellness': {
     presetId: 'nature-calm',
     iconId: 'leaf-shield',
-    pixelIconId: 'pixel-gem',
+    pixelIconId: 'leaf-shield',
     altIconId: 'mountain-peak',
   },
   'personal-creator': {
     presetId: 'creative-bold',
     iconId: 'anvil-flame',
-    pixelIconId: 'pixel-anvil',
+    pixelIconId: 'anvil-flame',
     altIconId: 'nexus-shards',
   },
 };

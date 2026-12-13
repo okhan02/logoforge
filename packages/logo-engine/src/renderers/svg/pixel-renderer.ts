@@ -7,7 +7,7 @@
  */
 
 import { buildSvgAnimationMarkup } from '../../animations/svg-css.js';
-import { shiftHexLightness } from '../../colors/conversions.js';
+import { ensureContrastColor, shiftHexLightness } from '../../colors/conversions.js';
 import { getPixelIconById } from '../../icons/pixel-icons.js';
 import { assertSafeSvgOutput, escapeXmlText } from '../../security/sanitizer.js';
 import { textToPixelGrid } from '../../typography/pixel-font.js';
@@ -27,7 +27,7 @@ function collectIconPixels(config: LogoConfig): {
   height: number;
   cells: PixelCell[];
 } {
-  const icon = getPixelIconById(config.pixelIconId);
+  const icon = getPixelIconById(config.pixelIconId || config.iconId);
   const cells: PixelCell[] = [];
   const paletteMap: Record<string, string> = {
     '1': config.palette.primary,
@@ -131,33 +131,58 @@ function renderPixelCellsToSvg(
 export function renderPixelLogoSvg(config: LogoConfig): SvgRenderResult {
   const unit = 4;
   const outlineColor = config.theme === 'dark' ? '#040814' : '#0F172A';
-  const textColor = config.theme === 'dark' ? config.palette.textLight : config.palette.textDark;
-  const accentColor = config.palette.accent;
+  const textColor =
+    config.theme === 'dark'
+      ? config.palette.textLight
+      : ensureContrastColor(config.palette.textDark, config.palette.backgroundLight, 4.5);
+  const accentColor =
+    config.theme === 'dark'
+      ? config.palette.accent
+      : ensureContrastColor(config.palette.accent, config.palette.backgroundLight, 4.5);
 
   const iconData = collectIconPixels(config);
   const fullText = config.brandAccent
     ? `${config.brandName} ${config.brandAccent}`.trim()
     : config.brandName;
 
-  const isIconOnly =
-    config.lockup === 'icon-only' ||
-    config.logoType === 'pictorial' ||
-    config.logoType === 'abstract';
-
-  const isTextOnly = config.logoType === 'wordmark';
+  const isWordmark = config.logoType === 'wordmark';
   const isLettermark = config.logoType === 'lettermark';
   const isEmblem = config.logoType === 'emblem';
+  const isPictorialOrAbstract =
+    config.logoType === 'pictorial' || config.logoType === 'abstract';
+  const isCombinationIconOnly =
+    config.logoType === 'combination' && config.lockup === 'icon-only';
 
   let contentWidth = 0;
   let contentHeight = 0;
   const bodyParts: string[] = [];
 
-  if (isIconOnly) {
-    contentWidth = iconData.width * unit;
-    contentHeight = iconData.height * unit;
+  if (isPictorialOrAbstract || isCombinationIconOnly) {
+    const cells = [...iconData.cells];
+    let pad = 0;
+    if (config.logoType === 'abstract') {
+      // Frame abstract marks with 4 geometric accent corner brackets
+      pad = 2;
+      const maxC = 16 + pad * 2 - 1;
+      const shifted = cells.map((c) => ({ x: c.x + pad, y: c.y + pad, color: c.color }));
+      cells.length = 0;
+      cells.push(...shifted);
+      const corners: Array<[number, number]> = [
+        [0, 0], [1, 0], [0, 1],
+        [maxC, 0], [maxC - 1, 0], [maxC, 1],
+        [0, maxC], [1, maxC], [0, maxC - 1],
+        [maxC, maxC], [maxC - 1, maxC], [maxC, maxC - 1],
+      ];
+      for (const [cx, cy] of corners) {
+        cells.push({ x: cx, y: cy, color: accentColor });
+      }
+    }
+    const gridDim = 16 + pad * 2;
+    contentWidth = gridDim * unit;
+    contentHeight = gridDim * unit;
     bodyParts.push(
       renderPixelCellsToSvg(
-        iconData.cells,
+        cells,
         unit,
         0,
         0,
@@ -202,7 +227,7 @@ export function renderPixelLogoSvg(config: LogoConfig): SvgRenderResult {
         outlineColor,
       ),
     );
-  } else if (isTextOnly) {
+  } else if (isWordmark) {
     const primaryGrid = textToPixelGrid(config.brandName, 1);
     const accentGrid = config.brandAccent ? textToPixelGrid(config.brandAccent, 1) : null;
     const primaryCells: PixelCell[] = primaryGrid.pixels.map((p) => ({
@@ -210,7 +235,7 @@ export function renderPixelLogoSvg(config: LogoConfig): SvgRenderResult {
       y: p.y,
       color: textColor,
     }));
-    const gapCols = accentGrid ? 2 : 0;
+    const gapCols = accentGrid ? 4 : 0;
     const accentCells: PixelCell[] = accentGrid
       ? accentGrid.pixels.map((p) => ({
           x: primaryGrid.width + gapCols + p.x,
@@ -228,16 +253,19 @@ export function renderPixelLogoSvg(config: LogoConfig): SvgRenderResult {
         unit,
         0,
         0,
-        config.pixelOutline,
+        config.theme === 'dark' ? config.pixelOutline : false,
         config.pixelBevel,
         outlineColor,
       ),
     );
   } else if (isEmblem) {
-    // Pixel badge enclosing icon on top and short wordmark below
-    const textGrid = textToPixelGrid(fullText.slice(0, 10), 1);
-    const innerW = Math.max(iconData.width, textGrid.width) + 6;
-    const innerH = iconData.height + textGrid.height + 7;
+    // Pixel badge enclosing icon (compact in icon-only, or icon + short wordmark)
+    const compactEmblem = config.lockup === 'icon-only';
+    const textGrid = compactEmblem ? null : textToPixelGrid(fullText.slice(0, 10), 1);
+    const innerW = Math.max(iconData.width, textGrid ? textGrid.width : 0) + 6;
+    const innerH = compactEmblem
+      ? iconData.height + 6
+      : iconData.height + (textGrid?.height ?? 0) + 7;
     const badgeCells: PixelCell[] = [];
 
     for (let x = 1; x < innerW - 1; x += 1) {
@@ -250,13 +278,16 @@ export function renderPixelLogoSvg(config: LogoConfig): SvgRenderResult {
     }
 
     const ix = Math.floor((innerW - iconData.width) / 2);
+    const iy = compactEmblem ? 3 : 2;
     for (const c of iconData.cells) {
-      badgeCells.push({ x: ix + c.x, y: 2 + c.y, color: c.color });
+      badgeCells.push({ x: ix + c.x, y: iy + c.y, color: c.color });
     }
-    const tx = Math.floor((innerW - textGrid.width) / 2);
-    const ty = 3 + iconData.height + 1;
-    for (const p of textGrid.pixels) {
-      badgeCells.push({ x: tx + p.x, y: ty + p.y, color: textColor });
+    if (textGrid) {
+      const tx = Math.floor((innerW - textGrid.width) / 2);
+      const ty = 3 + iconData.height + 1;
+      for (const p of textGrid.pixels) {
+        badgeCells.push({ x: tx + p.x, y: ty + p.y, color: textColor });
+      }
     }
 
     contentWidth = innerW * unit;
@@ -280,13 +311,14 @@ export function renderPixelLogoSvg(config: LogoConfig): SvgRenderResult {
       ...primaryGrid.pixels.map((p) => ({ x: p.x, y: p.y, color: textColor })),
       ...(accentGrid
         ? accentGrid.pixels.map((p) => ({
-            x: primaryGrid.width + 2 + p.x,
+            x: primaryGrid.width + 4 + p.x,
             y: p.y,
             color: accentColor,
           }))
         : []),
     ];
-    const textCols = primaryGrid.width + (accentGrid ? 2 + accentGrid.width : 0);
+    const textCols = primaryGrid.width + (accentGrid ? 4 + accentGrid.width : 0);
+    const textOutline = config.theme === 'dark' ? config.pixelOutline : false;
 
     if (config.lockup === 'stacked') {
       const totalCols = Math.max(iconData.width, textCols);
@@ -313,7 +345,7 @@ export function renderPixelLogoSvg(config: LogoConfig): SvgRenderResult {
           unit,
           textOffX,
           textOffY,
-          config.pixelOutline,
+          textOutline,
           config.pixelBevel,
           outlineColor,
         ),
@@ -345,7 +377,7 @@ export function renderPixelLogoSvg(config: LogoConfig): SvgRenderResult {
           unit,
           iconW + gapPx,
           textOffY,
-          config.pixelOutline,
+          textOutline,
           config.pixelBevel,
           outlineColor,
         ),
@@ -366,6 +398,7 @@ export function renderPixelLogoSvg(config: LogoConfig): SvgRenderResult {
   const svg = [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalWidth} ${totalHeight}" width="${totalWidth}" height="${totalHeight}"${rootClassAttr} shape-rendering="crispEdges" role="img" aria-label="${escapeXmlText(config.brandName)}">`,
     anim.styleBlock,
+    anim.hitBoxMarkup,
     artGroupOpen,
     ...bodyParts,
     artGroupClose,

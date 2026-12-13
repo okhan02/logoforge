@@ -24,6 +24,9 @@ const SVG_STYLES: Exclude<LogoStyle, 'voxel-3d'>[] = [
   'gradient',
   'isometric-3d',
   'vintage',
+  'atmospheric',
+  'neo-brutalist',
+  'stamp-seal',
   'pixel-16bit',
 ];
 
@@ -41,7 +44,7 @@ describe('SVG & 16-Bit Pixel Renderer', () => {
     }
   });
 
-  it('renders all 7 SVG Styles safely, including 16-bit crispEdges', () => {
+  it('renders all 10 SVG Styles safely, including 16-bit crispEdges', () => {
     for (const style of SVG_STYLES) {
       const res = renderLogoSvg({ style });
       expect(res.effectiveStyle).toBe(style);
@@ -50,6 +53,23 @@ describe('SVG & 16-Bit Pixel Renderer', () => {
         expect(res.svg).toContain('shape-rendering="crispEdges"');
       }
     }
+  });
+
+  it('visibly applies strokeWidth (1px vs 6px) across all 9 vector styles and wordmarks', () => {
+    const vectorStyles = SVG_STYLES.filter((s) => s !== 'pixel-16bit');
+    for (const style of vectorStyles) {
+      const thin = renderLogoSvg({ style, strokeWidth: 1, theme: 'dark' });
+      const thick = renderLogoSvg({ style, strokeWidth: 6, theme: 'dark' });
+      expect(thick.svg).not.toBe(thin.svg);
+
+      const thinLight = renderLogoSvg({ style, strokeWidth: 1, theme: 'light' });
+      const thickLight = renderLogoSvg({ style, strokeWidth: 6, theme: 'light' });
+      expect(thickLight.svg).not.toBe(thinLight.svg);
+    }
+
+    const thinWordmark = renderLogoSvg({ logoType: 'wordmark', strokeWidth: 1 });
+    const thickWordmark = renderLogoSvg({ logoType: 'wordmark', strokeWidth: 6 });
+    expect(thickWordmark.svg).not.toBe(thinWordmark.svg);
   });
 
   it('renders Horizontal, Stacked, and Icon-Only lockups in Dark & Light modes', () => {

@@ -98,9 +98,12 @@ function buildInlineVoxelRuntimeScript(config: LogoConfig): string {
   if (!ctx) return;
 
   var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var baseCam = { yaw: -0.45, pitch: 0.35, zoom: 1 };
+  var baseCam = { yaw: -0.45, pitch: 0.28, zoom: 1 };
   var hover = { hovered: false, normX: 0, normY: 0 };
+  var smoothHover = { amount: 0, tiltX: 0, tiltY: 0 };
+  var dragging = false, lx = 0, ly = 0;
   var startMs = performance.now();
+  var lastFrameMs = startMs;
 
   function hexToRgb(hex) {
     var clean = String(hex).replace('#', '').slice(0, 6);
@@ -124,22 +127,27 @@ function buildInlineVoxelRuntimeScript(config: LogoConfig): string {
     return { x: x1, y: y2, z: z2 };
   }
 
-  function frameState(elapsedSec) {
+  function frameState(elapsedSec, dtSec) {
     var anim = DATA.anim;
     if (!anim.enabled || reducedMotion) {
       return { yaw: baseCam.yaw, pitch: baseCam.pitch, zoom: baseCam.zoom, offsetY: 0, scaleMult: 1, buildProgress: 1, particles: [] };
     }
     var speed = Math.min(2.5, Math.max(0.25, anim.speed || 1));
     var t = elapsedSec * speed;
+    var alpha = 1 - Math.exp(-Math.min(0.1, Math.max(0.001, dtSec || 0.016)) * 7.5 * speed);
+    var hoverActive = hover.hovered && !dragging;
+    smoothHover.amount += ((hoverActive ? 1 : 0) - smoothHover.amount) * alpha;
+    smoothHover.tiltX += ((hoverActive ? hover.normX : 0) - smoothHover.tiltX) * alpha;
+    smoothHover.tiltY += ((hoverActive ? hover.normY : 0) - smoothHover.tiltY) * alpha;
     var particles = [];
-    if (anim.particles && (anim.mode === 'idle' || anim.mode === 'showcase' || (anim.mode === 'hover' && hover.hovered))) {
+    if (anim.particles && (anim.mode === 'idle' || anim.mode === 'showcase' || (anim.mode === 'hover' && smoothHover.amount > 0.02))) {
       for (var i = 0; i < 10; i++) {
         var phase = ((t * 0.45 + i * 0.13) % 1 + 1) % 1;
         particles.push({
           x: Math.sin(i * 2.17 + phase * 2.4) * 0.36,
           y: 0.34 - phase * 0.72,
           size: 2.5 + (i % 3) * 1.4,
-          alpha: Math.sin(phase * Math.PI) * 0.85,
+          alpha: Math.sin(phase * Math.PI) * 0.85 * (anim.mode === 'hover' ? smoothHover.amount : 1),
           color: DATA.palette[i % DATA.palette.length]
         });
       }
@@ -155,15 +163,17 @@ function buildInlineVoxelRuntimeScript(config: LogoConfig): string {
     if (anim.mode === 'showcase') {
       return { yaw: baseCam.yaw + t * 1.15, pitch: baseCam.pitch + Math.sin(t * 1.2) * 0.1, zoom: baseCam.zoom, offsetY: Math.sin(t * 1.8) * 3, scaleMult: 1, buildProgress: 1, particles: particles };
     }
-    if (!hover.hovered) {
+    if (smoothHover.amount <= 0.005) {
       return { yaw: baseCam.yaw, pitch: baseCam.pitch, zoom: baseCam.zoom, offsetY: 0, scaleMult: 1, buildProgress: 1, particles: [] };
     }
-    return { yaw: baseCam.yaw + hover.normX * 0.45, pitch: Math.max(-1.25, Math.min(1.25, baseCam.pitch + hover.normY * 0.35)), zoom: baseCam.zoom, offsetY: -4, scaleMult: 1.08, buildProgress: 1, particles: particles };
+    return { yaw: baseCam.yaw + smoothHover.tiltX * 0.42 + Math.sin(t * 2.2) * 0.04 * smoothHover.amount, pitch: Math.max(-1.25, Math.min(1.25, baseCam.pitch + smoothHover.tiltY * 0.3)), zoom: baseCam.zoom, offsetY: -5 * smoothHover.amount + Math.sin(t * 2.8) * 1.5 * smoothHover.amount, scaleMult: 1 + 0.07 * smoothHover.amount, buildProgress: 1, particles: particles };
   }
 
   function draw(now) {
+    var dtSec = (now - lastFrameMs) / 1000;
+    lastFrameMs = now;
     var elapsed = (now - startMs) / 1000;
-    var st = frameState(elapsed);
+    var st = frameState(elapsed, dtSec);
     var mesh = DATA.mesh;
     var w = canvas.width, h = canvas.height;
     ctx.clearRect(0, 0, w, h);
@@ -236,7 +246,6 @@ function buildInlineVoxelRuntimeScript(config: LogoConfig): string {
     }
   }
 
-  var dragging = false, lx = 0, ly = 0;
   canvas.addEventListener('pointerdown', function (e) { dragging = true; lx = e.clientX; ly = e.clientY; });
   canvas.addEventListener('pointerenter', function () { hover.hovered = true; if (DATA.anim.enabled && DATA.anim.mode === 'hover') requestAnimationFrame(draw); });
   canvas.addEventListener('pointerleave', function () { hover.hovered = false; });
@@ -384,7 +393,7 @@ export function LogoForgeBrand({ width = 520, height = 320, className = '' }) {
  */
 export function LogoForgeBrand({ className = '' }) {
   return (
-    <div className={className} role="img" aria-label="${safeLabel}">
+    <div className={className} role="img" aria-label={'${safeLabel}'}>
       ${jsxSvg}
     </div>
   );

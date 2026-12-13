@@ -13,5 +13,6 @@ export * from './icons/index.js';
 export * from './renderers/svg/index.js';
 export * from './renderers/voxel/index.js';
 export * from './animations/index.js';
+export * from './deliverables/index.js';
 export * from './exporters/index.js';
 export * from './usability/index.js';

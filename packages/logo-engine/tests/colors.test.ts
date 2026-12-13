@@ -60,4 +60,23 @@ describe('Color Engine', () => {
     const readout = getColorReadout('#38BDF8');
     expect(readout.cmykString).toContain('cmyk(');
   });
+
+  it('includes 5 WCAG-checked 2026 trend presets', () => {
+    const trendIds = [
+      'transformative-teal',
+      'cloud-dancer-minimal',
+      'warm-earth-clay',
+      'electric-botanical',
+      'atmospheric-lilac',
+    ];
+    for (const id of trendIds) {
+      const preset = COLOR_PRESETS.find((p) => p.id === id);
+      expect(preset).toBeDefined();
+      expect(preset?.category).toBe('trend-2026');
+      const textDarkCheck = checkWcagContrast(preset!.palette.textDark, preset!.palette.backgroundLight);
+      const textLightCheck = checkWcagContrast(preset!.palette.textLight, preset!.palette.backgroundDark);
+      expect(textDarkCheck.aaNormal).toBe(true);
+      expect(textLightCheck.aaNormal).toBe(true);
+    }
+  });
 });

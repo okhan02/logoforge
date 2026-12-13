@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
+  DEFAULT_VOXEL_CAMERA,
+  VECTOR_ICONS,
   buildLogoVoxelMesh,
+  getPixelIconById,
+  isVoxelCameraOutOfComfort,
+  renderLogoSvg,
   rotatePoint3D,
   shadeHexColor,
+  stepVoxelCameraRecenter,
+  type LogoType,
 } from '../src/index.js';
 
 describe('3D Voxel Engine Core', () => {
@@ -48,5 +55,90 @@ describe('3D Voxel Engine Core', () => {
 
     expect(withAccent.voxels.length).toBeGreaterThan(withoutAccent.voxels.length);
     expect(withAccent.voxels.some((v) => v.role === 'accent')).toBe(true);
+  });
+
+  it('unifies all Vector Symbols with matching 16x16 Pixel/Voxel grids and 3/4 default camera', () => {
+    for (const icon of VECTOR_ICONS) {
+      const pixel = getPixelIconById(icon.id);
+      expect(pixel.id).toBe(icon.id);
+      expect(pixel.grid.length).toBe(16);
+    }
+    expect(getPixelIconById('pixel-anvil').id).toBe('anvil-flame');
+    expect(getPixelIconById('pixel-crown').id).toBe('royal-crown');
+    expect(getPixelIconById('pixel-shield').id).toBe('crest-shield');
+
+    expect(DEFAULT_VOXEL_CAMERA.yaw).toBe(-0.45);
+    expect(DEFAULT_VOXEL_CAMERA.pitch).toBe(0.28);
+  });
+
+  it('renders all 6 Logo Types distinctly in pixel-16bit and voxel-3d including with icon-only lockup', () => {
+    const types: LogoType[] = [
+      'combination',
+      'wordmark',
+      'lettermark',
+      'pictorial',
+      'abstract',
+      'emblem',
+    ];
+
+    const pixelOutputs = new Set<string>();
+    const voxelCounts = new Set<number>();
+
+    for (const logoType of types) {
+      const pixel = renderLogoSvg({
+        brandName: 'NOVA',
+        brandAccent: 'LABS',
+        style: 'pixel-16bit',
+        logoType,
+        lockup: 'horizontal',
+      });
+      pixelOutputs.add(pixel.svg);
+
+      const voxel = buildLogoVoxelMesh({
+        brandName: 'NOVA',
+        brandAccent: 'LABS',
+        style: 'voxel-3d',
+        logoType,
+        lockup: 'horizontal',
+        voxelDepth: 1,
+      });
+      expect(voxel.voxels.length).toBeGreaterThan(5);
+      voxelCounts.add(voxel.voxels.length);
+
+      // Verify icon-only lockup never falls back to a 1-voxel cube
+      const voxelIconOnly = buildLogoVoxelMesh({
+        brandName: 'NOVA',
+        brandAccent: 'LABS',
+        style: 'voxel-3d',
+        logoType,
+        lockup: 'icon-only',
+        voxelDepth: 1,
+      });
+      expect(voxelIconOnly.voxels.length).toBeGreaterThan(5);
+    }
+
+    expect(pixelOutputs.size).toBe(6);
+    expect(voxelCounts.size).toBeGreaterThanOrEqual(5);
+  });
+
+  it('includes 4 new unified symbols and smooth 3D Voxel auto-recentering', () => {
+    for (const id of ['compass-rose', 'saturn-planet', 'pulse-wave', 'alpine-ridge']) {
+      expect(VECTOR_ICONS.some((icon) => icon.id === id)).toBe(true);
+      expect(getPixelIconById(id).id).toBe(id);
+    }
+
+    expect(isVoxelCameraOutOfComfort(DEFAULT_VOXEL_CAMERA)).toBe(false);
+    expect(isVoxelCameraOutOfComfort({ yaw: 1.5, pitch: 0.28, zoom: 1 })).toBe(true);
+    expect(isVoxelCameraOutOfComfort({ yaw: -0.45, pitch: 1.1, zoom: 1 })).toBe(true);
+
+    let current = { yaw: 1.6, pitch: 1.0, zoom: 1 };
+    let settled = false;
+    for (let i = 0; i < 120 && !settled; i += 1) {
+      const step = stepVoxelCameraRecenter(current, DEFAULT_VOXEL_CAMERA, 1 / 60);
+      current = step.camera;
+      settled = step.settled;
+    }
+    expect(settled).toBe(true);
+    expect(current).toEqual(DEFAULT_VOXEL_CAMERA);
   });
 });
