@@ -1,6 +1,28 @@
+<!-- Hero Banner (Auto-switches with GitHub Dark/Light theme) -->
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/banner-light.png" />
+    <img alt="LogoForge — Create. Animate. Export." src="docs/assets/banner-dark.png" width="100%" />
+  </picture>
+</p>
+
 # LogoForge
 
 **LogoForge** is a 100% free, open-source **Desktop App** and **Website** (with future Mobile App support) for designing **static and animated logos** and exporting **ready-to-paste, zero-dependency offline code** and **complete brand deliverable kits**.
+
+---
+
+## Workflow
+
+<!-- Visual Workflow (Auto-switches with GitHub Dark/Light theme) -->
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/workflow-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/workflow-light.png" />
+    <img alt="LogoForge Visual Workflow: Create, Animate, Preview, Export" src="docs/assets/workflow-dark.png" width="100%" />
+  </picture>
+</p>
 
 ---
 
