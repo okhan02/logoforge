@@ -1,0 +1,122 @@
+---
+import { withBase } from '../utils/paths';
+import BrandLogo from './BrandLogo.astro';
+import BrandWordmark from './BrandWordmark.astro';
+---
+
+<section class="relative overflow-hidden border-b py-16 sm:py-24" style="border-color: var(--lf-border);">
+  <!-- Ambient corner light curves strictly from the 12-color brand palette -->
+  <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
+    <div
+      class="absolute -top-32 -left-32 h-80 w-80 rounded-full blur-3xl"
+      style="background: radial-gradient(circle, #06F4FC 0%, #4DAEF8 45%, transparent 72%); opacity: var(--lf-glow-opacity);"
+    ></div>
+    <div
+      class="absolute -top-24 right-1/4 h-72 w-72 rounded-full blur-3xl"
+      style="background: radial-gradient(circle, #AA5FFA 0%, #8B3DDF 50%, transparent 75%); opacity: calc(var(--lf-glow-opacity) * 0.85);"
+    ></div>
+    <div
+      class="absolute -right-28 -bottom-32 h-80 w-80 rounded-full blur-3xl"
+      style="background: radial-gradient(circle, #FB674C 0%, #FF895D 45%, transparent 72%); opacity: var(--lf-glow-opacity);"
+    ></div>
+
+    <!-- Subtle curved corner accent lines -->
+    <svg
+      class="absolute top-0 left-0 h-56 w-56 opacity-35"
+      viewBox="0 0 220 220"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path d="M0 170C70 170 170 70 170 0" stroke="#06F4FC" stroke-width="1.5" stroke-opacity="0.45" />
+      <path d="M0 210C95 210 210 95 210 0" stroke="#AA5FFA" stroke-width="1" stroke-opacity="0.3" />
+    </svg>
+    <svg
+      class="absolute right-0 bottom-0 h-56 w-56 opacity-35"
+      viewBox="0 0 220 220"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path d="M220 50C150 50 50 150 50 220" stroke="#FB674C" stroke-width="1.5" stroke-opacity="0.45" />
+      <path d="M220 10C125 10 10 125 10 220" stroke="#D64B9D" stroke-width="1" stroke-opacity="0.3" />
+    </svg>
+  </div>
+
+  <div class="relative mx-auto max-w-6xl px-4 sm:px-6">
+    <div class="mx-auto flex max-w-4xl flex-col items-center text-center">
+      <!-- Official Trademark Lockup: Exact LF Monogram + Vertical Divider + LogoForge Wordmark + Italic Subtitle -->
+      <div class="flex flex-col items-center gap-6 md:flex-row md:gap-8">
+        <BrandLogo sizeClass="h-24 w-24 sm:h-28 sm:w-28" alt="LogoForge official 3D folded LF monogram" />
+
+        <div
+          aria-hidden="true"
+          class="brand-gradient-vertical hidden h-24 w-[2px] rounded-full opacity-80 md:block"
+        ></div>
+
+        <div class="flex flex-col items-center md:items-start">
+          <h1 class="text-4xl leading-none font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
+            <BrandWordmark class="text-4xl sm:text-5xl lg:text-6xl" />
+          </h1>
+
+          <div class="mt-3 flex w-full max-w-sm items-center gap-3">
+            <span aria-hidden="true" class="hero-line-cyan flex-1 rounded-full"></span>
+            <p
+              class="shrink-0 text-sm font-normal tracking-wide italic sm:text-base"
+              style="color: var(--lf-text-secondary);"
+            >
+              Create. Animate. Export.
+            </p>
+            <span aria-hidden="true" class="hero-line-coral flex-1 rounded-full"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Plain-English Value Proposition -->
+      <p
+        class="mt-8 max-w-2xl text-base leading-relaxed sm:text-lg"
+        style="color: var(--lf-text-secondary);"
+      >
+        Design crisp static logos, pure-CSS &amp; 3D voxel animations, and ready-to-paste offline code —{' '}
+        <strong style="color: var(--lf-text-primary);">100% free, open-source, and running locally on your device</strong>{' '}
+        with zero subscriptions or tracking.
+      </p>
+
+      <!-- Primary & Secondary CTAs -->
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
+        <a
+          href="#live-demo"
+          class="brand-gradient-bg inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-bold shadow-lg transition-transform hover:-translate-y-0.5"
+          style="color: #020408;"
+        >
+          <span>Try Live Demo</span>
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </a>
+
+        <a
+          href={withBase('/download/')}
+          class="lf-card inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold transition-colors hover:border-[#4DAEF8]"
+          style="color: var(--lf-text-primary);"
+        >
+          <span>Run Desktop Studio</span>
+        </a>
+      </div>
+
+      <!-- Trust Badges -->
+      <ul class="mt-8 flex flex-wrap items-center justify-center gap-3 text-xs font-semibold">
+        <li class="lf-card rounded-full px-3.5 py-1.5" style="color: var(--lf-text-secondary);">
+          100% Free &amp; Open-Source (AGPL-3.0)
+        </li>
+        <li class="lf-card rounded-full px-3.5 py-1.5" style="color: var(--lf-text-secondary);">
+          Works 100% Offline
+        </li>
+        <li class="lf-card rounded-full px-3.5 py-1.5" style="color: var(--lf-text-secondary);">
+          11 Visual Styles &bull; 6 Logo Types
+        </li>
+        <li class="lf-card rounded-full px-3.5 py-1.5" style="color: var(--lf-text-secondary);">
+          Zero Tracking &amp; Zero Paywalls
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>

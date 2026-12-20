@@ -1,0 +1,79 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '@fontsource/poppins/400.css';
+import '@fontsource/poppins/400-italic.css';
+import '@fontsource/poppins/600.css';
+import '@fontsource/poppins/700.css';
+import '@fontsource/poppins/800.css';
+import '../styles/global.css';
+
+import Footer from '../components/Footer.astro';
+import Navbar from '../components/Navbar.astro';
+import { withBase } from '../utils/paths';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = 'LogoForge is a 100% free, open-source Desktop Studio and offline code generator for static, animated, 16-bit pixel, and 3D voxel logos.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/png" href={withBase('/favicon.png')} />
+    <ClientRouter />
+    <script is:inline>
+      (() => {
+        const readTheme = () => {
+          try {
+            const saved = localStorage.getItem('logoforge-site-theme');
+            return saved === 'light' || saved === 'dark' ? saved : 'dark';
+          } catch {
+            return 'dark';
+          }
+        };
+
+        document.documentElement.dataset.theme = readTheme();
+
+        if (!window.__lfThemeTransitionBound) {
+          window.__lfThemeTransitionBound = true;
+          document.addEventListener('astro:before-swap', (event) => {
+            const nextTheme = readTheme();
+            if (event.newDocument?.documentElement) {
+              event.newDocument.documentElement.dataset.theme = nextTheme;
+            }
+          });
+          document.addEventListener('astro:after-swap', () => {
+            document.documentElement.dataset.theme = readTheme();
+          });
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:px-4 focus:py-2 focus:text-sm focus:font-bold"
+      style="background-color: #020408; color: #FFFFFF; border: 2px solid #06F4FC;"
+    >
+      Skip to main content
+    </a>
+
+    <Navbar />
+
+    <main id="main-content">
+      <slot />
+    </main>
+
+    <Footer />
+  </body>
+</html>

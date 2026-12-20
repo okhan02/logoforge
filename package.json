@@ -1,15 +1,18 @@
 {
   "name": "logoforge",
   "private": true,
+  "license": "AGPL-3.0-only",
   "workspaces": [
     "packages/*",
     "apps/*"
   ],
   "scripts": {
     "dev:desktop": "npm run dev --workspace=@logoforge/desktop",
-    "typecheck": "npm run typecheck --workspace=@logoforge/logo-engine && npm run typecheck --workspace=@logoforge/desktop",
-    "test": "npm run test --workspace=@logoforge/logo-engine && npm run test --workspace=@logoforge/desktop",
-    "build": "npm run build --workspace=@logoforge/logo-engine && npm run build --workspace=@logoforge/desktop",
+    "dev:website": "npm run dev --workspace=@logoforge/website",
+    "preview:website": "npm run preview --workspace=@logoforge/website",
+    "typecheck": "npm run typecheck --workspace=@logoforge/logo-engine && npm run typecheck --workspace=@logoforge/desktop && npm run typecheck --workspace=@logoforge/website",
+    "test": "npm run test --workspace=@logoforge/logo-engine && npm run test --workspace=@logoforge/desktop && npm run test --workspace=@logoforge/website",
+    "build": "npm run build --workspace=@logoforge/logo-engine && npm run build --workspace=@logoforge/desktop && npm run build --workspace=@logoforge/website",
     "preview:engine": "npm run preview --workspace=@logoforge/logo-engine"
   }
 }

@@ -1,0 +1,84 @@
+---
+import { withBase } from '../utils/paths';
+
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+---
+
+<section id="downloads" class="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+  <div class="lf-card relative overflow-hidden rounded-3xl p-6 sm:p-10">
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full blur-3xl"
+      style="background: radial-gradient(circle, #06F4FC 0%, #AA5FFA 55%, transparent 75%); opacity: var(--lf-glow-opacity);"
+    ></div>
+
+    <div class="relative grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-center">
+      <div>
+        <span
+          class="inline-block rounded-full px-3 py-1 text-xs font-bold"
+          style="background-color: #020408; color: #06F4FC; border: 1px solid rgba(6, 244, 252, 0.4);"
+        >
+          Desktop Studio (v0.5.0)
+        </span>
+        <h2 class="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl" style="color: var(--lf-text-primary);">
+          Run LogoForge Desktop Studio Locally Today
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed sm:text-base" style="color: var(--lf-text-secondary);">
+          Unlock the full studio experience — Guided &ldquo;No-Idea Wizard&rdquo;, all 11 visual styles, real-time Usability Score, and 1-Click Brand Kit <code class="font-semibold">.zip</code> exports — directly from the open-source repository.
+        </p>
+
+        <div
+          class="mt-5 rounded-xl border p-4 text-xs sm:text-sm"
+          style="border-color: rgba(251, 103, 76, 0.45); background-color: rgba(251, 103, 76, 0.08); color: var(--lf-text-primary);"
+        >
+          <strong class="font-bold" style="color: #FB674C;">Prebuilt Installers Roadmap:</strong>
+          One-click native installers (<code class="font-semibold">.exe</code>, <code class="font-semibold">.dmg</code>, <code class="font-semibold">.AppImage</code>) with SHA-256 checksums are scheduled via automated CI/CD in <strong>v0.7.0</strong>. We never publish fake or unverified download links.
+        </div>
+
+        {compact && (
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a
+              href={withBase('/download/')}
+              class="brand-gradient-bg inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition-transform hover:-translate-y-0.5"
+              style="color: #020408;"
+            >
+              View Full Setup Guide
+            </a>
+            <a
+              href="https://github.com/okhan02/logoforge"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="lf-card inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold"
+              style="color: var(--lf-text-primary);"
+            >
+              Browse Source on GitHub
+            </a>
+          </div>
+        )}
+      </div>
+
+      <div
+        class="rounded-2xl border p-5 font-mono text-xs sm:text-sm"
+        style="background-color: #020408; border-color: rgba(229, 231, 235, 0.18); color: #F5F8FC;"
+      >
+        <div class="mb-3 flex items-center justify-between border-b pb-2" style="border-color: rgba(229, 231, 235, 0.14);">
+          <span class="font-sans text-xs font-bold tracking-wider uppercase" style="color: #06F4FC;">
+            Quick Local Launch
+          </span>
+          <span class="font-sans text-xs" style="color: rgba(229, 231, 235, 0.65);">
+            Node.js 20+ &amp; Git
+          </span>
+        </div>
+        <pre tabindex="0" class="overflow-x-auto leading-relaxed"><code>git clone https://github.com/okhan02/logoforge.git
+cd logoforge
+npm install
+npm run build
+npm run dev:desktop</code></pre>
+      </div>
+    </div>
+  </div>
+</section>

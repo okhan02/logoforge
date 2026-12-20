@@ -1,0 +1,78 @@
+---
+import { withBase } from '../utils/paths';
+
+interface Props {
+  id: string;
+  version: string;
+  title: string;
+  date: string;
+  category: 'release' | 'security';
+  summary: string;
+  hasSecurityNotes?: boolean;
+}
+
+const {
+  id,
+  version,
+  title,
+  date,
+  category,
+  summary,
+  hasSecurityNotes = false,
+} = Astro.props;
+---
+
+<article
+  data-announcement-card
+  data-category={hasSecurityNotes ? 'security release' : category}
+  class="lf-card flex flex-col justify-between rounded-2xl p-6 transition-transform hover:-translate-y-0.5"
+>
+  <div>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span
+          class="rounded-full px-3 py-1 text-xs font-extrabold"
+          style="background-color: #020408; color: #06F4FC; border: 1px solid rgba(6, 244, 252, 0.4);"
+        >
+          {version}
+        </span>
+        {
+          hasSecurityNotes && (
+            <span
+              class="rounded-full px-2.5 py-1 text-[11px] font-bold"
+              style="background-color: #020408; color: #FB674C; border: 1px solid rgba(251, 103, 76, 0.45);"
+            >
+              Includes Security Fixes
+            </span>
+          )
+        }
+      </div>
+      <time datetime={date} class="text-xs font-semibold" style="color: var(--lf-text-muted);">
+        {date}
+      </time>
+    </div>
+
+    <h3 class="mt-4 text-lg font-bold leading-snug" style="color: var(--lf-text-primary);">
+      <a href={withBase(`/announcements/${id}/`)} class="hover:underline">
+        {title}
+      </a>
+    </h3>
+
+    <p class="mt-2 text-sm leading-relaxed" style="color: var(--lf-text-secondary);">
+      {summary}
+    </p>
+  </div>
+
+  <div class="mt-5 pt-3 border-t" style="border-color: var(--lf-border);">
+    <a
+      href={withBase(`/announcements/${id}/`)}
+      class="inline-flex items-center gap-1.5 text-xs font-bold"
+      style="color: var(--lf-accent-text);"
+    >
+      <span>Read plain-English notes</span>
+      <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+        <path d="M5 12h14M13 6l6 6-6 6" />
+      </svg>
+    </a>
+  </div>
+</article>

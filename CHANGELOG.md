@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.6.0] — 2026-12-21
+
+### Added
+- **Official Astro + Tailwind CSS v4 Website (`apps/website/`, `@logoforge/website`):**
+  - Configured static GitHub Pages output (`https://okhan02.github.io/logoforge/`) with clean `withBase()` path routing and `.nojekyll`.
+  - Applied the unified **12-color brand identity** (`#020408` Dark Mode default + `#F5F8FC`/`#FFFFFF`/`#E5E7EB` Light Mode toggle, Cyan → Violet → Coral-Orange accents), self-hosted SIL OFL **Poppins** (`@fontsource/poppins`), and the exact shared 3D folded **LF monogram** (`logo-dark.png` / `logo-light.png`) with `LogoForge` gradient wordmark and italic `Create. Animate. Export.` lockup.
+  - Built the **Interactive Live Logo Demo** powered directly by `@logoforge/logo-engine` in the browser — supporting custom brand text, all 11 visual styles (including `16-Bit Pixel` and transparent-canvas `3D Voxel` with orbit controls), Static vs. Animation modes, Dark/Light stage variants, and live offline embed code tabs (`SVG`, `HTML/JS`, `React`, `Vue`).
+  - Built the **Downloads & Getting Started** page with honest local Desktop Studio setup instructions (`npm run dev:desktop`) and a transparent `v0.7.0` native installer roadmap.
+  - Built the **Release & Security Patch Announcements** feed (`src/content/announcements/`) seeded with plain-English posts from `v0.1.0` through `v0.6.0` and category filtering (`All Updates`, `Releases`, `Security Fixes`).
+  - Enabled smooth **Astro View Transitions** (`<ClientRouter />`) with `scrollbar-gutter: stable`, persistent Dark/Light theme across swaps, and `astro:page-load` listener re-binding.
+- **Open-Source Core (`AGPL-3.0-only`), Trademark Policy & CLA:**
+  - Replaced `LICENSE` with the complete, unabridged **GNU Affero General Public License v3.0 (`AGPL-3.0-only`)**.
+  - Added `TRADEMARK.md` protecting the `LogoForge` name, `Create. Animate. Export.` tagline, and LF monogram.
+  - Added `CONTRIBUTING.md` with open-source contribution guidelines and a Contributor License Agreement (CLA).
+  - Updated `package.json` files, `README.md`, `PROJECT_INSTRUCTIONS.md`, and website copy to reflect `AGPL-3.0-only`.
+- Added `guides/WEBSITE_DEVELOPMENT.md` (linked in `AGENTS.md` and `.agent/rules/AGENTS.md`) and Vitest website suites (`tests/announcements.test.ts`, `tests/demo-helpers.test.ts`).
+
 ## [0.5.0] — 2026-12-14
 
 ### Added

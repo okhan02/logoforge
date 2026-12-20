@@ -1,0 +1,127 @@
+---
+import { withBase } from '../utils/paths';
+import BrandLogo from './BrandLogo.astro';
+import BrandWordmark from './BrandWordmark.astro';
+---
+
+<footer
+  class="mt-20 border-t"
+  style="border-color: var(--lf-border); background-color: var(--lf-bg);"
+>
+  <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+    <div class="grid gap-8 md:grid-cols-3">
+      <div class="space-y-3">
+        <a href={withBase('/')} class="inline-flex items-center gap-2.5">
+          <BrandLogo sizeClass="h-9 w-9" loading="lazy" />
+          <BrandWordmark class="text-xl" />
+        </a>
+        <p class="max-w-xs text-sm leading-relaxed" style="color: var(--lf-text-secondary);">
+          Free, open-source Desktop Studio &amp; Offline Code Generator (AGPL-3.0 Core). Zero subscriptions, zero tracking, 100% local.
+        </p>
+      </div>
+
+      <div class="space-y-2.5">
+        <h2 class="text-xs font-bold tracking-wider uppercase" style="color: var(--lf-text-muted);">
+          Explore
+        </h2>
+        <ul class="space-y-2 text-sm">
+          <li>
+            <a href={withBase('/#features')} class="hover:underline" style="color: var(--lf-text-secondary);">
+              Features &amp; Workflow
+            </a>
+          </li>
+          <li>
+            <a href={withBase('/#live-demo')} class="hover:underline" style="color: var(--lf-text-secondary);">
+              Interactive Live Demo
+            </a>
+          </li>
+          <li>
+            <a href={withBase('/download/')} class="hover:underline" style="color: var(--lf-text-secondary);">
+              Desktop Studio Downloads
+            </a>
+          </li>
+          <li>
+            <a href={withBase('/announcements/')} class="hover:underline" style="color: var(--lf-text-secondary);">
+              Release &amp; Security Announcements
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="space-y-2.5">
+        <h2 class="text-xs font-bold tracking-wider uppercase" style="color: var(--lf-text-muted);">
+          Open Source &amp; Security
+        </h2>
+        <ul class="space-y-2 text-sm">
+          <li>
+            <a
+              href="https://github.com/okhan02/logoforge"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hover:underline"
+              style="color: var(--lf-text-secondary);"
+            >
+              GitHub Repository
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://github.com/okhan02/logoforge/blob/main/SECURITY.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hover:underline"
+              style="color: var(--lf-text-secondary);"
+            >
+              Security Policy
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://github.com/okhan02/logoforge/blob/main/LICENSE"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hover:underline"
+              style="color: var(--lf-text-secondary);"
+            >
+              AGPL-3.0 License
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://github.com/okhan02/logoforge/blob/main/TRADEMARK.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hover:underline"
+              style="color: var(--lf-text-secondary);"
+            >
+              Trademark Policy
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://github.com/okhan02/logoforge/blob/main/CONTRIBUTING.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hover:underline"
+              style="color: var(--lf-text-secondary);"
+            >
+              Contributing &amp; CLA
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div
+      class="mt-10 flex flex-col items-start justify-between gap-3 border-t pt-6 text-xs sm:flex-row sm:items-center"
+      style="border-color: var(--lf-border); color: var(--lf-text-muted);"
+    >
+      <p>
+        LogoForge — Open-Source Core under AGPL-3.0. Brand &amp; LF monogram protected by Trademark Policy. Zero external trackers or paid APIs.
+      </p>
+      <p>
+        Website v0.6.0 &bull; Powered by <code class="font-semibold">@logoforge/logo-engine</code>
+      </p>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,184 @@
+@import "tailwindcss";
+
+/**
+ * LogoForge Official Website Design System
+ *
+ * STRICT 12-COLOR PALETTE ONLY:
+ * - Dark Surface:   #020408
+ * - Light Surfaces: #F5F8FC, #FFFFFF, #E5E7EB
+ * - Brand Accents:  #06F4FC, #00D4E8, #4DAEF8, #AA5FFA, #8B3DDF, #D64B9D, #FB674C, #FF895D
+ */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --lf-bg: #020408;
+  --lf-surface: rgba(255, 255, 255, 0.035);
+  --lf-surface-elevated: rgba(255, 255, 255, 0.06);
+  --lf-surface-code: rgba(2, 4, 8, 0.92);
+  --lf-border: rgba(229, 231, 235, 0.14);
+  --lf-border-strong: rgba(229, 231, 235, 0.24);
+  --lf-text-primary: #FFFFFF;
+  --lf-text-secondary: rgba(245, 248, 252, 0.78);
+  --lf-text-muted: rgba(229, 231, 235, 0.64);
+  --lf-accent-text: #06F4FC;
+  --lf-accent-secondary-text: #FF895D;
+  --lf-focus-ring: #06F4FC;
+  --lf-nav-bg: rgba(2, 4, 8, 0.88);
+  --lf-glow-opacity: 0.26;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --lf-bg: #F5F8FC;
+  --lf-surface: #FFFFFF;
+  --lf-surface-elevated: #FFFFFF;
+  --lf-surface-code: #020408;
+  --lf-border: #E5E7EB;
+  --lf-border-strong: rgba(2, 4, 8, 0.22);
+  --lf-text-primary: #020408;
+  --lf-text-secondary: rgba(2, 4, 8, 0.76);
+  --lf-text-muted: rgba(2, 4, 8, 0.62);
+  --lf-accent-text: #8B3DDF;
+  --lf-accent-secondary-text: #8B3DDF;
+  --lf-focus-ring: #8B3DDF;
+  --lf-nav-bg: rgba(245, 248, 252, 0.9);
+  --lf-glow-opacity: 0.14;
+}
+
+@layer base {
+  html {
+    font-family: 'Poppins', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    background-color: var(--lf-bg);
+    color: var(--lf-text-primary);
+    scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    background-color: var(--lf-bg);
+    color: var(--lf-text-primary);
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--lf-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Theme-reactive logo & toggle visibility helpers (never override display on active element) */
+:root:not([data-theme="light"]) .theme-light-only {
+  display: none !important;
+}
+
+[data-theme="light"] .theme-dark-only {
+  display: none !important;
+}
+
+/* Exact LogoForge multicolor gradient */
+.brand-gradient-text {
+  background: linear-gradient(
+    90deg,
+    #06F4FC 0%,
+    #00D4E8 18%,
+    #4DAEF8 36%,
+    #AA5FFA 54%,
+    #D64B9D 72%,
+    #FB674C 88%,
+    #FF895D 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.brand-gradient-bg {
+  background: linear-gradient(
+    90deg,
+    #06F4FC 0%,
+    #00D4E8 18%,
+    #4DAEF8 36%,
+    #AA5FFA 54%,
+    #D64B9D 72%,
+    #FB674C 88%,
+    #FF895D 100%
+  );
+}
+
+.brand-gradient-vertical {
+  background: linear-gradient(
+    180deg,
+    #06F4FC 0%,
+    #4DAEF8 35%,
+    #AA5FFA 65%,
+    #FB674C 100%
+  );
+}
+
+/* Hero subtitle flanking lines: glowing cyan left, glowing coral-orange right */
+.hero-line-cyan {
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, #06F4FC 55%, #00D4E8 100%);
+  box-shadow: 0 0 12px rgba(6, 244, 252, 0.65);
+}
+
+.hero-line-coral {
+  height: 2px;
+  background: linear-gradient(90deg, #FB674C 0%, #FF895D 45%, transparent 100%);
+  box-shadow: 0 0 12px rgba(251, 103, 76, 0.65);
+}
+
+[data-theme="light"] .hero-line-cyan {
+  background: linear-gradient(90deg, transparent 0%, #00D4E8 55%, #4DAEF8 100%);
+  box-shadow: 0 0 8px rgba(0, 212, 232, 0.35);
+}
+
+[data-theme="light"] .hero-line-coral {
+  background: linear-gradient(90deg, #FB674C 0%, #FF895D 45%, transparent 100%);
+  box-shadow: 0 0 8px rgba(251, 103, 76, 0.35);
+}
+
+/* Surface utility classes bound to CSS variables */
+.lf-card {
+  background-color: var(--lf-surface);
+  border: 1px solid var(--lf-border);
+}
+
+.lf-card-elevated {
+  background-color: var(--lf-surface-elevated);
+  border: 1px solid var(--lf-border);
+}
+
+/* Stage grid backgrounds for the Live Logo Demo (strictly 12-color palette) */
+.demo-stage-dark {
+  background-color: #020408;
+  background-image:
+    linear-gradient(to right, rgba(229, 231, 235, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(229, 231, 235, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.demo-stage-light {
+  background-color: #FFFFFF;
+  background-image:
+    linear-gradient(to right, rgba(2, 4, 8, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(2, 4, 8, 0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

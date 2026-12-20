@@ -1,0 +1,125 @@
+---
+import { getCollection } from 'astro:content';
+import AnnouncementCard from '../../components/AnnouncementCard.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const announcements = (await getCollection('announcements')).sort(
+  (a, b) => b.data.date.localeCompare(a.data.date) || b.id.localeCompare(a.id),
+);
+---
+
+<BaseLayout
+  title="Release & Security Announcements — LogoForge"
+  description="Plain-English release notes and security patch announcements for LogoForge."
+>
+  <section class="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+    <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+      <div>
+        <p class="text-xs font-bold tracking-widest uppercase" style="color: var(--lf-accent-text);">
+          Changelog &amp; Security Feed
+        </p>
+        <h1 class="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl" style="color: var(--lf-text-primary);">
+          Release &amp; Security Announcements
+        </h1>
+        <p class="mt-3 max-w-2xl text-sm leading-relaxed sm:text-base" style="color: var(--lf-text-secondary);">
+          Every approved LogoForge milestone and security hardening update, written clearly in plain English and synced with <code class="font-semibold">CHANGELOG.md</code>.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Filter announcements">
+        <button
+          type="button"
+          data-filter="all"
+          aria-pressed="true"
+          class="ann-filter-btn cursor-pointer rounded-full px-4 py-1.5 text-xs font-bold"
+          data-active="true"
+        >
+          All Updates
+        </button>
+        <button
+          type="button"
+          data-filter="release"
+          aria-pressed="false"
+          class="ann-filter-btn cursor-pointer rounded-full px-4 py-1.5 text-xs font-bold"
+        >
+          Releases
+        </button>
+        <button
+          type="button"
+          data-filter="security"
+          aria-pressed="false"
+          class="ann-filter-btn cursor-pointer rounded-full px-4 py-1.5 text-xs font-bold"
+        >
+          Security Fixes
+        </button>
+      </div>
+    </div>
+
+    <div class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      {
+        announcements.map((entry) => (
+          <AnnouncementCard
+            id={entry.id}
+            version={entry.data.version}
+            title={entry.data.title}
+            date={entry.data.date}
+            category={entry.data.category}
+            summary={entry.data.summary}
+            hasSecurityNotes={Boolean(entry.data.securityNotes && entry.data.securityNotes.length > 0)}
+          />
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .ann-filter-btn {
+    background-color: var(--lf-surface);
+    border: 1px solid var(--lf-border);
+    color: var(--lf-text-secondary);
+  }
+  .ann-filter-btn[data-active="true"] {
+    background-color: #020408;
+    border-color: #06F4FC;
+    color: #FFFFFF;
+  }
+  :global([data-theme="light"]) .ann-filter-btn[data-active="true"] {
+    border-color: #8B3DDF;
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const bindAnnouncementFilters = () => {
+      const buttons = document.querySelectorAll('[data-filter]');
+      const cards = document.querySelectorAll('[data-announcement-card]');
+      if (!buttons.length) return;
+
+      buttons.forEach((btn) => {
+        if (btn.dataset.bound === 'true') return;
+        btn.dataset.bound = 'true';
+        btn.addEventListener('click', () => {
+          const filter = btn.getAttribute('data-filter') || 'all';
+          buttons.forEach((b) => {
+            const active = b === btn;
+            b.setAttribute('aria-pressed', String(active));
+            b.dataset.active = String(active);
+          });
+
+          cards.forEach((card) => {
+            const cats = (card.getAttribute('data-category') || '').split(/\s+/);
+            const visible = filter === 'all' || cats.includes(filter);
+            card.toggleAttribute('hidden', !visible);
+          });
+        });
+      });
+    };
+
+    bindAnnouncementFilters();
+    if (!window.__lfAnnouncementFilterBound) {
+      window.__lfAnnouncementFilterBound = true;
+      document.addEventListener('astro:page-load', bindAnnouncementFilters);
+    }
+  })();
+</script>

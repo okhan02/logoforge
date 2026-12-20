@@ -40,12 +40,12 @@
 - [x] Screen & UI Assets: App Icons (iOS/Android/Desktop), Social Media Avatars, Light/Dark variants
 - [x] Auto-generated Brand Style Guide (Hex/RGB/CMYK specs, spacing, typography, usage rules)
 
-## v0.6.0 — Official Website & Update Announcements (`website/` worktree) *(Next)*
-- [ ] Scaffold Astro + Tailwind CSS site configured for GitHub Pages
-- [ ] Build public showcase and Desktop App download pages
-- [ ] Build dedicated Release Notes & Security Patch Announcements page
+## v0.6.0 — Official Website & Update Announcements (`website/` worktree) *(Completed)*
+- [x] Scaffold Astro + Tailwind CSS site configured for GitHub Pages
+- [x] Build public showcase and Desktop App download pages
+- [x] Build dedicated Release Notes & Security Patch Announcements page
 
-## v0.7.0 — Security Hardening & Automated CI/CD
+## v0.7.0 — Security Hardening & Automated CI/CD *(Next)*
 - [ ] Enforce output code sanitization (XSS prevention) across all exporters
 - [ ] Configure GitHub Actions for linting, testing, and checksummed releases
 - [ ] Enable Dependabot and CodeQL security scanning

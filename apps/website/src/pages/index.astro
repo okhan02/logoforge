@@ -1,0 +1,65 @@
+---
+import { getCollection } from 'astro:content';
+import AnnouncementCard from '../components/AnnouncementCard.astro';
+import DownloadSection from '../components/DownloadSection.astro';
+import FeatureShowcase from '../components/FeatureShowcase.astro';
+import HeroSection from '../components/HeroSection.astro';
+import LiveLogoDemo from '../components/LiveLogoDemo.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../utils/paths';
+
+const allAnnouncements = await getCollection('announcements');
+const latestAnnouncements = [...allAnnouncements]
+  .sort((a, b) => b.data.date.localeCompare(a.data.date) || b.id.localeCompare(a.id))
+  .slice(0, 3);
+---
+
+<BaseLayout title="LogoForge — Create. Animate. Export. | Free Open-Source Logo Studio">
+  <HeroSection />
+  <FeatureShowcase />
+  <LiveLogoDemo />
+
+  <section class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
+    <div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+      <div>
+        <p class="text-xs font-bold tracking-widest uppercase" style="color: var(--lf-accent-text);">
+          Release &amp; Security Updates
+        </p>
+        <h2 class="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl" style="color: var(--lf-text-primary);">
+          Latest Announcements
+        </h2>
+        <p class="mt-2 text-sm" style="color: var(--lf-text-secondary);">
+          Every approved milestone and security improvement explained in plain English.
+        </p>
+      </div>
+      <a
+        href={withBase('/announcements/')}
+        class="lf-card inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-colors hover:border-[#06F4FC]/60"
+        style="color: var(--lf-text-primary);"
+      >
+        <span>View All Announcements</span>
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+          <path d="M5 12h14M13 6l6 6-6 6" />
+        </svg>
+      </a>
+    </div>
+
+    <div class="mt-8 grid gap-5 md:grid-cols-3">
+      {
+        latestAnnouncements.map((entry) => (
+          <AnnouncementCard
+            id={entry.id}
+            version={entry.data.version}
+            title={entry.data.title}
+            date={entry.data.date}
+            category={entry.data.category}
+            summary={entry.data.summary}
+            hasSecurityNotes={Boolean(entry.data.securityNotes && entry.data.securityNotes.length > 0)}
+          />
+        ))
+      }
+    </div>
+  </section>
+
+  <DownloadSection compact={true} />
+</BaseLayout>

@@ -28,7 +28,7 @@
 
 ## Key Highlights
 
-- **100% Free & Open-Source:** Built with open-source tools and SIL OFL / MIT / Apache-2.0 / BSD licensed assets. No subscriptions, no paywalls, no tracking.
+- **Open-Source Core (`AGPL-3.0`):** Built with free, permissive open-source dependencies (`MIT`, `Apache-2.0`, `BSD`, `SIL OFL`). No subscriptions, no paywalls, no tracking. See [`LICENSE`](LICENSE), [`TRADEMARK.md`](TRADEMARK.md), and [`CONTRIBUTING.md`](CONTRIBUTING.md).
 - **6 Logo Types & 8 Styles:** Supports Combination Marks, Wordmarks, Lettermarks, Pictorial Marks, Abstract Marks, and Emblems across Minimalist/Flat, Geometric, Line Art/Monoline, Gradient/Modern Tech, 3D/Isometric, Vintage/Retro, **16-Bit Pixel Art SVG**, and **3D Voxel Canvas**.
 - **Static & Animated Modes:** Export crisp static logos or pure-CSS SVG and HTML5 Canvas animations (Idle/Float, Build/Reveal, Showcase/Turntable, Interactive Hover) with `prefers-reduced-motion` support.
 - **Zero-Dependency Offline Code Export:** One-click copy and download for:
@@ -46,4 +46,5 @@
 - [Roadmap](ROADMAP.md) — Versioned milestones from `v0.1.0` to `v1.0.0`.
 - [Progress Log](PROGRESS.md) — Session-by-session development memory.
 - [Security Policy](SECURITY.md) — Sanitization standards, sandboxing, and vulnerability reporting.
+- [License (`AGPL-3.0`)](LICENSE), [Trademark Policy](TRADEMARK.md), and [Contributing & CLA](CONTRIBUTING.md).
 - [Agent Guides](guides/) — Reusable playbooks for Git worktrees, the Logo Engine, UI/UX design, security patches, and releases.

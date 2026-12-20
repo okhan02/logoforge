@@ -1,0 +1,72 @@
+---
+interface Props {
+  id?: string;
+}
+
+const { id = 'site-theme-toggle' } = Astro.props;
+---
+
+<button
+  id={id}
+  type="button"
+  data-theme-toggle
+  aria-label="Switch between Dark Mode and Light Mode"
+  aria-pressed="false"
+  class="lf-card inline-flex h-9 cursor-pointer flex-row items-center gap-2 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors hover:border-[#06F4FC]/60"
+  style="color: var(--lf-text-primary);"
+>
+  <span class="theme-dark-only inline-flex flex-row items-center gap-2 whitespace-nowrap">
+    <svg class="h-4 w-4 shrink-0 text-[#06F4FC]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+    </svg>
+    <span>Light Mode</span>
+  </span>
+  <span class="theme-light-only inline-flex flex-row items-center gap-2 whitespace-nowrap">
+    <svg class="h-4 w-4 shrink-0 text-[#8B3DDF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+    </svg>
+    <span>Dark Mode</span>
+  </span>
+</button>
+
+<script is:inline>
+  (() => {
+    const STORAGE_KEY = 'logoforge-site-theme';
+
+    const bindThemeToggles = () => {
+      const buttons = document.querySelectorAll('[data-theme-toggle]');
+      const syncButtons = (theme) => {
+        const isLight = theme === 'light';
+        buttons.forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(isLight));
+        });
+      };
+
+      const current = document.documentElement.dataset.theme || 'dark';
+      syncButtons(current);
+
+      buttons.forEach((btn) => {
+        if (btn.dataset.bound === 'true') return;
+        btn.dataset.bound = 'true';
+        btn.addEventListener('click', () => {
+          const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+          document.documentElement.dataset.theme = next;
+          try {
+            localStorage.setItem(STORAGE_KEY, next);
+          } catch {
+            // Ignore storage errors in restricted browsing contexts
+          }
+          syncButtons(next);
+          window.dispatchEvent(new CustomEvent('logoforge:theme-change', { detail: { theme: next } }));
+        });
+      });
+    };
+
+    bindThemeToggles();
+    if (!window.__lfThemeToggleBound) {
+      window.__lfThemeToggleBound = true;
+      document.addEventListener('astro:page-load', bindThemeToggles);
+    }
+  })();
+</script>

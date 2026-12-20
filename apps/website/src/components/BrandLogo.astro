@@ -1,0 +1,32 @@
+---
+import { Image } from 'astro:assets';
+import logoDark from '../assets/logo-dark.png';
+import logoLight from '../assets/logo-light.png';
+
+interface Props {
+  sizeClass?: string;
+  alt?: string;
+  loading?: 'eager' | 'lazy';
+}
+
+const {
+  sizeClass = 'h-9 w-9',
+  alt = 'LogoForge official LF monogram',
+  loading = 'eager',
+} = Astro.props;
+---
+
+<span class="inline-flex shrink-0 items-center justify-center">
+  <Image
+    src={logoDark}
+    alt={alt}
+    loading={loading}
+    class={`theme-dark-only object-contain mix-blend-lighten ${sizeClass}`}
+  />
+  <Image
+    src={logoLight}
+    alt={alt}
+    loading={loading}
+    class={`theme-light-only object-contain ${sizeClass}`}
+  />
+</span>

@@ -1,0 +1,11 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className = 'text-xl' } = Astro.props;
+---
+
+<span class={`inline-flex items-baseline font-extrabold tracking-tight ${className}`}>
+  <span style="color: var(--lf-text-primary);">Logo</span><span class="brand-gradient-text">Forge</span>
+</span>

@@ -24,9 +24,10 @@
    - NEVER invent package names, APIs, CLI flags, or file paths.
    - ALWAYS inspect existing files before editing.
    - Verify builds, type-checks, and tests locally before presenting work to the Owner.
-3. **100% Free & Open-Source Only ($0 Budget):**
+3. **Open-Source Core (AGPL-3.0-only) & $0 Dependency Budget:**
+   - LogoForge's open-source core is licensed under **AGPL-3.0-only** (LICENSE), paired with [TRADEMARK.md](TRADEMARK.md) (brand & LF monogram protection) and [CONTRIBUTING.md](CONTRIBUTING.md) (CLA enabling future optional commercial/Pro modules).
    - NEVER introduce paid APIs, paid SaaS, paid fonts, or closed-source paid plugins.
-   - Only use permissive free open-source licenses (MIT, Apache-2.0, BSD, SIL OFL).
+   - Only use permissive free open-source third-party dependencies (MIT, Apache-2.0, BSD, SIL OFL) while future optional commercial/Pro modules remain permitted under Owner CLA/dual-licensing.
    - All logo rendering, animation, and code export MUST run 100% locally and offline on the user's device.
 4. **Plain-English Communication:** Explain what was built, how to test/preview it, and what comes next without unexplained technical jargon.
 5. **Memory & Guide Discipline:**

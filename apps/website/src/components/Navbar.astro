@@ -1,0 +1,132 @@
+---
+import { withBase } from '../utils/paths';
+import BrandLogo from './BrandLogo.astro';
+import BrandWordmark from './BrandWordmark.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+const navLinks = [
+  { label: 'Features', href: withBase('/#features') },
+  { label: 'Live Demo', href: withBase('/#live-demo') },
+  { label: 'Downloads', href: withBase('/download/') },
+  { label: 'Announcements', href: withBase('/announcements/') },
+];
+---
+
+<header
+  class="sticky top-0 z-40 border-b backdrop-blur-md"
+  style="background-color: var(--lf-nav-bg); border-color: var(--lf-border);"
+>
+  <nav
+    aria-label="Primary Navigation"
+    class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6"
+  >
+    <a
+      href={withBase('/')}
+      class="inline-flex items-center gap-2.5 rounded-lg py-1 pr-2 transition-opacity hover:opacity-90"
+    >
+      <BrandLogo sizeClass="h-8 w-8 sm:h-9 sm:w-9" />
+      <BrandWordmark class="text-lg sm:text-xl" />
+    </a>
+
+    <div class="hidden items-center gap-6 md:flex">
+      {
+        navLinks.map((item) => (
+          <a
+            href={item.href}
+            class="text-sm font-semibold transition-opacity hover:opacity-80"
+            style="color: var(--lf-text-secondary);"
+          >
+            {item.label}
+          </a>
+        ))
+      }
+      <a
+        href="https://github.com/okhan02/logoforge"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-sm font-semibold transition-opacity hover:opacity-80"
+        style="color: var(--lf-text-secondary);"
+      >
+        GitHub
+      </a>
+    </div>
+
+    <div class="flex items-center gap-2.5">
+      <ThemeToggle id="nav-theme-toggle" />
+
+      <button
+        id="mobile-menu-button"
+        type="button"
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+        aria-label="Toggle navigation menu"
+        class="lf-card inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg md:hidden"
+        style="color: var(--lf-text-primary);"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <div
+    id="mobile-nav-drawer"
+    hidden
+    class="border-t px-4 py-4 md:hidden"
+    style="border-color: var(--lf-border); background-color: var(--lf-bg);"
+  >
+    <div class="flex flex-col gap-3">
+      {
+        navLinks.map((item) => (
+          <a
+            href={item.href}
+            class="rounded-lg px-3 py-2 text-sm font-semibold"
+            style="color: var(--lf-text-primary);"
+          >
+            {item.label}
+          </a>
+        ))
+      }
+      <a
+        href="https://github.com/okhan02/logoforge"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="rounded-lg px-3 py-2 text-sm font-semibold"
+        style="color: var(--lf-text-secondary);"
+      >
+        GitHub Repository
+      </a>
+    </div>
+  </div>
+</header>
+
+<script is:inline>
+  (() => {
+    const bindMobileMenu = () => {
+      const btn = document.getElementById('mobile-menu-button');
+      const drawer = document.getElementById('mobile-nav-drawer');
+      if (!btn || !drawer || btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+
+      btn.addEventListener('click', () => {
+        const expanded = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', String(!expanded));
+        drawer.hidden = expanded;
+      });
+
+      drawer.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => {
+          btn.setAttribute('aria-expanded', 'false');
+          drawer.hidden = true;
+        });
+      });
+    };
+
+    bindMobileMenu();
+    if (!window.__lfMobileMenuBound) {
+      window.__lfMobileMenuBound = true;
+      document.addEventListener('astro:page-load', bindMobileMenu);
+    }
+  })();
+</script>

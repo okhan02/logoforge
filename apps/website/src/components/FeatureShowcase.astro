@@ -1,0 +1,162 @@
+---
+const pillars = [
+  {
+    badge: 'Static Mode',
+    accent: '#06F4FC',
+    title: 'Crisp Vector, 16-Bit Pixel & 3D Voxel Logos',
+    description:
+      'Choose from 6 logo types and 11 visual styles — from clean minimalist marks to 16-Bit Pixel SVG and interactive 3D Voxel Canvas.',
+  },
+  {
+    badge: 'Animation Mode',
+    accent: '#AA5FFA',
+    title: 'Pure-CSS & Canvas Motion Built In',
+    description:
+      'Bring your brand to life with Idle, Build/Reveal, 360° Showcase, and Interactive Hover animations, complete with speed control and reduced-motion accessibility.',
+  },
+  {
+    badge: 'Offline Code Exports',
+    accent: '#4DAEF8',
+    title: 'Copy-Paste Code With Zero Dependencies',
+    description:
+      'Export clean, XSS-sanitized Standalone SVG, HTML/JS, React/JSX, Vue 3, and Tauri/Electron/Qt embeds that run 100% offline.',
+  },
+  {
+    badge: 'Brand Kit .zip',
+    accent: '#FB674C',
+    title: 'Every File a Real Brand Needs',
+    description:
+      'Download Vector PDF, EPS, transparent PNG/WebP/JPG, multi-size favicon.ico, app & social avatars, and an offline Brand Style Guide in one ZIP.',
+  },
+];
+
+const workflowSteps = [
+  {
+    step: '01',
+    name: 'Create',
+    color: '#06F4FC',
+    detail: 'Pick a logo type, style, icon, font, and WCAG-checked palette — or let the Guided Wizard choose for you.',
+  },
+  {
+    step: '02',
+    name: 'Animate',
+    color: '#4DAEF8',
+    detail: 'Switch between crisp Static Mode or smooth Idle, Build, Showcase, and Hover motion.',
+  },
+  {
+    step: '03',
+    name: 'Preview',
+    color: '#AA5FFA',
+    detail: 'Inspect Light & Dark variants from 16px browser favicons up to 380px+ hero stages.',
+  },
+  {
+    step: '04',
+    name: 'Export',
+    color: '#FB674C',
+    detail: 'Copy zero-dependency offline code or download your complete Brand Kit .zip.',
+  },
+];
+---
+
+<section id="features" class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+  <div class="mx-auto max-w-2xl text-center">
+    <p class="text-xs font-bold tracking-widest uppercase" style="color: var(--lf-accent-text);">
+      Built for Creators &amp; Developers
+    </p>
+    <h2 class="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl" style="color: var(--lf-text-primary);">
+      Everything You Need — Zero Coding Required
+    </h2>
+    <p class="mt-3 text-sm leading-relaxed sm:text-base" style="color: var(--lf-text-secondary);">
+      Whether you are launching your first website or shipping a desktop app, LogoForge gives you studio-grade branding and clean offline code without paywalls.
+    </p>
+  </div>
+
+  <!-- 4 Feature Pillars -->
+  <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    {
+      pillars.map((item) => (
+        <article class="lf-card flex flex-col justify-between rounded-2xl p-6 transition-transform hover:-translate-y-0.5">
+          <div>
+            <span
+              class="inline-block rounded-full px-3 py-1 text-xs font-bold"
+              style={`background-color: #020408; color: ${item.accent}; border: 1px solid ${item.accent}44;`}
+            >
+              {item.badge}
+            </span>
+            <h3 class="mt-4 text-base font-bold leading-snug" style="color: var(--lf-text-primary);">
+              {item.title}
+            </h3>
+            <p class="mt-2 text-sm leading-relaxed" style="color: var(--lf-text-secondary);">
+              {item.description}
+            </p>
+          </div>
+          <div class="mt-5 h-0.5 w-12 rounded-full" style={`background-color: ${item.accent};`} aria-hidden="true"></div>
+        </article>
+      ))
+    }
+  </div>
+
+  <!-- Native 4-Step Visual Workflow (Create -> Animate -> Preview -> Export) -->
+  <div class="lf-card mt-14 rounded-3xl p-6 sm:p-8">
+    <div class="flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center">
+      <div>
+        <h3 class="text-lg font-extrabold tracking-tight sm:text-xl" style="color: var(--lf-text-primary);">
+          Simple 4-Step Studio Workflow
+        </h3>
+        <p class="text-sm" style="color: var(--lf-text-secondary);">
+          From blank canvas to production-ready code and brand kit in minutes.
+        </p>
+      </div>
+      <span class="text-xs font-bold tracking-wider uppercase" style="color: var(--lf-accent-text);">
+        100% Local Execution
+      </span>
+    </div>
+
+    <div class="mt-8 grid gap-4 lg:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] lg:items-stretch">
+      {
+        workflowSteps.map((ws, index) => (
+          <>
+            <div class="lf-card-elevated flex flex-col justify-between rounded-2xl p-5">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span
+                    class="inline-flex h-7 w-7 items-center justify-center rounded-lg text-xs font-extrabold"
+                    style={`background-color: #020408; color: ${ws.color}; border: 1px solid ${ws.color}66;`}
+                  >
+                    {ws.step}
+                  </span>
+                  <span class="h-2 w-2 rounded-full" style={`background-color: ${ws.color};`} aria-hidden="true"></span>
+                </div>
+                <h4 class="mt-3 text-base font-bold" style="color: var(--lf-text-primary);">
+                  {ws.name}
+                </h4>
+                <p class="mt-1.5 text-xs leading-relaxed sm:text-sm" style="color: var(--lf-text-secondary);">
+                  {ws.detail}
+                </p>
+              </div>
+            </div>
+
+            {index < workflowSteps.length - 1 && (
+              <div aria-hidden="true" class="flex items-center justify-center py-1 lg:px-1 lg:py-0">
+                <svg
+                  class="h-5 w-5 rotate-90 lg:rotate-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M5 12h14m0 0-5-5m5 5-5 5"
+                    stroke={ws.color}
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </div>
+            )}
+          </>
+        ))
+      }
+    </div>
+  </div>
+</section>
