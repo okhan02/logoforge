@@ -2,7 +2,15 @@
 
 **Active Version:** `v0.6.0 — Official Website & Update Announcements`  
 **Last Completed Version:** `v0.5.0 — Complete Deliverables & Brand Kit Exporter`  
-**Last Updated:** 2026-12-14
+**Last Updated:** 2026-12-20T16:31:27+05:00
+
+---
+
+## Checkpoint — 2026-12-20T16:31:27+05:00 (Repo Banners, Workflow & Pre-`v0.6.0` Worktree Sync)
+- **Status:** Completed
+- **Outcome:** Recorded commit `8708177` (`docs: add dark and light mode repo banners and visual workflow`) and synced `desktop` and `website` worktrees to `main` ahead of `v0.6.0`.
+- **Affected Files (`8708177`):** `README.md`, `docs/assets/banner-dark.png`, `docs/assets/banner-light.png`, `docs/assets/workflow-dark.png`, `docs/assets/workflow-light.png`.
+- **Next:** Begin `v0.6.0 — Official Website & Update Announcements` in `E:\logoforge\website` (`website` branch).
 
 ---
 
