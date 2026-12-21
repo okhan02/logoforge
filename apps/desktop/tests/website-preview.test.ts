@@ -22,7 +22,7 @@ describe('Embedded Live Website Preview HTML Generator', () => {
     expect(html).toContain('100% Offline Live Website Preview');
   });
 
-  it('switches between Dark Site and Light Site themes and preserves animation mode', () => {
+  it('uses the finalized 12-color palette, real anchor targets, smooth scrolling, and 4-step workflow', () => {
     const animatedConfig = {
       ...DEFAULT_LOGO_CONFIG,
       animation: {
@@ -37,8 +37,18 @@ describe('Embedded Live Website Preview HTML Generator', () => {
     const darkHtml = buildWebsitePreviewHtml(animatedConfig, 'dark');
     const lightHtml = buildWebsitePreviewHtml(animatedConfig, 'light');
 
-    expect(darkHtml).toContain('--bg: #081024;');
-    expect(lightHtml).toContain('--bg: #FFFFFF;');
+    expect(darkHtml).toContain('--bg: #020408;');
+    expect(lightHtml).toContain('--bg: #F5F8FC;');
+    expect(darkHtml).not.toContain('#081024');
+    expect(lightHtml).not.toContain('#081024');
+
+    expect(darkHtml).toContain('scroll-behavior: smooth;');
+    expect(darkHtml).toContain('scroll-margin-top: 76px;');
+    for (const anchor of ['hero', 'features', 'workflow', 'brand-kit', 'get-started']) {
+      expect(darkHtml).toContain(`href="#${anchor}"`);
+      expect(darkHtml).toContain(`id="${anchor}"`);
+    }
+    expect(darkHtml).toContain('Create &rarr; Animate &rarr; Preview &rarr; Export');
     expect(darkHtml).toContain('Live showcase Animation');
     expect(darkHtml).toContain('<style>');
   });

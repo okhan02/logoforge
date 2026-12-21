@@ -7,7 +7,7 @@
  */
 
 import { buildSvgAnimationMarkup } from '../../animations/svg-css.js';
-import { ensureContrastColor, shiftHexLightness } from '../../colors/conversions.js';
+import { resolveThemeAdaptedPalette, shiftHexLightness, type ThemeAdaptedPalette } from '../../colors/conversions.js';
 import { getPixelIconById } from '../../icons/pixel-icons.js';
 import { assertSafeSvgOutput, escapeXmlText } from '../../security/sanitizer.js';
 import { textToPixelGrid } from '../../typography/pixel-font.js';
@@ -22,7 +22,10 @@ interface PixelCell {
 /**
  * Collects `(x, y, color)` cells from a 16x16 `PixelIconDef` grid.
  */
-function collectIconPixels(config: LogoConfig): {
+function collectIconPixels(
+  config: LogoConfig,
+  adapted: ThemeAdaptedPalette,
+): {
   width: number;
   height: number;
   cells: PixelCell[];
@@ -30,9 +33,9 @@ function collectIconPixels(config: LogoConfig): {
   const icon = getPixelIconById(config.pixelIconId || config.iconId);
   const cells: PixelCell[] = [];
   const paletteMap: Record<string, string> = {
-    '1': config.palette.primary,
-    '2': config.palette.secondary,
-    '3': config.palette.accent,
+    '1': adapted.primary,
+    '2': adapted.secondary,
+    '3': adapted.accent,
   };
 
   for (let y = 0; y < icon.grid.length; y += 1) {
@@ -131,16 +134,11 @@ function renderPixelCellsToSvg(
 export function renderPixelLogoSvg(config: LogoConfig): SvgRenderResult {
   const unit = 4;
   const outlineColor = config.theme === 'dark' ? '#040814' : '#0F172A';
-  const textColor =
-    config.theme === 'dark'
-      ? config.palette.textLight
-      : ensureContrastColor(config.palette.textDark, config.palette.backgroundLight, 4.5);
-  const accentColor =
-    config.theme === 'dark'
-      ? config.palette.accent
-      : ensureContrastColor(config.palette.accent, config.palette.backgroundLight, 4.5);
+  const adapted = resolveThemeAdaptedPalette(config.palette, config.theme);
+  const textColor = adapted.text;
+  const accentColor = adapted.accent;
 
-  const iconData = collectIconPixels(config);
+  const iconData = collectIconPixels(config, adapted);
   const fullText = config.brandAccent
     ? `${config.brandName} ${config.brandAccent}`.trim()
     : config.brandName;
@@ -200,12 +198,12 @@ export function renderPixelLogoSvg(config: LogoConfig): SvgRenderResult {
 
     // Pixel crest frame
     for (let x = 0; x < frameW; x += 1) {
-      frameCells.push({ x, y: 0, color: config.palette.primary });
-      frameCells.push({ x, y: frameH - 1, color: config.palette.secondary });
+      frameCells.push({ x, y: 0, color: adapted.primary });
+      frameCells.push({ x, y: frameH - 1, color: adapted.secondary });
     }
     for (let y = 1; y < frameH - 1; y += 1) {
-      frameCells.push({ x: 0, y, color: config.palette.primary });
-      frameCells.push({ x: frameW - 1, y, color: config.palette.secondary });
+      frameCells.push({ x: 0, y, color: adapted.primary });
+      frameCells.push({ x: frameW - 1, y, color: adapted.secondary });
     }
 
     const tx = Math.floor((frameW - textGrid.width) / 2);
@@ -269,12 +267,12 @@ export function renderPixelLogoSvg(config: LogoConfig): SvgRenderResult {
     const badgeCells: PixelCell[] = [];
 
     for (let x = 1; x < innerW - 1; x += 1) {
-      badgeCells.push({ x, y: 0, color: config.palette.primary });
-      badgeCells.push({ x, y: innerH - 1, color: config.palette.secondary });
+      badgeCells.push({ x, y: 0, color: adapted.primary });
+      badgeCells.push({ x, y: innerH - 1, color: adapted.secondary });
     }
     for (let y = 1; y < innerH - 1; y += 1) {
-      badgeCells.push({ x: 0, y, color: config.palette.primary });
-      badgeCells.push({ x: innerW - 1, y, color: config.palette.secondary });
+      badgeCells.push({ x: 0, y, color: adapted.primary });
+      badgeCells.push({ x: innerW - 1, y, color: adapted.secondary });
     }
 
     const ix = Math.floor((innerW - iconData.width) / 2);

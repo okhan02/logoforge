@@ -57,23 +57,29 @@ export function UsabilityStrip({ config, uiTheme }: UsabilityStripProps) {
 
   const badgeStyles =
     report.status === 'pass'
-      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
+      ? isDark
+        ? 'border-[#06F4FC]/35 bg-[#06F4FC]/10 text-[#06F4FC]'
+        : 'border-[#8B3DDF]/35 bg-[#8B3DDF]/10 text-[#8B3DDF]'
       : report.status === 'warn'
-        ? 'border-amber-500/30 bg-amber-500/10 text-amber-400'
-        : 'border-rose-500/30 bg-rose-500/10 text-rose-400';
+        ? isDark
+          ? 'border-[#FF895D]/40 bg-[#FF895D]/10 text-[#FF895D]'
+          : 'border-[#FB674C]/40 bg-[#FF895D]/15 text-[#020408]'
+        : isDark
+          ? 'border-[#FB674C]/45 bg-[#FB674C]/15 text-[#FB674C]'
+          : 'border-[#FB674C]/50 bg-[#FB674C]/15 text-[#020408]';
+
+  const cardCls = isDark
+    ? 'rounded-xl border border-[#E5E7EB]/14 bg-[#FFFFFF]/[0.035] p-3.5'
+    : 'rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] p-3.5';
 
   return (
     <section
       className={`grid w-full min-w-0 max-w-full grid-cols-1 gap-4 border-t p-4 lg:grid-cols-3 ${
-        isDark ? 'border-slate-800 bg-[#0B132B]' : 'border-slate-200 bg-slate-50'
+        isDark ? 'border-[#E5E7EB]/14 bg-[#020408]' : 'border-[#E5E7EB] bg-[#F5F8FC]'
       }`}
     >
       {/* 1. Usability Score & Tips */}
-      <div
-        className={`rounded-xl border p-3.5 ${
-          isDark ? 'border-slate-800 bg-slate-900/70' : 'border-slate-200 bg-white'
-        }`}
-      >
+      <div className={cardCls}>
         <div className="mb-2 flex items-center justify-between">
           <div className="flex items-center text-xs font-semibold">
             <span>Scalability &amp; Legibility</span>
@@ -90,7 +96,7 @@ export function UsabilityStrip({ config, uiTheme }: UsabilityStripProps) {
           </span>
         </div>
 
-        <p className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+        <p className={`text-[11px] ${isDark ? 'text-[#E5E7EB]/65' : 'text-[#020408]/65'}`}>
           Contrast: <strong>{report.contrastRatio}:1</strong> •{' '}
           {report.wcagAA ? 'Passes WCAG AA' : 'Below WCAG AA'} •{' '}
           {report.favicon16Ready ? '16px Favicon Ready' : 'Use Icon-Only for 16px'}
@@ -102,7 +108,7 @@ export function UsabilityStrip({ config, uiTheme }: UsabilityStripProps) {
               <li
                 key={f.id}
                 className={`text-[11px] leading-snug ${
-                  isDark ? 'text-slate-300' : 'text-slate-700'
+                  isDark ? 'text-[#F5F8FC]/80' : 'text-[#020408]/80'
                 }`}
               >
                 • <strong>{f.title}:</strong> {f.recommendation}
@@ -110,32 +116,28 @@ export function UsabilityStrip({ config, uiTheme }: UsabilityStripProps) {
             ))}
           </ul>
         ) : (
-          <p className="mt-2 text-[11px] text-emerald-400">
+          <p className={`mt-2 text-[11px] font-medium ${isDark ? 'text-[#06F4FC]' : 'text-[#8B3DDF]'}`}>
             • Looks sharp across desktop, mobile, and tiny browser tabs!
           </p>
         )}
       </div>
 
       {/* 2. Light vs Dark Mode Variants */}
-      <div
-        className={`rounded-xl border p-3.5 ${
-          isDark ? 'border-slate-800 bg-slate-900/70' : 'border-slate-200 bg-white'
-        }`}
-      >
+      <div className={cardCls}>
         <div className="mb-2 flex items-center justify-between text-xs font-semibold">
           <span>Light vs. Dark Mode</span>
-          <span className={`text-[11px] font-normal ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+          <span className={`text-[11px] font-normal ${isDark ? 'text-[#E5E7EB]/65' : 'text-[#020408]/65'}`}>
             Auto-contrast check
           </span>
         </div>
         <div className="grid grid-cols-2 gap-2.5">
-          <div className="flex h-20 items-center justify-center overflow-hidden rounded-lg border border-slate-800 bg-[#081024] p-2">
+          <div className="flex h-20 items-center justify-center overflow-hidden rounded-lg border border-[#E5E7EB]/18 bg-[#020408] p-2">
             <div
               className="flex max-h-full max-w-full items-center justify-center [&>svg]:max-h-14 [&>svg]:w-auto"
               dangerouslySetInnerHTML={{ __html: darkVariant.svg }}
             />
           </div>
-          <div className="flex h-20 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-white p-2">
+          <div className="flex h-20 items-center justify-center overflow-hidden rounded-lg border border-[#E5E7EB] bg-[#FFFFFF] p-2">
             <div
               className="flex max-h-full max-w-full items-center justify-center [&>svg]:max-h-14 [&>svg]:w-auto"
               dangerouslySetInnerHTML={{ __html: lightVariant.svg }}
@@ -145,11 +147,7 @@ export function UsabilityStrip({ config, uiTheme }: UsabilityStripProps) {
       </div>
 
       {/* 3. Simulated 16px Browser Tab Favicon */}
-      <div
-        className={`rounded-xl border p-3.5 ${
-          isDark ? 'border-slate-800 bg-slate-900/70' : 'border-slate-200 bg-white'
-        }`}
-      >
+      <div className={cardCls}>
         <div className="mb-2 flex items-center text-xs font-semibold">
           <span>16px Browser Tab Preview</span>
           <Tooltip
@@ -157,8 +155,8 @@ export function UsabilityStrip({ config, uiTheme }: UsabilityStripProps) {
             explanation="The tiny 16×16px icon shown next to your website title in browser tabs and bookmarks."
           />
         </div>
-        <div className="rounded-lg border border-slate-700 bg-slate-950 p-2">
-          <div className="flex items-center gap-2 rounded-t-md bg-slate-800 px-3 py-1.5 text-xs text-slate-200">
+        <div className="rounded-lg border border-[#E5E7EB]/20 bg-[#020408] p-2">
+          <div className="flex items-center gap-2 rounded-t-md bg-[#FFFFFF]/[0.08] px-3 py-1.5 text-xs text-[#FFFFFF]">
             <span
               className="inline-flex h-4 w-4 shrink-0 items-center justify-center overflow-hidden [&>svg]:h-4 [&>svg]:w-4"
               dangerouslySetInnerHTML={{ __html: faviconVariant.svg }}
@@ -167,7 +165,7 @@ export function UsabilityStrip({ config, uiTheme }: UsabilityStripProps) {
               {config.brandName} {config.brandAccent} — Official Site
             </span>
           </div>
-          <div className="rounded-b-md bg-slate-900 px-3 py-1.5 text-[11px] text-slate-400">
+          <div className="rounded-b-md bg-[#FFFFFF]/[0.03] px-3 py-1.5 text-[11px] text-[#E5E7EB]/65">
             https://{(config.brandName || 'logoforge').toLowerCase().replace(/\s+/g, '')}.app
           </div>
         </div>

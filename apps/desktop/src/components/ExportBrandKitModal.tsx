@@ -23,12 +23,12 @@ import {
   FolderOpen,
   Image as ImageIcon,
   Loader2,
-  Package,
   Smartphone,
   X,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { downloadBinaryFile, downloadTextFile, formatByteSize } from '../utils/exportHelpers';
+import { BrandMonogram, BrandWordmark } from './BrandLockup';
 
 interface ExportBrandKitModalProps {
   open: boolean;
@@ -219,12 +219,15 @@ export function ExportBrandKitModal({
     });
 
   const cardClass = isDark
-    ? 'rounded-xl border border-slate-800 bg-[#081024] p-4'
-    : 'rounded-xl border border-slate-200 bg-slate-50 p-4';
+    ? 'rounded-xl border border-[#E5E7EB]/14 bg-[#FFFFFF]/[0.035] p-4'
+    : 'rounded-xl border border-[#E5E7EB] bg-[#F5F8FC] p-4';
 
   const btnSecondaryClass = isDark
-    ? 'inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-100 transition hover:border-sky-400 disabled:opacity-50'
-    : 'inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 transition hover:border-sky-500 disabled:opacity-50';
+    ? 'inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E5E7EB]/20 bg-[#020408] px-3 py-2 text-xs font-semibold text-[#FFFFFF] transition hover:border-[#06F4FC] disabled:opacity-50'
+    : 'inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] px-3 py-2 text-xs font-semibold text-[#020408] transition hover:border-[#8B3DDF] disabled:opacity-50';
+
+  const mutedCls = isDark ? 'text-[#E5E7EB]/65' : 'text-[#020408]/65';
+  const accentCls = isDark ? 'text-[#06F4FC]' : 'text-[#8B3DDF]';
 
   return (
     <div
@@ -234,30 +237,29 @@ export function ExportBrandKitModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-3 backdrop-blur-sm sm:p-5"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#020408]/80 p-3 backdrop-blur-sm sm:p-5"
     >
       <div
         className={`flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border shadow-2xl ${
           isDark
-            ? 'border-slate-700 bg-[#0F172A] text-slate-100'
-            : 'border-slate-200 bg-white text-slate-900'
+            ? 'border-[#E5E7EB]/20 bg-[#020408] text-[#FFFFFF]'
+            : 'border-[#E5E7EB] bg-[#FFFFFF] text-[#020408]'
         }`}
       >
-        {/* Modal Header */}
+        {/* Branded Modal Header */}
         <div
           className={`flex items-center justify-between gap-3 border-b px-5 py-4 ${
-            isDark ? 'border-slate-800 bg-[#0B132B]' : 'border-slate-200 bg-slate-50'
+            isDark ? 'border-[#E5E7EB]/14 bg-[#020408]' : 'border-[#E5E7EB] bg-[#F5F8FC]'
           }`}
         >
-          <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
-              <Package className="h-5 w-5" />
-            </div>
+          <div className="flex min-w-0 items-center gap-3">
+            <BrandMonogram uiTheme={uiTheme} sizeClass="h-8 w-8" />
             <div className="min-w-0">
-              <h2 className="truncate text-base font-bold">
-                Export Deliverables &amp; Brand Kit
+              <h2 className="flex flex-wrap items-baseline gap-1.5 truncate text-base font-bold">
+                <BrandWordmark uiTheme={uiTheme} className="text-base" />
+                <span>Export Deliverables &amp; Brand Kit</span>
               </h2>
-              <p className={`truncate text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+              <p className={`truncate text-xs ${mutedCls}`}>
                 100% offline vectors, high-DPI rasters, favicons, app icons &amp; Brand Style Guide
               </p>
             </div>
@@ -269,8 +271,8 @@ export function ExportBrandKitModal({
             onClick={onClose}
             className={`rounded-lg p-1.5 transition ${
               isDark
-                ? 'text-slate-400 hover:bg-slate-800 hover:text-white'
-                : 'text-slate-500 hover:bg-slate-200 hover:text-slate-900'
+                ? 'text-[#E5E7EB]/70 hover:bg-[#FFFFFF]/10 hover:text-[#FFFFFF]'
+                : 'text-[#020408]/70 hover:bg-[#E5E7EB]/60 hover:text-[#020408]'
             }`}
           >
             <X className="h-4 w-4" />
@@ -282,7 +284,7 @@ export function ExportBrandKitModal({
           role="tablist"
           aria-label="Brand Kit Export Categories"
           className={`flex flex-wrap gap-1.5 border-b px-5 py-2.5 ${
-            isDark ? 'border-slate-800 bg-[#0B132B]/70' : 'border-slate-200 bg-slate-50'
+            isDark ? 'border-[#E5E7EB]/14 bg-[#FFFFFF]/[0.02]' : 'border-[#E5E7EB] bg-[#F5F8FC]'
           }`}
         >
           {TABS.map((tab) => {
@@ -297,10 +299,12 @@ export function ExportBrandKitModal({
                 onClick={() => setActiveTab(tab.id)}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                   active
-                    ? 'bg-sky-500/20 text-sky-400 ring-1 ring-sky-500/40'
+                    ? isDark
+                      ? 'bg-[#06F4FC]/15 text-[#06F4FC] ring-1 ring-[#06F4FC]/45'
+                      : 'bg-[#8B3DDF]/10 text-[#8B3DDF] ring-1 ring-[#8B3DDF]/40'
                     : isDark
-                      ? 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
-                      : 'text-slate-600 hover:bg-slate-200 hover:text-slate-900'
+                      ? 'text-[#E5E7EB]/65 hover:bg-[#FFFFFF]/10 hover:text-[#FFFFFF]'
+                      : 'text-[#020408]/65 hover:bg-[#E5E7EB]/60 hover:text-[#020408]'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -317,7 +321,13 @@ export function ExportBrandKitModal({
           }`}
         >
           {config.style === 'voxel-3d' && (
-            <div className="mb-4 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-300">
+            <div
+              className={`mb-4 rounded-xl border px-3.5 py-2.5 text-xs ${
+                isDark
+                  ? 'border-[#FF895D]/35 bg-[#FF895D]/10 text-[#FF895D]'
+                  : 'border-[#FB674C]/35 bg-[#FF895D]/15 text-[#020408]'
+              }`}
+            >
               <strong>3D Voxel Mode Active:</strong> Raster &amp; App Icon exports render your true 3D Voxel Canvas directly, while Vector exports (SVG, PDF, EPS) automatically use the matching crisp 16-Bit Pixel SVG geometry.
             </div>
           )}
@@ -330,7 +340,7 @@ export function ExportBrandKitModal({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h3 className="text-sm font-bold">Export Variant</h3>
-                    <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                    <p className={`text-xs ${mutedCls}`}>
                       Prevents invisible white text on white PDF/EPS pages.
                     </p>
                   </div>
@@ -348,10 +358,12 @@ export function ExportBrandKitModal({
                         onClick={() => setExportVariant(opt.id)}
                         className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
                           exportVariant === opt.id
-                            ? 'bg-sky-500/20 text-sky-400 ring-1 ring-sky-500/40'
+                            ? isDark
+                              ? 'bg-[#06F4FC]/15 text-[#06F4FC] ring-1 ring-[#06F4FC]/45'
+                              : 'bg-[#8B3DDF]/10 text-[#8B3DDF] ring-1 ring-[#8B3DDF]/40'
                             : isDark
-                              ? 'bg-slate-900 text-slate-400 hover:text-slate-200'
-                              : 'bg-white text-slate-600 hover:text-slate-900'
+                              ? 'bg-[#020408] text-[#E5E7EB]/70 hover:text-[#FFFFFF]'
+                              : 'bg-[#FFFFFF] text-[#020408]/70 hover:text-[#020408]'
                         }`}
                       >
                         {opt.label}
@@ -364,20 +376,20 @@ export function ExportBrandKitModal({
               {/* Vectors */}
               <div className={cardClass}>
                 <h3 className="mb-1 text-sm font-bold">Print-Ready Vector Exports</h3>
-                <p className={`mb-3 text-xs ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                <p className={`mb-3 text-xs ${mutedCls}`}>
                   Infinitely scalable paths for websites, print shops, and Adobe Illustrator.
                 </p>
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                   <button type="button" onClick={handleDownloadSvg} className={btnSecondaryClass}>
-                    <Download className="h-3.5 w-3.5 text-sky-400" />
+                    <Download className={`h-3.5 w-3.5 ${isDark ? 'text-[#06F4FC]' : 'text-[#8B3DDF]'}`} />
                     Static SVG (.svg)
                   </button>
                   <button type="button" onClick={handleDownloadPdf} className={btnSecondaryClass}>
-                    <Download className="h-3.5 w-3.5 text-emerald-400" />
+                    <Download className={`h-3.5 w-3.5 ${isDark ? 'text-[#4DAEF8]' : 'text-[#8B3DDF]'}`} />
                     Vector PDF (.pdf)
                   </button>
                   <button type="button" onClick={handleDownloadEps} className={btnSecondaryClass}>
-                    <Download className="h-3.5 w-3.5 text-indigo-400" />
+                    <Download className={`h-3.5 w-3.5 ${isDark ? 'text-[#AA5FFA]' : 'text-[#8B3DDF]'}`} />
                     EPS Vector (.eps)
                   </button>
                 </div>
@@ -386,7 +398,7 @@ export function ExportBrandKitModal({
               {/* Rasters */}
               <div className={cardClass}>
                 <h3 className="mb-1 text-sm font-bold">High-DPI Raster Exports</h3>
-                <p className={`mb-3 text-xs ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                <p className={`mb-3 text-xs ${mutedCls}`}>
                   Transparent PNGs for overlays, compact WebP for web performance, and solid-backdrop JPGs.
                 </p>
                 <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
@@ -401,7 +413,7 @@ export function ExportBrandKitModal({
                       {busyKey === `png-${sz}` ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
                       ) : (
-                        <Download className="h-3.5 w-3.5 text-sky-400" />
+                        <Download className={`h-3.5 w-3.5 ${isDark ? 'text-[#06F4FC]' : 'text-[#8B3DDF]'}`} />
                       )}
                       PNG {sz}px
                     </button>
@@ -415,7 +427,7 @@ export function ExportBrandKitModal({
                     {busyKey === 'webp-1024' ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     ) : (
-                      <Download className="h-3.5 w-3.5 text-teal-400" />
+                      <Download className={`h-3.5 w-3.5 ${isDark ? 'text-[#00D4E8]' : 'text-[#8B3DDF]'}`} />
                     )}
                     WebP 1024px
                   </button>
@@ -428,7 +440,7 @@ export function ExportBrandKitModal({
                     {busyKey === 'jpg-1024' ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     ) : (
-                      <Download className="h-3.5 w-3.5 text-amber-400" />
+                      <Download className={`h-3.5 w-3.5 ${isDark ? 'text-[#FF895D]' : 'text-[#8B3DDF]'}`} />
                     )}
                     JPG 1024px
                   </button>
@@ -440,7 +452,7 @@ export function ExportBrandKitModal({
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h3 className="mb-1 text-sm font-bold">Multi-Size Favicon Bundle</h3>
-                    <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                    <p className={`text-xs ${mutedCls}`}>
                       Tightly fits your Icon-Only submark at 16×16, 32×32, and 48×48 inside a single binary <code>favicon.ico</code>.
                     </p>
                   </div>
@@ -450,7 +462,9 @@ export function ExportBrandKitModal({
                         type="checkbox"
                         checked={faviconBadge}
                         onChange={(e) => setFaviconBadge(e.target.checked)}
-                        className={`h-4 w-4 rounded accent-sky-400 ${isDark ? 'studio-checkbox-dark' : ''}`}
+                        className={`h-4 w-4 rounded ${
+                          isDark ? 'studio-checkbox-dark' : 'studio-checkbox-light'
+                        }`}
                       />
                       Solid Rounded Badge
                     </label>
@@ -458,7 +472,11 @@ export function ExportBrandKitModal({
                       type="button"
                       disabled={busyKey !== null}
                       onClick={handleDownloadFaviconIco}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-3.5 py-2 text-xs font-bold text-slate-950 transition hover:bg-sky-400 disabled:opacity-50"
+                      className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition disabled:opacity-50 ${
+                        isDark
+                          ? 'bg-[#06F4FC] text-[#020408] hover:bg-[#00D4E8]'
+                          : 'bg-[#8B3DDF] text-[#FFFFFF] hover:bg-[#AA5FFA]'
+                      }`}
                     >
                       {busyKey === 'favicon-ico' ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -476,10 +494,12 @@ export function ExportBrandKitModal({
                       <div
                         key={item.size}
                         className={`flex items-center gap-3 rounded-xl border px-3 py-2 ${
-                          isDark ? 'border-slate-800 bg-slate-900/70' : 'border-slate-200 bg-white'
+                          isDark
+                            ? 'border-[#E5E7EB]/14 bg-[#020408]'
+                            : 'border-[#E5E7EB] bg-[#FFFFFF]'
                         }`}
                       >
-                        <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-slate-950/60">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-[#020408]">
                           <img
                             src={item.dataUrl}
                             alt={`${item.size}x${item.size} favicon`}
@@ -493,7 +513,7 @@ export function ExportBrandKitModal({
                           <button
                             type="button"
                             onClick={() => downloadBinaryFile(item.filename, item.bytes, item.mimeType)}
-                            className="mt-0.5 text-[11px] font-semibold text-sky-400 hover:underline"
+                            className={`mt-0.5 text-[11px] font-semibold hover:underline ${accentCls}`}
                           >
                             Download .png
                           </button>
@@ -512,49 +532,49 @@ export function ExportBrandKitModal({
               {/* Live Circular/Square Avatar & Rounded App Icon Previews */}
               <div className={cardClass}>
                 <h3 className="mb-1 text-sm font-bold">Live Safe-Zone Previews</h3>
-                <p className={`mb-3 text-xs ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                <p className={`mb-3 text-xs ${mutedCls}`}>
                   Preview how your icon sits inside circular social crops, rounded app icons, and light/dark headers.
                 </p>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  <div className="flex flex-col items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+                  <div className="flex flex-col items-center gap-2 rounded-xl border border-[#E5E7EB]/14 bg-[#020408] p-3">
                     <div
-                      className="flex h-20 w-20 items-center justify-center rounded-full border border-slate-700 p-3.5"
+                      className="flex h-20 w-20 items-center justify-center rounded-full border border-[#E5E7EB]/20 p-3.5"
                       style={{ backgroundColor: config.palette.backgroundDark }}
                       dangerouslySetInnerHTML={{ __html: iconOnlySvg }}
                     />
-                    <span className="text-[11px] font-medium text-slate-400">Circular Avatar</span>
+                    <span className="text-[11px] font-medium text-[#E5E7EB]/70">Circular Avatar</span>
                   </div>
 
-                  <div className="flex flex-col items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+                  <div className="flex flex-col items-center gap-2 rounded-xl border border-[#E5E7EB]/14 bg-[#020408] p-3">
                     <div
-                      className="flex h-20 w-20 items-center justify-center rounded-lg border border-slate-700 p-3.5"
+                      className="flex h-20 w-20 items-center justify-center rounded-lg border border-[#E5E7EB]/20 p-3.5"
                       style={{ backgroundColor: config.palette.backgroundDark }}
                       dangerouslySetInnerHTML={{ __html: iconOnlySvg }}
                     />
-                    <span className="text-[11px] font-medium text-slate-400">Square Avatar</span>
+                    <span className="text-[11px] font-medium text-[#E5E7EB]/70">Square Avatar</span>
                   </div>
 
-                  <div className="flex flex-col items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+                  <div className="flex flex-col items-center gap-2 rounded-xl border border-[#E5E7EB]/14 bg-[#020408] p-3">
                     <div
-                      className="flex h-20 w-20 items-center justify-center rounded-[22%] border border-slate-700 p-3 shadow-inner"
+                      className="flex h-20 w-20 items-center justify-center rounded-[22%] border border-[#E5E7EB]/20 p-3 shadow-inner"
                       style={{ backgroundColor: config.palette.backgroundDark }}
                       dangerouslySetInnerHTML={{ __html: iconOnlySvg }}
                     />
-                    <span className="text-[11px] font-medium text-slate-400">Rounded App Icon</span>
+                    <span className="text-[11px] font-medium text-[#E5E7EB]/70">Rounded App Icon</span>
                   </div>
 
-                  <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+                  <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-[#E5E7EB]/14 bg-[#020408] p-3">
                     <div
                       className="flex h-9 w-full items-center justify-center rounded-md px-2 [&>svg]:max-h-6 [&>svg]:w-auto"
                       style={{ backgroundColor: config.palette.backgroundDark }}
                       dangerouslySetInnerHTML={{ __html: darkLockupSvg }}
                     />
                     <div
-                      className="flex h-9 w-full items-center justify-center rounded-md border border-slate-300 px-2 [&>svg]:max-h-6 [&>svg]:w-auto"
+                      className="flex h-9 w-full items-center justify-center rounded-md border border-[#E5E7EB] px-2 [&>svg]:max-h-6 [&>svg]:w-auto"
                       style={{ backgroundColor: config.palette.backgroundLight }}
                       dangerouslySetInnerHTML={{ __html: lightLockupSvg }}
                     />
-                    <span className="text-[11px] font-medium text-slate-400">Light / Dark Lockups</span>
+                    <span className="text-[11px] font-medium text-[#E5E7EB]/70">Light / Dark Lockups</span>
                   </div>
                 </div>
               </div>
@@ -565,12 +585,12 @@ export function ExportBrandKitModal({
                   <div
                     key={preset.id}
                     className={`flex items-center justify-between gap-2 rounded-xl border p-3 ${
-                      isDark ? 'border-slate-800 bg-[#081024]' : 'border-slate-200 bg-slate-50'
+                      isDark ? 'border-[#E5E7EB]/14 bg-[#020408]' : 'border-[#E5E7EB] bg-[#FFFFFF]'
                     }`}
                   >
                     <div className="min-w-0">
                       <div className="truncate text-xs font-bold">{preset.label}</div>
-                      <div className={`truncate text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                      <div className={`truncate text-[11px] ${mutedCls}`}>
                         {preset.platform} &middot; {preset.width}×{preset.height}
                       </div>
                     </div>
@@ -583,7 +603,7 @@ export function ExportBrandKitModal({
                       {busyKey === `ui-${preset.id}` ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
                       ) : (
-                        <Download className="h-3.5 w-3.5 text-emerald-400" />
+                        <Download className={`h-3.5 w-3.5 ${accentCls}`} />
                       )}
                       PNG
                     </button>
@@ -597,12 +617,12 @@ export function ExportBrandKitModal({
           {activeTab === 'style-guide' && (
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                <p className={`text-xs ${mutedCls}`}>
                   Self-contained offline HTML with lockups, clear space rules, Hex/RGB/RGBA/CMYK swatches, WCAG badges, typography, and print-to-PDF support.
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <button type="button" onClick={handleOpenPrintableGuide} className={btnSecondaryClass}>
-                    <ExternalLink className="h-3.5 w-3.5 text-indigo-400" />
+                    <ExternalLink className={`h-3.5 w-3.5 ${isDark ? 'text-[#AA5FFA]' : 'text-[#8B3DDF]'}`} />
                     Open Printable View
                   </button>
                   <button
@@ -611,7 +631,11 @@ export function ExportBrandKitModal({
                       downloadTextFile(brandGuide.filename, brandGuide.html, brandGuide.mimeType);
                       setStatusMessage(`Downloaded ${brandGuide.filename} (${formatByteSize(brandGuide.bytes.byteLength)})`);
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-3.5 py-2 text-xs font-bold text-slate-950 transition hover:bg-sky-400"
+                    className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+                      isDark
+                        ? 'bg-[#06F4FC] text-[#020408] hover:bg-[#00D4E8]'
+                        : 'bg-[#8B3DDF] text-[#FFFFFF] hover:bg-[#AA5FFA]'
+                    }`}
                   >
                     <Download className="h-3.5 w-3.5" />
                     Download brand-style-guide.html
@@ -619,7 +643,7 @@ export function ExportBrandKitModal({
                 </div>
               </div>
 
-              <div className="overflow-hidden rounded-xl border border-slate-700 bg-[#081024]">
+              <div className="overflow-hidden rounded-xl border border-[#E5E7EB]/20 bg-[#020408]">
                 <iframe
                   title="Brand Style Guide Live Preview"
                   srcDoc={brandGuide.html}
@@ -637,7 +661,7 @@ export function ExportBrandKitModal({
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h3 className="text-sm font-bold">1-Click Complete Brand Kit (.zip)</h3>
-                    <p className={`mt-0.5 text-xs ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                    <p className={`mt-0.5 text-xs ${mutedCls}`}>
                       Bundles 29 production-ready files into a Windows- and macOS-compatible ZIP archive.
                     </p>
                   </div>
@@ -645,7 +669,7 @@ export function ExportBrandKitModal({
                     type="button"
                     disabled={busyKey !== null}
                     onClick={handleDownloadFullZip}
-                    className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-bold text-slate-950 shadow-md transition hover:bg-emerald-400 disabled:opacity-50"
+                    className="brand-gradient-bg inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold text-[#020408] shadow-md transition hover:brightness-110 disabled:opacity-50"
                   >
                     {busyKey === 'full-zip' ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -657,14 +681,20 @@ export function ExportBrandKitModal({
                 </div>
 
                 {zipProgress && (
-                  <div className="mt-4 rounded-xl border border-sky-500/30 bg-sky-500/10 p-3 text-xs text-sky-300">
+                  <div
+                    className={`mt-4 rounded-xl border p-3 text-xs ${
+                      isDark
+                        ? 'border-[#06F4FC]/30 bg-[#06F4FC]/10 text-[#06F4FC]'
+                        : 'border-[#8B3DDF]/30 bg-[#8B3DDF]/10 text-[#8B3DDF]'
+                    }`}
+                  >
                     <div className="mb-1.5 flex items-center justify-between font-semibold">
                       <span>{zipProgress.step}</span>
                       <span>{zipProgress.current}/{zipProgress.total}</span>
                     </div>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#020408]/30">
                       <div
-                        className="h-full bg-sky-400 transition-all"
+                        className="brand-gradient-bg h-full transition-all"
                         style={{ width: `${Math.round((zipProgress.current / zipProgress.total) * 100)}%` }}
                       />
                     </div>
@@ -700,13 +730,11 @@ export function ExportBrandKitModal({
                   },
                 ].map((entry) => (
                   <div key={entry.folder} className={cardClass}>
-                    <div className="mb-1 flex items-center gap-1.5 text-xs font-bold text-sky-400">
+                    <div className={`mb-1 flex items-center gap-1.5 text-xs font-bold ${accentCls}`}>
                       <FolderOpen className="h-3.5 w-3.5" />
                       <code>{entry.folder}</code>
                     </div>
-                    <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-                      {entry.items}
-                    </p>
+                    <p className={`text-xs ${mutedCls}`}>{entry.items}</p>
                   </div>
                 ))}
               </div>
@@ -717,17 +745,17 @@ export function ExportBrandKitModal({
         {/* Footer Status */}
         <div
           className={`flex flex-wrap items-center justify-between gap-2 border-t px-5 py-3 text-xs ${
-            isDark ? 'border-slate-800 bg-[#0B132B]' : 'border-slate-200 bg-slate-50'
+            isDark ? 'border-[#E5E7EB]/14 bg-[#020408]' : 'border-[#E5E7EB] bg-[#F5F8FC]'
           }`}
         >
-          <div className="flex items-center gap-2 text-emerald-400">
+          <div className={`flex items-center gap-2 ${accentCls}`}>
             {statusMessage ? (
               <>
                 <CheckCircle2 className="h-4 w-4 shrink-0" />
                 <span>{statusMessage}</span>
               </>
             ) : (
-              <span className={isDark ? 'text-slate-400' : 'text-slate-500'}>
+              <span className={mutedCls}>
                 All exports run 100% locally in your browser/app — zero uploads.
               </span>
             )}
@@ -737,8 +765,8 @@ export function ExportBrandKitModal({
             onClick={onClose}
             className={`rounded-lg px-3 py-1.5 font-semibold transition ${
               isDark
-                ? 'bg-slate-800 text-slate-200 hover:bg-slate-700'
-                : 'bg-slate-200 text-slate-800 hover:bg-slate-300'
+                ? 'bg-[#FFFFFF]/10 text-[#FFFFFF] hover:bg-[#FFFFFF]/20'
+                : 'bg-[#E5E7EB] text-[#020408] hover:bg-[#E5E7EB]/80'
             }`}
           >
             Done

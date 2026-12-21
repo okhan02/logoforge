@@ -6,6 +6,7 @@
  */
 
 import { sanitizeHexColor } from '../security/sanitizer.js';
+import type { ColorPalette, ThemeMode } from '../types/logo.js';
 
 export interface RgbColor {
   r: number;
@@ -253,6 +254,38 @@ export function ensureContrastColor(
     }
   }
   return '#F8FAFC';
+}
+
+/** Contrast-resolved brand palette for either Dark (`#020408`) or Light (`#FFFFFF`) rendering. */
+export interface ThemeAdaptedPalette {
+  primary: string;
+  secondary: string;
+  accent: string;
+  text: string;
+  muted: string;
+  backdrop: string;
+}
+
+/**
+ * Resolves a user's `ColorPalette` for the active `theme` (`'dark'` or `'light'`),
+ * automatically darkening overly pale/white colors on Light mode and lightening
+ * overly dark/near-black colors on Dark mode while preserving hue.
+ */
+export function resolveThemeAdaptedPalette(
+  palette: ColorPalette,
+  theme: ThemeMode,
+): ThemeAdaptedPalette {
+  const isLight = theme === 'light';
+  const backdrop = isLight ? '#FFFFFF' : '#020408';
+
+  return {
+    primary: ensureContrastColor(palette.primary, backdrop, 3.2),
+    secondary: ensureContrastColor(palette.secondary, backdrop, 3.2),
+    accent: ensureContrastColor(palette.accent, backdrop, 4.5),
+    text: ensureContrastColor(isLight ? palette.textDark : palette.textLight, backdrop, 4.5),
+    muted: isLight ? '#475569' : '#94A3B8',
+    backdrop,
+  };
 }
 
 /** Produces a complete Hex, RGB, RGBA, HSL, and CMYK readout for a brand color. */

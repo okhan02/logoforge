@@ -243,7 +243,7 @@ export function VoxelViewport({
         className="cursor-grab rounded-xl active:cursor-grabbing"
       />
       <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-        <span className="rounded-full border border-slate-700 bg-slate-900/90 px-3 py-1 text-[11px] font-medium text-sky-300">
+        <span className="rounded-full border border-[#E5E7EB]/20 bg-[#020408]/90 px-3 py-1 text-[11px] font-medium text-[#06F4FC]">
           {mesh.voxels.length} voxels • {mesh.faces.length} visible faces ({mesh.culledFaceCount} culled)
         </span>
         <button
@@ -253,13 +253,13 @@ export function VoxelViewport({
             cameraRef.current = { ...DEFAULT_CAMERA };
             setCamera({ ...DEFAULT_CAMERA });
           }}
-          className="inline-flex items-center gap-1 rounded-full border border-slate-700 bg-slate-900/90 px-3 py-1 text-[11px] font-medium text-slate-200 transition hover:border-sky-400 hover:text-sky-300"
+          className="inline-flex items-center gap-1 rounded-full border border-[#E5E7EB]/20 bg-[#020408]/90 px-3 py-1 text-[11px] font-medium text-[#FFFFFF] transition hover:border-[#06F4FC] hover:text-[#06F4FC]"
         >
           <RotateCcw className="h-3 w-3" />
           Reset Camera
         </button>
       </div>
-      <p className="mt-1.5 text-[11px] text-slate-400">
+      <p className="mt-1.5 rounded-full bg-[#020408]/75 px-2.5 py-0.5 text-[11px] text-[#F5F8FC]/85">
         Click and drag anywhere on the 3D model to rotate
       </p>
     </div>

@@ -2,7 +2,20 @@
 
 **Active Version:** `v0.7.0 — Security Hardening & Automated CI/CD`  
 **Last Completed Version:** `v0.6.0 — Official Website & Update Announcements`  
-**Last Updated:** 2026-12-21T04:07:42+05:00
+**Last Updated:** 2026-12-21T05:08:32+05:00
+
+---
+
+## Checkpoint — 2026-12-21T05:08:32+05:00 (Desktop Studio Brand Theme Unification & Website Preview Upgrade)
+- **Status:** Completed
+- **Outcome:** Unified `apps/desktop` to the 12-color LogoForge brand palette (`#020408` / `#F5F8FC`), self-hosted Poppins typography, and exact `logo-dark.png`/`logo-light.png` trademark lockup; upgraded `WebsitePreviewModal` to mirror the 12-color website with smooth Desktop/Tablet/Mobile transitions and working zero-script `#section` anchor navigation; added automatic Day/Night logo color adaptation (`resolveThemeAdaptedPalette`) across all 11 styles; updated `guides/UI_UX_DESIGN_SYSTEM.md`.
+- **Verified Results:**
+  - `npm run typecheck`: Passed (0 errors across `@logoforge/logo-engine`, `@logoforge/desktop`, and `@logoforge/website`).
+  - `npm test`: Passed (15 test files, 68 tests passing).
+  - `npm run build`: Passed cleanly across all 3 workspaces.
+  - Live 4-quadrant browser QA (`http://localhost:5173/`): Passed (0 console errors, 0 404s, 0 external requests, 0 horizontal overflow).
+- **Agreed Next Steps:**
+  1. Refresh `docs/assets/` Dark/Light repo banners and workflow visuals on `main` to match the finalized trademark lockup, then begin `v0.7.0`.
 
 ---
 

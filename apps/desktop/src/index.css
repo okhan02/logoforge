@@ -1,10 +1,63 @@
 @import "tailwindcss";
 
 /*
- * LogoForge Studio Visual Theme Helpers
- * Defines the dark-navy studio grid, checkerboard transparency pattern,
- * viewport overflow lock, and reduced-motion accessibility rule.
+ * LogoForge Desktop Studio Visual Theme System
+ *
+ * STRICT 12-COLOR PALETTE ONLY:
+ * - Dark Surface:   #020408
+ * - Light Surfaces: #F5F8FC, #FFFFFF, #E5E7EB
+ * - Brand Accents:  #06F4FC, #00D4E8, #4DAEF8, #AA5FFA, #8B3DDF, #D64B9D, #FB674C, #FF895D
  */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --lf-bg: #020408;
+  --lf-surface: rgba(255, 255, 255, 0.035);
+  --lf-surface-elevated: rgba(255, 255, 255, 0.06);
+  --lf-surface-code: #020408;
+  --lf-border: rgba(229, 231, 235, 0.14);
+  --lf-border-strong: rgba(229, 231, 235, 0.24);
+  --lf-text-primary: #FFFFFF;
+  --lf-text-secondary: rgba(245, 248, 252, 0.78);
+  --lf-text-muted: rgba(229, 231, 235, 0.64);
+  --lf-accent-text: #06F4FC;
+  --lf-focus-ring: #06F4FC;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --lf-bg: #F5F8FC;
+  --lf-surface: #FFFFFF;
+  --lf-surface-elevated: #FFFFFF;
+  --lf-surface-code: #F5F8FC;
+  --lf-border: #E5E7EB;
+  --lf-border-strong: rgba(2, 4, 8, 0.22);
+  --lf-text-primary: #020408;
+  --lf-text-secondary: rgba(2, 4, 8, 0.76);
+  --lf-text-muted: rgba(2, 4, 8, 0.62);
+  --lf-accent-text: #8B3DDF;
+  --lf-focus-ring: #8B3DDF;
+}
+
+@layer base {
+  html {
+    font-family: 'Poppins', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    background-color: var(--lf-bg);
+    color: var(--lf-text-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-color: var(--lf-bg);
+    color: var(--lf-text-primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--lf-focus-ring);
+    outline-offset: 2px;
+  }
+}
 
 html,
 body,
@@ -13,69 +66,125 @@ body,
   overflow-x: hidden;
 }
 
+[data-theme="dark"] option {
+  background-color: #020408;
+  color: #FFFFFF;
+}
+
+[data-theme="light"] option {
+  background-color: #FFFFFF;
+  color: #020408;
+}
+
+/* Exact LogoForge multicolor horizontal gradient */
+.brand-gradient-text {
+  background: linear-gradient(
+    90deg,
+    #06F4FC 0%,
+    #00D4E8 18%,
+    #4DAEF8 36%,
+    #AA5FFA 54%,
+    #D64B9D 72%,
+    #FB674C 88%,
+    #FF895D 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.brand-gradient-bg {
+  background: linear-gradient(
+    90deg,
+    #06F4FC 0%,
+    #00D4E8 18%,
+    #4DAEF8 36%,
+    #AA5FFA 54%,
+    #D64B9D 72%,
+    #FB674C 88%,
+    #FF895D 100%
+  );
+}
+
+/* Stage background utilities (strictly 12-color palette) */
 .stage-dark-grid {
-  background-color: #081024;
+  background-color: #020408;
   background-image:
-    linear-gradient(rgba(56, 189, 248, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(56, 189, 248, 0.07) 1px, transparent 1px);
-  background-size: 20px 20px;
+    linear-gradient(to right, rgba(229, 231, 235, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(229, 231, 235, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
 .stage-checker {
-  background-color: #1e293b;
+  background-color: #020408;
   background-image:
-    linear-gradient(45deg, #0f172a 25%, transparent 25%),
-    linear-gradient(-45deg, #0f172a 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #0f172a 75%),
-    linear-gradient(-45deg, transparent 75%, #0f172a 75%);
+    linear-gradient(45deg, rgba(255, 255, 255, 0.08) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(255, 255, 255, 0.08) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.08) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.08) 75%);
   background-size: 20px 20px;
   background-position: 0 0, 0 10px, 10px -10px, -10px 0;
 }
 
 .stage-transparent {
   background-color: transparent;
-  background-image: radial-gradient(rgba(148, 163, 184, 0.25) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(229, 231, 235, 0.22) 1px, transparent 1px);
   background-size: 16px 16px;
 }
 
-/* Studio-themed scrollbars for Code Exporter */
+[data-theme="light"] .stage-transparent {
+  background-color: transparent;
+  background-image: radial-gradient(rgba(2, 4, 8, 0.16) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* Studio-themed scrollbars for Code Exporter & Modals */
 .code-scroll-dark {
   scrollbar-width: thin;
-  scrollbar-color: #334155 #020617;
+  scrollbar-color: rgba(229, 231, 235, 0.24) #020408;
 }
 .code-scroll-dark::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 .code-scroll-dark::-webkit-scrollbar-track {
-  background: #020617;
+  background: #020408;
 }
 .code-scroll-dark::-webkit-scrollbar-thumb {
-  background: #334155;
+  background: rgba(229, 231, 235, 0.24);
   border-radius: 9999px;
 }
 .code-scroll-dark::-webkit-scrollbar-thumb:hover {
-  background: #38bdf8;
+  background: #06F4FC;
 }
 
 .code-scroll-light {
   scrollbar-width: thin;
-  scrollbar-color: #94a3b8 #f1f5f9;
+  scrollbar-color: rgba(2, 4, 8, 0.24) #F5F8FC;
 }
 .code-scroll-light::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 .code-scroll-light::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #F5F8FC;
 }
 .code-scroll-light::-webkit-scrollbar-thumb {
-  background: #94a3b8;
+  background: rgba(2, 4, 8, 0.24);
   border-radius: 9999px;
+}
+.code-scroll-light::-webkit-scrollbar-thumb:hover {
+  background: #8B3DDF;
 }
 
 .studio-checkbox-dark {
   color-scheme: dark;
+  accent-color: #06F4FC;
+}
+
+.studio-checkbox-light {
+  color-scheme: light;
+  accent-color: #8B3DDF;
 }
 
 @media (prefers-reduced-motion: reduce) {

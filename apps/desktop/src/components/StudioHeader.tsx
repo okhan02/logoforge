@@ -1,4 +1,5 @@
 import { Download, Globe, Moon, Package, Sparkles, Sun, Wand2 } from 'lucide-react';
+import { BrandMonogram, BrandWordmark } from './BrandLockup';
 
 interface StudioHeaderProps {
   uiTheme: 'dark' | 'light';
@@ -13,8 +14,9 @@ interface StudioHeaderProps {
 }
 
 /**
- * Top Studio Header displaying the LogoForge brand, Static vs. Animation Mode
- * switcher, quick .svg/.html downloads, No-Idea Wizard trigger, and UI theme toggle.
+ * Top Studio Header displaying the official LF monogram + LogoForge trademark lockup,
+ * Static vs. Animation Mode switcher, quick .svg/.html downloads, No-Idea Wizard trigger,
+ * and single-row inline Light/Dark UI toggle.
  */
 export function StudioHeader({
   uiTheme,
@@ -33,26 +35,29 @@ export function StudioHeader({
     <header
       className={`flex flex-wrap items-center justify-between gap-3 border-b px-5 py-3 ${
         isDark
-          ? 'border-slate-800 bg-[#0B132B] text-slate-100'
-          : 'border-slate-200 bg-white text-slate-900'
+          ? 'border-[#E5E7EB]/14 bg-[#020408] text-[#FFFFFF]'
+          : 'border-[#E5E7EB] bg-[#FFFFFF] text-[#020408]'
       }`}
     >
       <div className="flex items-center gap-3">
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-indigo-500 font-black text-slate-950 shadow-sm">
-          LF
-        </div>
+        <BrandMonogram uiTheme={uiTheme} sizeClass="h-9 w-9" />
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-base font-bold tracking-tight">LogoForge Studio</h1>
+            <h1 className="inline-flex items-baseline gap-1.5 text-base font-bold tracking-tight">
+              <BrandWordmark uiTheme={uiTheme} className="text-lg" />
+              <span className={isDark ? 'text-[#F5F8FC]/85' : 'text-[#020408]/85'}>Studio</span>
+            </h1>
             <span
-              className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                isDark ? 'bg-sky-500/15 text-sky-400' : 'bg-sky-100 text-sky-700'
+              className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
+                isDark
+                  ? 'border-[#06F4FC]/30 bg-[#06F4FC]/10 text-[#06F4FC]'
+                  : 'border-[#8B3DDF]/25 bg-[#8B3DDF]/10 text-[#8B3DDF]'
               }`}
             >
               v0.5.0
             </span>
           </div>
-          <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+          <p className={`text-xs ${isDark ? 'text-[#E5E7EB]/65' : 'text-[#020408]/65'}`}>
             100% Free &amp; Offline Logo + Code Studio
           </p>
         </div>
@@ -63,7 +68,9 @@ export function StudioHeader({
         role="group"
         aria-label="Logo Mode Switcher"
         className={`inline-flex rounded-xl border p-1 ${
-          isDark ? 'border-slate-800 bg-slate-950' : 'border-slate-200 bg-slate-100'
+          isDark
+            ? 'border-[#E5E7EB]/14 bg-[#FFFFFF]/[0.035]'
+            : 'border-[#E5E7EB] bg-[#F5F8FC]'
         }`}
       >
         <button
@@ -72,11 +79,11 @@ export function StudioHeader({
           className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
             !animationEnabled
               ? isDark
-                ? 'bg-emerald-500/20 text-emerald-300'
-                : 'bg-emerald-100 text-emerald-700'
+                ? 'bg-[#06F4FC]/20 text-[#06F4FC]'
+                : 'bg-[#8B3DDF]/15 text-[#8B3DDF]'
               : isDark
-                ? 'text-slate-400 hover:text-slate-200'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'text-[#E5E7EB]/70 hover:text-[#FFFFFF]'
+                : 'text-[#020408]/70 hover:text-[#020408]'
           }`}
         >
           Static Mode
@@ -87,11 +94,11 @@ export function StudioHeader({
           className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
             animationEnabled
               ? isDark
-                ? 'bg-sky-500/20 text-sky-300'
-                : 'bg-sky-100 text-sky-700'
+                ? 'bg-[#AA5FFA]/20 text-[#AA5FFA]'
+                : 'bg-[#8B3DDF]/15 text-[#8B3DDF]'
               : isDark
-                ? 'text-slate-400 hover:text-slate-200'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'text-[#E5E7EB]/70 hover:text-[#FFFFFF]'
+                : 'text-[#020408]/70 hover:text-[#020408]'
           }`}
         >
           <Sparkles className="h-3.5 w-3.5" />
@@ -106,11 +113,11 @@ export function StudioHeader({
           onClick={onQuickDownloadSvg}
           className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
             isDark
-              ? 'border-slate-700 bg-slate-900 text-slate-200 hover:border-sky-400'
-              : 'border-slate-300 bg-slate-50 text-slate-800 hover:border-sky-500'
+              ? 'border-[#E5E7EB]/20 bg-[#FFFFFF]/[0.035] text-[#FFFFFF] hover:border-[#06F4FC]'
+              : 'border-[#E5E7EB] bg-[#F5F8FC] text-[#020408] hover:border-[#8B3DDF]'
           }`}
         >
-          <Download className="h-3.5 w-3.5 text-sky-400" />
+          <Download className={`h-3.5 w-3.5 ${isDark ? 'text-[#06F4FC]' : 'text-[#8B3DDF]'}`} />
           .SVG
         </button>
         <button
@@ -118,11 +125,11 @@ export function StudioHeader({
           onClick={onQuickDownloadHtml}
           className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
             isDark
-              ? 'border-slate-700 bg-slate-900 text-slate-200 hover:border-sky-400'
-              : 'border-slate-300 bg-slate-50 text-slate-800 hover:border-sky-500'
+              ? 'border-[#E5E7EB]/20 bg-[#FFFFFF]/[0.035] text-[#FFFFFF] hover:border-[#06F4FC]'
+              : 'border-[#E5E7EB] bg-[#F5F8FC] text-[#020408] hover:border-[#8B3DDF]'
           }`}
         >
-          <Download className="h-3.5 w-3.5 text-indigo-400" />
+          <Download className={`h-3.5 w-3.5 ${isDark ? 'text-[#AA5FFA]' : 'text-[#8B3DDF]'}`} />
           .HTML
         </button>
 
@@ -131,8 +138,8 @@ export function StudioHeader({
           onClick={onOpenWebsitePreview}
           className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
             isDark
-              ? 'border-sky-500/40 bg-sky-500/10 text-sky-300 hover:border-sky-400 hover:bg-sky-500/20'
-              : 'border-sky-500/40 bg-sky-50 text-sky-700 hover:border-sky-600'
+              ? 'border-[#06F4FC]/40 bg-[#06F4FC]/10 text-[#06F4FC] hover:border-[#06F4FC] hover:bg-[#06F4FC]/20'
+              : 'border-[#8B3DDF]/35 bg-[#8B3DDF]/10 text-[#8B3DDF] hover:border-[#8B3DDF]'
           }`}
         >
           <Globe className="h-3.5 w-3.5" />
@@ -142,7 +149,11 @@ export function StudioHeader({
         <button
           type="button"
           onClick={onOpenBrandKit}
-          className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-bold text-slate-950 shadow-md transition hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+          className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold shadow-md transition ${
+            isDark
+              ? 'bg-[#06F4FC] text-[#020408] hover:bg-[#00D4E8]'
+              : 'bg-[#8B3DDF] text-[#FFFFFF] hover:bg-[#AA5FFA]'
+          }`}
         >
           <Package className="h-3.5 w-3.5" />
           Export Brand Kit
@@ -151,7 +162,7 @@ export function StudioHeader({
         <button
           type="button"
           onClick={onOpenWizard}
-          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-sky-400 to-indigo-500 px-3.5 py-2 text-xs font-bold text-slate-950 shadow-md transition hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-sky-400"
+          className="brand-gradient-bg inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold text-[#020408] shadow-md transition hover:brightness-110"
         >
           <Wand2 className="h-3.5 w-3.5" />
           No-Idea Wizard
@@ -160,15 +171,25 @@ export function StudioHeader({
         <button
           type="button"
           onClick={onToggleUiTheme}
-          aria-label="Toggle Studio Light or Dark UI"
-          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition focus:outline-none focus:ring-2 focus:ring-sky-400 ${
+          aria-label="Switch between Dark Mode and Light Mode"
+          aria-pressed={!isDark}
+          className={`inline-flex h-9 shrink-0 cursor-pointer flex-row items-center gap-2 rounded-full border px-3.5 text-xs font-medium whitespace-nowrap transition-colors ${
             isDark
-              ? 'border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800'
-              : 'border-slate-300 bg-slate-100 text-slate-800 hover:bg-slate-200'
+              ? 'border-[#E5E7EB]/20 bg-[#FFFFFF]/[0.035] text-[#FFFFFF] hover:border-[#06F4FC]/60'
+              : 'border-[#E5E7EB] bg-[#F5F8FC] text-[#020408] hover:border-[#8B3DDF]/60'
           }`}
         >
-          {isDark ? <Sun className="h-3.5 w-3.5 text-amber-400" /> : <Moon className="h-3.5 w-3.5 text-indigo-600" />}
-          {isDark ? 'Light UI' : 'Dark UI'}
+          {isDark ? (
+            <>
+              <Sun className="h-4 w-4 shrink-0 text-[#06F4FC]" aria-hidden="true" />
+              <span>Light Mode</span>
+            </>
+          ) : (
+            <>
+              <Moon className="h-4 w-4 shrink-0 text-[#8B3DDF]" aria-hidden="true" />
+              <span>Dark Mode</span>
+            </>
+          )}
         </button>
       </div>
     </header>

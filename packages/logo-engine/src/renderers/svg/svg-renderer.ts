@@ -8,7 +8,7 @@
  */
 
 import { buildSvgAnimationMarkup } from '../../animations/svg-css.js';
-import { ensureContrastColor, shiftHexLightness } from '../../colors/conversions.js';
+import { ensureContrastColor, resolveThemeAdaptedPalette, shiftHexLightness } from '../../colors/conversions.js';
 import { getVectorIconById, type VectorIconDef, type VectorShape } from '../../icons/vector-icons.js';
 import { assertSafeSvgOutput, escapeXmlText } from '../../security/sanitizer.js';
 import { getFontById } from '../../typography/fonts.js';
@@ -224,20 +224,23 @@ export function renderLogoSvg(rawConfig?: Partial<LogoConfig>): SvgRenderResult 
   const font = getFontById(config.fontId);
   const icon = getVectorIconById(config.iconId);
   const gradId = `${config.idPrefix}-grad`;
-  const isLight = config.theme === 'light';
-  const textColor = isLight
-    ? ensureContrastColor(config.palette.textDark, config.palette.backgroundLight, 4.5)
-    : config.palette.textLight;
-  const mutedColor = isLight ? '#475569' : '#94A3B8';
-  const accentColor = isLight
-    ? ensureContrastColor(config.palette.accent, config.palette.backgroundLight, 4.5)
-    : config.palette.accent;
-  const gradTextStart = isLight
-    ? ensureContrastColor(config.palette.primary, config.palette.backgroundLight, 4.5)
-    : config.palette.primary;
-  const gradTextEnd = isLight
-    ? ensureContrastColor(config.palette.secondary, config.palette.backgroundLight, 4.5)
-    : config.palette.secondary;
+  const adapted = resolveThemeAdaptedPalette(config.palette, config.theme);
+  const adaptedConfig: LogoConfig = {
+    ...config,
+    palette: {
+      ...config.palette,
+      primary: adapted.primary,
+      secondary: adapted.secondary,
+      accent: adapted.accent,
+      textDark: adapted.text,
+      textLight: adapted.text,
+    },
+  };
+  const textColor = adapted.text;
+  const mutedColor = adapted.muted;
+  const accentColor = adapted.accent;
+  const gradTextStart = ensureContrastColor(adapted.primary, adapted.backdrop, 4.5);
+  const gradTextEnd = ensureContrastColor(adapted.secondary, adapted.backdrop, 4.5);
   const accentTextFill =
     effectiveStyle === 'gradient' || effectiveStyle === 'atmospheric'
       ? `url(#${gradId}-text)`
@@ -250,10 +253,10 @@ export function renderLogoSvg(rawConfig?: Partial<LogoConfig>): SvgRenderResult 
 
   const defs = [
     '<defs>',
-    `<linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${config.palette.primary}"/><stop offset="100%" stop-color="${config.palette.secondary}"/></linearGradient>`,
-    `<linearGradient id="${gradId}-alt" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${config.palette.secondary}"/><stop offset="100%" stop-color="${shiftHexLightness(config.palette.primary, 12)}"/></linearGradient>`,
-    `<linearGradient id="${gradId}-atmo" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${shiftHexLightness(config.palette.primary, 14)}"/><stop offset="100%" stop-color="${shiftHexLightness(config.palette.secondary, 10)}"/></linearGradient>`,
-    `<linearGradient id="${gradId}-atmo-alt" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="${shiftHexLightness(config.palette.secondary, 14)}"/><stop offset="100%" stop-color="${shiftHexLightness(config.palette.accent, 8)}"/></linearGradient>`,
+    `<linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${adapted.primary}"/><stop offset="100%" stop-color="${adapted.secondary}"/></linearGradient>`,
+    `<linearGradient id="${gradId}-alt" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${adapted.secondary}"/><stop offset="100%" stop-color="${shiftHexLightness(adapted.primary, 12)}"/></linearGradient>`,
+    `<linearGradient id="${gradId}-atmo" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${shiftHexLightness(adapted.primary, 14)}"/><stop offset="100%" stop-color="${shiftHexLightness(adapted.secondary, 10)}"/></linearGradient>`,
+    `<linearGradient id="${gradId}-atmo-alt" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="${shiftHexLightness(adapted.secondary, 14)}"/><stop offset="100%" stop-color="${shiftHexLightness(adapted.accent, 8)}"/></linearGradient>`,
     `<linearGradient id="${gradId}-text" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${gradTextStart}"/><stop offset="100%" stop-color="${gradTextEnd}"/></linearGradient>`,
     '</defs>',
   ].join('');
@@ -274,7 +277,7 @@ export function renderLogoSvg(rawConfig?: Partial<LogoConfig>): SvgRenderResult 
       const bracketSw = Number(Math.max(1.2, config.strokeWidth * 0.75).toFixed(2));
       body.push(`<path d="M2 12 V2 H12 M52 2 H62 V12 M2 52 V62 H12 M52 62 H62 V52" fill="none" stroke="${accentColor}" stroke-width="${bracketSw}" stroke-linecap="round"/>`);
     }
-    body.push(renderStyledIcon(icon, effectiveStyle, config, gradId));
+    body.push(renderStyledIcon(icon, effectiveStyle, adaptedConfig, gradId));
   } else if (config.logoType === 'lettermark') {
     const initials = escapeXmlText(getInitials(config.brandName));
     contentWidth = 80;
@@ -288,7 +291,7 @@ export function renderLogoSvg(rawConfig?: Partial<LogoConfig>): SvgRenderResult 
             ? config.theme === 'dark'
               ? '#F8FAFC'
               : '#0F172A'
-            : config.palette.primary;
+            : adapted.primary;
     const frameFill =
       effectiveStyle === 'line-art' || effectiveStyle === 'geometric'
         ? 'none'
@@ -297,7 +300,7 @@ export function renderLogoSvg(rawConfig?: Partial<LogoConfig>): SvgRenderResult 
           : '#F1F5F9';
 
     if (effectiveStyle === 'neo-brutalist') {
-      const shadowFill = config.theme === 'dark' ? config.palette.accent : '#0F172A';
+      const shadowFill = config.theme === 'dark' ? adapted.accent : '#0F172A';
       body.push(`<rect x="8" y="8" width="72" height="72" rx="18" fill="${shadowFill}"/>`);
     }
     body.push(
@@ -341,20 +344,20 @@ export function renderLogoSvg(rawConfig?: Partial<LogoConfig>): SvgRenderResult 
             ? config.theme === 'dark'
               ? '#F8FAFC'
               : '#0F172A'
-            : config.palette.primary;
+            : adapted.primary;
     const innerBg = config.theme === 'dark' ? '#0F172A' : '#F8FAFC';
 
     if (effectiveStyle === 'neo-brutalist') {
-      const shadowFill = config.theme === 'dark' ? config.palette.accent : '#0F172A';
+      const shadowFill = config.theme === 'dark' ? adapted.accent : '#0F172A';
       body.push(`<circle cx="74" cy="74" r="64" fill="${shadowFill}"/>`);
     }
     const emblemInnerSw = Number(Math.max(1, config.strokeWidth * 0.45).toFixed(2));
     body.push(`<circle cx="70" cy="70" r="65" fill="${innerBg}" stroke="${ringColor}" stroke-width="${config.strokeWidth}"/>`);
     body.push(`<circle cx="70" cy="70" r="57" fill="none" stroke="${accentColor}" stroke-width="${emblemInnerSw}" stroke-dasharray="${effectiveStyle === 'vintage' || effectiveStyle === 'stamp-seal' ? '3 2' : 'none'}"/>`);
     if (config.lockup === 'icon-only') {
-      body.push(`<g transform="translate(38, 38)">${renderStyledIcon(icon, effectiveStyle, config, gradId)}</g>`);
+      body.push(`<g transform="translate(38, 38)">${renderStyledIcon(icon, effectiveStyle, adaptedConfig, gradId)}</g>`);
     } else {
-      body.push(`<g transform="translate(46, 22) scale(0.75)">${renderStyledIcon(icon, effectiveStyle, config, gradId)}</g>`);
+      body.push(`<g transform="translate(46, 22) scale(0.75)">${renderStyledIcon(icon, effectiveStyle, adaptedConfig, gradId)}</g>`);
       body.push(
         `<text x="70" y="96" text-anchor="middle" font-family="${escapeXmlText(font.cssFamily)}" font-size="15" font-weight="${font.weight}" letter-spacing="0.1em" fill="${textColor}">${escapeXmlText(config.brandName.slice(0, 12))}</text>`,
       );
@@ -374,7 +377,7 @@ export function renderLogoSvg(rawConfig?: Partial<LogoConfig>): SvgRenderResult 
       contentHeight = config.tagline ? 132 : 114;
       const iconX = Math.round((contentWidth - 64) / 2);
 
-      body.push(`<g transform="translate(${iconX}, 0)">${renderStyledIcon(icon, effectiveStyle, config, gradId)}</g>`);
+      body.push(`<g transform="translate(${iconX}, 0)">${renderStyledIcon(icon, effectiveStyle, adaptedConfig, gradId)}</g>`);
       body.push(
         `<text x="${contentWidth / 2}" y="100" text-anchor="middle" font-family="${escapeXmlText(font.cssFamily)}" font-size="${fontSize}" font-weight="${font.weight}" letter-spacing="${font.letterSpacingEm}em" fill="${textColor}">${safePrimary}${safeAccent ? `<tspan fill="${accentTextFill}"> ${safeAccent}</tspan>` : ''}</text>`,
       );
@@ -391,7 +394,7 @@ export function renderLogoSvg(rawConfig?: Partial<LogoConfig>): SvgRenderResult 
       contentHeight = 64;
       const textY = config.tagline ? 34 : 42;
 
-      body.push(`<g transform="translate(0, 0)">${renderStyledIcon(icon, effectiveStyle, config, gradId)}</g>`);
+      body.push(`<g transform="translate(0, 0)">${renderStyledIcon(icon, effectiveStyle, adaptedConfig, gradId)}</g>`);
       body.push(
         `<text x="${iconSize + gap}" y="${textY}" text-anchor="start" font-family="${escapeXmlText(font.cssFamily)}" font-size="${fontSize}" font-weight="${font.weight}" letter-spacing="${font.letterSpacingEm}em" fill="${textColor}">${safePrimary}${safeAccent ? `<tspan fill="${accentTextFill}"> ${safeAccent}</tspan>` : ''}</text>`,
       );

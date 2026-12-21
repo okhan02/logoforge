@@ -9,7 +9,7 @@
  * - Procedural block texture metadata (`solid`, `brick`, `grain`, `circuit`)
  */
 
-import { ensureContrastColor } from '../../colors/conversions.js';
+import { resolveThemeAdaptedPalette } from '../../colors/conversions.js';
 import { getPixelIconById } from '../../icons/pixel-icons.js';
 import { textToPixelGrid } from '../../typography/pixel-font.js';
 import {
@@ -122,19 +122,14 @@ export function buildLogoVoxelMesh(rawConfig?: Partial<LogoConfig>): VoxelMesh {
   const config = normalizeLogoConfig(rawConfig);
   const icon = getPixelIconById(config.pixelIconId || config.iconId);
   const depth = config.voxelDepth;
-  const textColor =
-    config.theme === 'dark'
-      ? config.palette.textLight
-      : ensureContrastColor(config.palette.textDark, config.palette.backgroundLight, 4.5);
-  const accentColor =
-    config.theme === 'dark'
-      ? config.palette.accent
-      : ensureContrastColor(config.palette.accent, config.palette.backgroundLight, 4.5);
+  const adapted = resolveThemeAdaptedPalette(config.palette, config.theme);
+  const textColor = adapted.text;
+  const accentColor = adapted.accent;
 
   const paletteMap: Record<string, { color: string; role: VoxelCell['role'] }> = {
-    '1': { color: config.palette.primary, role: 'icon' },
-    '2': { color: config.palette.secondary, role: 'icon' },
-    '3': { color: config.palette.accent, role: 'accent' },
+    '1': { color: adapted.primary, role: 'icon' },
+    '2': { color: adapted.secondary, role: 'icon' },
+    '3': { color: adapted.accent, role: 'accent' },
   };
 
   const base2D: Array<{ x: number; y: number; color: string; role: VoxelCell['role'] }> = [];
@@ -201,12 +196,12 @@ export function buildLogoVoxelMesh(rawConfig?: Partial<LogoConfig>): VoxelMesh {
     const frameW = Math.max(16, letterGrid.width + 6);
     const frameH = 15;
     for (let x = 0; x < frameW; x += 1) {
-      base2D.push({ x, y: 0, color: config.palette.primary, role: 'icon' });
-      base2D.push({ x, y: frameH - 1, color: config.palette.secondary, role: 'icon' });
+      base2D.push({ x, y: 0, color: adapted.primary, role: 'icon' });
+      base2D.push({ x, y: frameH - 1, color: adapted.secondary, role: 'icon' });
     }
     for (let y = 1; y < frameH - 1; y += 1) {
-      base2D.push({ x: 0, y, color: config.palette.primary, role: 'icon' });
-      base2D.push({ x: frameW - 1, y, color: config.palette.secondary, role: 'icon' });
+      base2D.push({ x: 0, y, color: adapted.primary, role: 'icon' });
+      base2D.push({ x: frameW - 1, y, color: adapted.secondary, role: 'icon' });
     }
     const tx = Math.floor((frameW - letterGrid.width) / 2);
     const ty = Math.floor((frameH - letterGrid.height) / 2);
@@ -221,12 +216,12 @@ export function buildLogoVoxelMesh(rawConfig?: Partial<LogoConfig>): VoxelMesh {
     const innerH = compact ? 22 : 16 + (emblemTextGrid?.height ?? 0) + 7;
 
     for (let x = 1; x < innerW - 1; x += 1) {
-      base2D.push({ x, y: 0, color: config.palette.primary, role: 'icon' });
-      base2D.push({ x, y: innerH - 1, color: config.palette.secondary, role: 'icon' });
+      base2D.push({ x, y: 0, color: adapted.primary, role: 'icon' });
+      base2D.push({ x, y: innerH - 1, color: adapted.secondary, role: 'icon' });
     }
     for (let y = 1; y < innerH - 1; y += 1) {
-      base2D.push({ x: 0, y, color: config.palette.primary, role: 'icon' });
-      base2D.push({ x: innerW - 1, y, color: config.palette.secondary, role: 'icon' });
+      base2D.push({ x: 0, y, color: adapted.primary, role: 'icon' });
+      base2D.push({ x: innerW - 1, y, color: adapted.secondary, role: 'icon' });
     }
     const ix = Math.floor((innerW - 16) / 2);
     const iy = compact ? 3 : 2;
@@ -262,7 +257,7 @@ export function buildLogoVoxelMesh(rawConfig?: Partial<LogoConfig>): VoxelMesh {
   }
 
   if (base2D.length === 0) {
-    base2D.push({ x: 0, y: 0, color: config.palette.primary, role: 'icon' });
+    base2D.push({ x: 0, y: 0, color: adapted.primary, role: 'icon' });
   }
 
   // Compute bounding box to center the mesh at (0, 0, 0)

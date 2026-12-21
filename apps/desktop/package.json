@@ -12,6 +12,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource/poppins": "^5.1.1",
     "@logoforge/logo-engine": "*",
     "lucide-react": "^0.475.0",
     "react": "^19.0.0",

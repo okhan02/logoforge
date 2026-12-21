@@ -32,25 +32,21 @@ export function PreviewStage({
   );
   const [previewWidth, setPreviewWidth] = useState<number>(256);
 
-  // Keep stage background in sync when Logo Theme Variant changes in ControlPanel
+  // Keep stage background in sync when Logo Theme Variant or Studio Day/Night changes
   useEffect(() => {
-    setStageBg((prev) => {
-      if (config.theme === 'light' && prev === 'dark-grid') return 'light';
-      if (config.theme === 'dark' && prev === 'light') return 'dark-grid';
-      return prev;
-    });
+    setStageBg(config.theme === 'light' ? 'light' : 'dark-grid');
   }, [config.theme]);
 
   const svgResult = useMemo(() => renderLogoSvg(config), [config]);
 
   const stageClass =
     stageBg === 'dark-grid'
-      ? 'stage-dark-grid border-slate-800'
+      ? 'stage-dark-grid border-[#E5E7EB]/14'
       : stageBg === 'light'
-        ? 'bg-white border-slate-300'
+        ? 'bg-[#FFFFFF] border-[#E5E7EB]'
         : stageBg === 'checker'
-          ? 'stage-checker border-slate-700'
-          : 'stage-transparent border-slate-700';
+          ? 'stage-checker border-[#E5E7EB]/20'
+          : 'stage-transparent border-[#E5E7EB]/20';
 
   const handleBackgroundClick = (bg: StageBackground) => {
     setStageBg(bg);
@@ -67,7 +63,9 @@ export function PreviewStage({
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1.5">
           <span
-            className={`mr-1 text-xs font-medium ${isDarkUi ? 'text-slate-400' : 'text-slate-600'}`}
+            className={`mr-1 text-xs font-medium ${
+              isDarkUi ? 'text-[#E5E7EB]/65' : 'text-[#020408]/65'
+            }`}
           >
             Stage:
           </span>
@@ -86,11 +84,11 @@ export function PreviewStage({
               className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
                 stageBg === bg.id
                   ? isDarkUi
-                    ? 'border-sky-400 bg-sky-500/20 text-sky-300 font-semibold'
-                    : 'border-sky-600 bg-sky-50 text-sky-700 font-semibold'
+                    ? 'border-[#06F4FC] bg-[#06F4FC]/15 text-[#06F4FC] font-semibold'
+                    : 'border-[#8B3DDF] bg-[#8B3DDF]/10 text-[#8B3DDF] font-semibold'
                   : isDarkUi
-                    ? 'border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500'
-                    : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400'
+                    ? 'border-[#E5E7EB]/18 bg-[#FFFFFF]/[0.035] text-[#F5F8FC]/80 hover:border-[#E5E7EB]/40'
+                    : 'border-[#E5E7EB] bg-[#FFFFFF] text-[#020408]/80 hover:border-[#020408]/35'
               }`}
             >
               {bg.label}
@@ -101,7 +99,9 @@ export function PreviewStage({
         {/* Size Presets */}
         <div className="flex flex-wrap items-center gap-1.5">
           <span
-            className={`mr-1 text-xs font-medium ${isDarkUi ? 'text-slate-400' : 'text-slate-600'}`}
+            className={`mr-1 text-xs font-medium ${
+              isDarkUi ? 'text-[#E5E7EB]/65' : 'text-[#020408]/65'
+            }`}
           >
             Size:
           </span>
@@ -113,11 +113,11 @@ export function PreviewStage({
               className={`rounded-lg border px-2 py-1 text-xs font-mono transition ${
                 previewWidth === sz
                   ? isDarkUi
-                    ? 'border-sky-400 bg-sky-500/20 text-sky-300 font-bold'
-                    : 'border-sky-600 bg-sky-50 text-sky-700 font-bold'
+                    ? 'border-[#06F4FC] bg-[#06F4FC]/15 text-[#06F4FC] font-bold'
+                    : 'border-[#8B3DDF] bg-[#8B3DDF]/10 text-[#8B3DDF] font-bold'
                   : isDarkUi
-                    ? 'border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500'
-                    : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400'
+                    ? 'border-[#E5E7EB]/18 bg-[#FFFFFF]/[0.035] text-[#F5F8FC]/80 hover:border-[#E5E7EB]/40'
+                    : 'border-[#E5E7EB] bg-[#FFFFFF] text-[#020408]/80 hover:border-[#020408]/35'
               }`}
             >
               {sz}px
@@ -137,8 +137,8 @@ export function PreviewStage({
               <span
                 className={`rounded-full border px-3 py-1 text-[11px] font-semibold ${
                   stageBg === 'light'
-                    ? 'border-amber-600/40 bg-amber-100 text-amber-800'
-                    : 'border-amber-400/40 bg-amber-500/15 text-amber-300'
+                    ? 'border-[#FB674C]/40 bg-[#FF895D]/15 text-[#020408]'
+                    : 'border-[#FF895D]/40 bg-[#FF895D]/15 text-[#FF895D]'
                 }`}
               >
                 Hover over logo to trigger
@@ -148,10 +148,10 @@ export function PreviewStage({
               <button
                 type="button"
                 onClick={onReplayBuild}
-                className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[11px] font-semibold ${
+                className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[11px] font-semibold transition ${
                   stageBg === 'light'
-                    ? 'border-sky-600/40 bg-sky-100 text-sky-800 hover:bg-sky-200'
-                    : 'border-sky-400/40 bg-sky-500/15 text-sky-300 hover:bg-sky-500/25'
+                    ? 'border-[#8B3DDF]/35 bg-[#8B3DDF]/10 text-[#8B3DDF] hover:bg-[#8B3DDF]/20'
+                    : 'border-[#06F4FC]/40 bg-[#06F4FC]/15 text-[#06F4FC] hover:bg-[#06F4FC]/25'
                 }`}
               >
                 <RotateCcw className="h-3 w-3" />
@@ -163,7 +163,7 @@ export function PreviewStage({
 
         {/* Top-Right HUD */}
         <div className="absolute right-4 top-4 flex items-center gap-2">
-          <span className="rounded-full border border-slate-700/80 bg-slate-900/85 px-2.5 py-1 font-mono text-[11px] text-sky-300">
+          <span className="rounded-full border border-[#E5E7EB]/20 bg-[#020408]/90 px-2.5 py-1 font-mono text-[11px] text-[#06F4FC]">
             {config.style === 'voxel-3d'
               ? `3D Voxel • Depth ${config.voxelDepth}`
               : `${svgResult.width}×${svgResult.height} viewBox • ${svgResult.clearSpacePx}px clear space`}
@@ -184,7 +184,9 @@ export function PreviewStage({
 
       {/* Bottom Scale Slider */}
       <div className="mt-3 flex items-center gap-3">
-        <span className={`text-xs ${isDarkUi ? 'text-slate-400' : 'text-slate-600'}`}>
+        <span
+          className={`text-xs ${isDarkUi ? 'text-[#E5E7EB]/65' : 'text-[#020408]/65'}`}
+        >
           Preview Scale:
         </span>
         <input
@@ -195,11 +197,11 @@ export function PreviewStage({
           step={4}
           value={previewWidth}
           onChange={(e) => setPreviewWidth(Number(e.target.value))}
-          className="flex-1 accent-sky-400"
+          className={`flex-1 ${isDarkUi ? 'accent-[#06F4FC]' : 'accent-[#8B3DDF]'}`}
         />
         <span
           className={`w-14 text-right font-mono text-xs font-semibold ${
-            isDarkUi ? 'text-sky-400' : 'text-sky-700'
+            isDarkUi ? 'text-[#06F4FC]' : 'text-[#8B3DDF]'
           }`}
         >
           {previewWidth}px

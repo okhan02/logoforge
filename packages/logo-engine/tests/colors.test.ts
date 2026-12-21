@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   COLOR_PRESETS,
+  DEFAULT_LOGO_CONFIG,
+  buildLogoVoxelMesh,
   checkWcagContrast,
   cmykToRgb,
   generateAnalogousPalette,
@@ -8,9 +10,12 @@ import {
   generateGradientStops,
   generateMonochromePalette,
   getColorReadout,
+  getContrastRatio,
   hexToRgb,
   hexToRgba,
   hslToRgb,
+  renderLogoSvg,
+  resolveThemeAdaptedPalette,
   rgbToCmyk,
   rgbToHex,
   rgbToHsl,
@@ -78,5 +83,51 @@ describe('Color Engine', () => {
       expect(textDarkCheck.aaNormal).toBe(true);
       expect(textLightCheck.aaNormal).toBe(true);
     }
+  });
+
+  it('adapts overly pale colors on Light mode and overly dark colors on Dark mode across Vector, Pixel, and Voxel', () => {
+    const palePalette = {
+      ...DEFAULT_LOGO_CONFIG.palette,
+      primary: '#FFFFFF',
+      secondary: '#06F4FC',
+      accent: '#F5F8FC',
+    };
+    const adaptedLight = resolveThemeAdaptedPalette(palePalette, 'light');
+    expect(getContrastRatio(adaptedLight.primary, '#FFFFFF')).toBeGreaterThanOrEqual(3.2);
+    expect(getContrastRatio(adaptedLight.secondary, '#FFFFFF')).toBeGreaterThanOrEqual(3.2);
+    expect(getContrastRatio(adaptedLight.accent, '#FFFFFF')).toBeGreaterThanOrEqual(4.5);
+
+    const darkPalette = {
+      ...DEFAULT_LOGO_CONFIG.palette,
+      primary: '#020408',
+      secondary: '#081024',
+      accent: '#0F172A',
+    };
+    const adaptedDark = resolveThemeAdaptedPalette(darkPalette, 'dark');
+    expect(getContrastRatio(adaptedDark.primary, '#020408')).toBeGreaterThanOrEqual(3.2);
+    expect(getContrastRatio(adaptedDark.secondary, '#020408')).toBeGreaterThanOrEqual(3.2);
+    expect(getContrastRatio(adaptedDark.accent, '#020408')).toBeGreaterThanOrEqual(4.5);
+
+    const vectorLight = renderLogoSvg({
+      style: 'minimalist',
+      theme: 'light',
+      palette: palePalette,
+    });
+    expect(vectorLight.svg).not.toContain('fill="#FFFFFF"');
+
+    const pixelDark = renderLogoSvg({
+      style: 'pixel-16bit',
+      theme: 'dark',
+      palette: darkPalette,
+    });
+    expect(pixelDark.svg).not.toContain('fill="#020408"');
+
+    const voxelLight = buildLogoVoxelMesh({
+      style: 'voxel-3d',
+      theme: 'light',
+      palette: palePalette,
+      voxelDepth: 1,
+    });
+    expect(voxelLight.voxels.some((v) => v.color === '#FFFFFF')).toBe(false);
   });
 });

@@ -6,9 +6,10 @@ import {
   renderVoxelMeshToCanvas,
   type LogoConfig,
 } from '@logoforge/logo-engine';
-import { Globe, Monitor, Moon, Smartphone, Sun, Tablet, X } from 'lucide-react';
+import { Monitor, Moon, Smartphone, Sun, Tablet, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { buildWebsitePreviewHtml, type WebsitePreviewTheme } from '../utils/websitePreviewHtml';
+import { BrandMonogram, BrandWordmark } from './BrandLockup';
 
 interface WebsitePreviewModalProps {
   open: boolean;
@@ -23,12 +24,12 @@ const VIEWPORTS: Array<{
   id: ViewportPreset;
   label: string;
   widthLabel: string;
-  widthCss: string;
+  maxWidthCss: string;
   icon: typeof Monitor;
 }> = [
-  { id: 'desktop', label: 'Desktop', widthLabel: '100% / 1280px', widthCss: '100%', icon: Monitor },
-  { id: 'tablet', label: 'Tablet', widthLabel: '768px', widthCss: '768px', icon: Tablet },
-  { id: 'mobile', label: 'Mobile', widthLabel: '375px', widthCss: '375px', icon: Smartphone },
+  { id: 'desktop', label: 'Desktop', widthLabel: '100% / 1280px', maxWidthCss: '1280px', icon: Monitor },
+  { id: 'tablet', label: 'Tablet', widthLabel: '768px', maxWidthCss: '768px', icon: Tablet },
+  { id: 'mobile', label: 'Mobile', widthLabel: '375px', maxWidthCss: '375px', icon: Smartphone },
 ];
 
 /**
@@ -85,6 +86,36 @@ export function WebsitePreviewModal({
       }).svg,
     [config, siteTheme],
   );
+
+  // Intercept #anchor link clicks inside srcDoc from the host so Chromium never navigates
+  // about:srcdoc to the parent SPA URL; smoothly scroll to the matching section instead.
+  useEffect(() => {
+    if (!open) return undefined;
+    const doc = iframeRef.current?.contentDocument;
+    if (!doc) return undefined;
+
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const onDocClick = (e: MouseEvent) => {
+      const anchor = (e.target as Element | null)?.closest?.('a[href^="#"]');
+      if (!anchor) return;
+      const href = anchor.getAttribute('href');
+      if (!href || href.length < 2) return;
+      const targetEl = doc.getElementById(href.slice(1));
+      if (!targetEl) return;
+      e.preventDefault();
+      targetEl.scrollIntoView({
+        behavior: reducedMotion ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    };
+
+    doc.addEventListener('click', onDocClick);
+    return () => doc.removeEventListener('click', onDocClick);
+  }, [open, iframeLoadTick, previewHtml]);
 
   // Host-driven 3D Voxel offscreen canvas -> <img> renderer/animator for sandboxed iframe slots (zero inline scripts)
   useEffect(() => {
@@ -215,37 +246,36 @@ export function WebsitePreviewModal({
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '') || 'logoforge';
 
+  const mutedCls = isDarkUi ? 'text-[#E5E7EB]/65' : 'text-[#020408]/65';
+
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Live Website Preview"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-3 backdrop-blur-sm sm:p-5"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#020408]/80 p-3 backdrop-blur-sm sm:p-5"
     >
       <div
         className={`flex h-[90vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border shadow-2xl ${
           isDarkUi
-            ? 'border-slate-800 bg-[#0B132B] text-slate-100'
-            : 'border-slate-200 bg-white text-slate-900'
+            ? 'border-[#E5E7EB]/20 bg-[#020408] text-[#FFFFFF]'
+            : 'border-[#E5E7EB] bg-[#FFFFFF] text-[#020408]'
         }`}
       >
         {/* Top Modal Controls */}
         <div
           className={`flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 ${
-            isDarkUi ? 'border-slate-800 bg-slate-950/60' : 'border-slate-200 bg-slate-50'
+            isDarkUi ? 'border-[#E5E7EB]/14 bg-[#020408]' : 'border-[#E5E7EB] bg-[#F5F8FC]'
           }`}
         >
-          <div className="flex items-center gap-2.5">
-            <div
-              className={`flex h-8 w-8 items-center justify-center rounded-lg ${
-                isDarkUi ? 'bg-sky-500/20 text-sky-400' : 'bg-sky-100 text-sky-700'
-              }`}
-            >
-              <Globe className="h-4 w-4" />
-            </div>
+          <div className="flex items-center gap-3">
+            <BrandMonogram uiTheme={uiTheme} sizeClass="h-8 w-8" />
             <div>
-              <h2 className="text-sm font-bold">Live Website Preview</h2>
-              <p className={`text-[11px] ${isDarkUi ? 'text-slate-400' : 'text-slate-600'}`}>
+              <h2 className="flex flex-wrap items-baseline gap-1.5 text-sm font-bold">
+                <BrandWordmark uiTheme={uiTheme} className="text-base" />
+                <span>Live Website Preview</span>
+              </h2>
+              <p className={`text-[11px] ${mutedCls}`}>
                 100% offline sandboxed preview &bull;{' '}
                 {config.animation.enabled ? `Animated (${config.animation.mode})` : 'Static Mode'}
               </p>
@@ -257,7 +287,9 @@ export function WebsitePreviewModal({
             role="group"
             aria-label="Responsive Viewport Switcher"
             className={`inline-flex rounded-xl border p-1 ${
-              isDarkUi ? 'border-slate-800 bg-slate-950' : 'border-slate-200 bg-slate-100'
+              isDarkUi
+                ? 'border-[#E5E7EB]/14 bg-[#FFFFFF]/[0.035]'
+                : 'border-[#E5E7EB] bg-[#FFFFFF]'
             }`}
           >
             {VIEWPORTS.map((vp) => {
@@ -271,11 +303,11 @@ export function WebsitePreviewModal({
                   className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                     active
                       ? isDarkUi
-                        ? 'bg-sky-500/20 text-sky-300'
-                        : 'bg-sky-100 text-sky-700'
+                        ? 'bg-[#06F4FC]/15 text-[#06F4FC]'
+                        : 'bg-[#8B3DDF]/10 text-[#8B3DDF]'
                       : isDarkUi
-                        ? 'text-slate-400 hover:text-slate-200'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'text-[#E5E7EB]/70 hover:text-[#FFFFFF]'
+                        : 'text-[#020408]/70 hover:text-[#020408]'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -294,7 +326,9 @@ export function WebsitePreviewModal({
               role="group"
               aria-label="Website Theme Toggle"
               className={`inline-flex rounded-xl border p-1 ${
-                isDarkUi ? 'border-slate-800 bg-slate-950' : 'border-slate-200 bg-slate-100'
+                isDarkUi
+                  ? 'border-[#E5E7EB]/14 bg-[#FFFFFF]/[0.035]'
+                  : 'border-[#E5E7EB] bg-[#FFFFFF]'
               }`}
             >
               <button
@@ -303,11 +337,11 @@ export function WebsitePreviewModal({
                 className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                   siteTheme === 'dark'
                     ? isDarkUi
-                      ? 'bg-indigo-500/25 text-indigo-300'
-                      : 'bg-indigo-100 text-indigo-700'
+                      ? 'bg-[#AA5FFA]/20 text-[#AA5FFA]'
+                      : 'bg-[#8B3DDF]/10 text-[#8B3DDF]'
                     : isDarkUi
-                      ? 'text-slate-400 hover:text-slate-200'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'text-[#E5E7EB]/70 hover:text-[#FFFFFF]'
+                      : 'text-[#020408]/70 hover:text-[#020408]'
                 }`}
               >
                 <Moon className="h-3 w-3" />
@@ -319,11 +353,11 @@ export function WebsitePreviewModal({
                 className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                   siteTheme === 'light'
                     ? isDarkUi
-                      ? 'bg-amber-500/20 text-amber-300'
-                      : 'bg-amber-100 text-amber-700'
+                      ? 'bg-[#FF895D]/20 text-[#FF895D]'
+                      : 'bg-[#8B3DDF]/10 text-[#8B3DDF]'
                     : isDarkUi
-                      ? 'text-slate-400 hover:text-slate-200'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'text-[#E5E7EB]/70 hover:text-[#FFFFFF]'
+                      : 'text-[#020408]/70 hover:text-[#020408]'
                 }`}
               >
                 <Sun className="h-3 w-3" />
@@ -337,8 +371,8 @@ export function WebsitePreviewModal({
               aria-label="Close Live Website Preview"
               className={`rounded-lg border p-1.5 transition ${
                 isDarkUi
-                  ? 'border-slate-700 text-slate-300 hover:bg-slate-800'
-                  : 'border-slate-300 text-slate-700 hover:bg-slate-100'
+                  ? 'border-[#E5E7EB]/20 text-[#F5F8FC] hover:bg-[#FFFFFF]/10'
+                  : 'border-[#E5E7EB] text-[#020408] hover:bg-[#E5E7EB]/60'
               }`}
             >
               <X className="h-4 w-4" />
@@ -349,32 +383,37 @@ export function WebsitePreviewModal({
         {/* Simulated Browser Chrome + Responsive Sandboxed Iframe */}
         <div
           className={`flex flex-1 flex-col items-center overflow-auto p-3 sm:p-4 ${
-            isDarkUi ? 'code-scroll-dark bg-[#081024]' : 'code-scroll-light bg-slate-200/70'
+            isDarkUi ? 'code-scroll-dark bg-[#020408]' : 'code-scroll-light bg-[#F5F8FC]'
           }`}
         >
           <div
-            style={{ width: activeViewport.widthCss, maxWidth: '100%' }}
-            className={`flex h-full min-h-[420px] flex-col overflow-hidden rounded-xl border shadow-xl transition-all duration-200 ${
-              isDarkUi ? 'border-slate-700 bg-slate-900' : 'border-slate-300 bg-white'
+            style={{
+              width: '100%',
+              maxWidth: activeViewport.maxWidthCss,
+              transition:
+                'width 320ms cubic-bezier(0.22, 1, 0.36, 1), max-width 320ms cubic-bezier(0.22, 1, 0.36, 1)',
+            }}
+            className={`flex h-full min-h-[420px] flex-col overflow-hidden rounded-xl border shadow-xl ${
+              isDarkUi ? 'border-[#E5E7EB]/20 bg-[#020408]' : 'border-[#E5E7EB] bg-[#FFFFFF]'
             }`}
           >
             {/* Simulated Browser Tab & Address Bar */}
             <div
               className={`flex items-center justify-between gap-3 border-b px-3 py-2 ${
-                isDarkUi ? 'border-slate-800 bg-slate-950' : 'border-slate-200 bg-slate-100'
+                isDarkUi ? 'border-[#E5E7EB]/14 bg-[#020408]' : 'border-[#E5E7EB] bg-[#F5F8FC]'
               }`}
             >
-              <div className="flex items-center gap-2 min-w-0">
+              <div className="flex min-w-0 items-center gap-2">
                 <div className="flex gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-rose-500/80" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/80" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#FB674C]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#FF895D]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#06F4FC]" />
                 </div>
                 <div
-                  className={`flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-medium truncate ${
+                  className={`flex items-center gap-1.5 truncate rounded-md border px-2 py-0.5 text-[11px] font-medium ${
                     isDarkUi
-                      ? 'border-slate-800 bg-slate-900 text-slate-200'
-                      : 'border-slate-300 bg-white text-slate-800'
+                      ? 'border-[#E5E7EB]/14 bg-[#FFFFFF]/[0.05] text-[#FFFFFF]'
+                      : 'border-[#E5E7EB] bg-[#FFFFFF] text-[#020408]'
                   }`}
                 >
                   <span
@@ -389,16 +428,16 @@ export function WebsitePreviewModal({
               </div>
 
               <div
-                className={`hidden flex-1 max-w-xs items-center justify-center rounded-md border px-2.5 py-0.5 font-mono text-[10px] sm:flex ${
+                className={`hidden max-w-xs flex-1 items-center justify-center rounded-md border px-2.5 py-0.5 font-mono text-[10px] sm:flex ${
                   isDarkUi
-                    ? 'border-slate-800 bg-slate-900/70 text-slate-400'
-                    : 'border-slate-200 bg-white text-slate-500'
+                    ? 'border-[#E5E7EB]/14 bg-[#FFFFFF]/[0.035] text-[#E5E7EB]/65'
+                    : 'border-[#E5E7EB] bg-[#FFFFFF] text-[#020408]/65'
                 }`}
               >
                 preview://{slug}.local
               </div>
 
-              <span className={`font-mono text-[10px] ${isDarkUi ? 'text-slate-400' : 'text-slate-600'}`}>
+              <span className={`font-mono text-[10px] ${mutedCls}`}>
                 {activeViewport.label}
               </span>
             </div>

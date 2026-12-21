@@ -3,7 +3,7 @@ import {
   exportLogoCode,
   type LogoConfig,
 } from '@logoforge/logo-engine';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CodeExporterDock } from './components/CodeExporterDock';
 import { ControlPanel } from './components/ControlPanel';
 import { ExportBrandKitModal } from './components/ExportBrandKitModal';
@@ -28,6 +28,11 @@ export function App() {
   const [websitePreviewOpen, setWebsitePreviewOpen] = useState(false);
   const [replayToken, setReplayToken] = useState(0);
 
+  // Sync root data-theme attribute so CSS custom properties, scrollbars, and native controls stay unified
+  useEffect(() => {
+    document.documentElement.dataset.theme = uiTheme;
+  }, [uiTheme]);
+
   const handleQuickDownload = (format: 'svg' | 'html') => {
     const exported = exportLogoCode(config, format);
     downloadTextFile(exported.filename, exported.code, exported.mimeType);
@@ -36,7 +41,7 @@ export function App() {
   return (
     <div
       className={`flex min-h-screen w-full max-w-full flex-col overflow-x-hidden ${
-        uiTheme === 'dark' ? 'bg-[#081024] text-slate-100' : 'bg-slate-100 text-slate-900'
+        uiTheme === 'dark' ? 'bg-[#020408] text-[#FFFFFF]' : 'bg-[#F5F8FC] text-[#020408]'
       }`}
     >
       <StudioHeader
@@ -52,7 +57,11 @@ export function App() {
         onQuickDownloadHtml={() => handleQuickDownload('html')}
         onOpenWebsitePreview={() => setWebsitePreviewOpen(true)}
         onOpenBrandKit={() => setBrandKitOpen(true)}
-        onToggleUiTheme={() => setUiTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        onToggleUiTheme={() => {
+          const nextTheme = uiTheme === 'dark' ? 'light' : 'dark';
+          setUiTheme(nextTheme);
+          setConfig((prev) => ({ ...prev, theme: nextTheme }));
+        }}
         onOpenWizard={() => setWizardOpen(true)}
       />
 
@@ -79,6 +88,7 @@ export function App() {
 
       <NoIdeaWizard
         open={wizardOpen}
+        uiTheme={uiTheme}
         initialBrandName={config.brandName}
         initialBrandAccent={config.brandAccent}
         initialTagline={config.tagline}

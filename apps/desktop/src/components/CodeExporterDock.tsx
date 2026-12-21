@@ -52,7 +52,9 @@ export function CodeExporterDock({ config, uiTheme }: CodeExporterDockProps) {
   return (
     <section
       className={`w-full min-w-0 max-w-full overflow-hidden border-t ${
-        isDark ? 'border-slate-800 bg-[#070D1F] text-slate-100' : 'border-slate-200 bg-white text-slate-900'
+        isDark
+          ? 'border-[#E5E7EB]/14 bg-[#020408] text-[#FFFFFF]'
+          : 'border-[#E5E7EB] bg-[#FFFFFF] text-[#020408]'
       }`}
     >
       {/* Dock Header Bar */}
@@ -61,14 +63,16 @@ export function CodeExporterDock({ config, uiTheme }: CodeExporterDockProps) {
           type="button"
           onClick={() => setExpanded((v) => !v)}
           className={`inline-flex items-center gap-2 text-xs font-bold tracking-wide ${
-            isDark ? 'text-sky-400 hover:text-sky-300' : 'text-sky-700 hover:text-sky-800'
+            isDark ? 'text-[#06F4FC] hover:text-[#4DAEF8]' : 'text-[#8B3DDF] hover:text-[#AA5FFA]'
           }`}
         >
           <Code2 className="h-4 w-4 shrink-0" />
           <span>Live Offline Code Exporter</span>
           <span
             className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-              isDark ? 'bg-emerald-500/15 text-emerald-400' : 'bg-emerald-100 text-emerald-700'
+              isDark
+                ? 'bg-[#06F4FC]/15 text-[#06F4FC]'
+                : 'bg-[#8B3DDF]/10 text-[#8B3DDF]'
             }`}
           >
             Zero Dependencies
@@ -86,11 +90,11 @@ export function CodeExporterDock({ config, uiTheme }: CodeExporterDockProps) {
                 className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
                   activeTab === tab.id
                     ? isDark
-                      ? 'border-sky-400 bg-sky-500/20 text-sky-300 font-semibold'
-                      : 'border-sky-600 bg-sky-50 text-sky-700 font-semibold'
+                      ? 'border-[#06F4FC] bg-[#06F4FC]/15 text-[#06F4FC] font-semibold'
+                      : 'border-[#8B3DDF] bg-[#8B3DDF]/10 text-[#8B3DDF] font-semibold'
                     : isDark
-                      ? 'border-slate-800 bg-slate-900 text-slate-300 hover:border-slate-600'
-                      : 'border-slate-300 bg-slate-50 text-slate-700 hover:border-slate-400'
+                      ? 'border-[#E5E7EB]/18 bg-[#FFFFFF]/[0.035] text-[#F5F8FC]/80 hover:border-[#E5E7EB]/40'
+                      : 'border-[#E5E7EB] bg-[#F5F8FC] text-[#020408]/80 hover:border-[#020408]/35'
                 }`}
               >
                 {tab.label}
@@ -105,7 +109,7 @@ export function CodeExporterDock({ config, uiTheme }: CodeExporterDockProps) {
         <div className="min-w-0 max-w-full space-y-2.5 px-4 pb-4">
           {activeTab === 'desktop' && (
             <div className="flex flex-wrap items-center gap-2">
-              <span className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+              <span className={`text-[11px] ${isDark ? 'text-[#E5E7EB]/65' : 'text-[#020408]/65'}`}>
                 Target Framework:
               </span>
               {(
@@ -119,14 +123,14 @@ export function CodeExporterDock({ config, uiTheme }: CodeExporterDockProps) {
                   key={fw.id}
                   type="button"
                   onClick={() => setDesktopTarget(fw.id)}
-                  className={`rounded-md border px-2 py-0.5 text-[11px] font-medium ${
+                  className={`rounded-md border px-2 py-0.5 text-[11px] font-medium transition ${
                     desktopTarget === fw.id
                       ? isDark
-                        ? 'border-indigo-400 bg-indigo-500/20 text-indigo-300'
-                        : 'border-indigo-600 bg-indigo-50 text-indigo-700 font-semibold'
+                        ? 'border-[#AA5FFA] bg-[#AA5FFA]/20 text-[#AA5FFA]'
+                        : 'border-[#8B3DDF] bg-[#8B3DDF]/10 text-[#8B3DDF] font-semibold'
                       : isDark
-                        ? 'border-slate-800 bg-slate-900 text-slate-400'
-                        : 'border-slate-300 bg-slate-100 text-slate-700'
+                        ? 'border-[#E5E7EB]/14 bg-[#FFFFFF]/[0.035] text-[#E5E7EB]/65'
+                        : 'border-[#E5E7EB] bg-[#F5F8FC] text-[#020408]/75'
                   }`}
                 >
                   {fw.label}
@@ -139,14 +143,14 @@ export function CodeExporterDock({ config, uiTheme }: CodeExporterDockProps) {
           <div
             className={`flex min-w-0 max-w-full flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2 ${
               isDark
-                ? 'border-slate-800 bg-slate-900/70 text-slate-300'
-                : 'border-slate-200 bg-slate-100 text-slate-700'
+                ? 'border-[#E5E7EB]/14 bg-[#FFFFFF]/[0.035] text-[#F5F8FC]/85'
+                : 'border-[#E5E7EB] bg-[#F5F8FC] text-[#020408]/85'
             }`}
           >
             <div className="min-w-0 flex-1 text-xs">
               <span>{exported.banner}</span>
               {exported.note && (
-                <p className={`mt-1 text-[11px] ${isDark ? 'text-amber-300' : 'text-amber-700'}`}>
+                <p className={`mt-1 text-[11px] ${isDark ? 'text-[#FF895D]' : 'text-[#8B3DDF]'}`}>
                   Note: {exported.note}
                 </p>
               )}
@@ -159,11 +163,11 @@ export function CodeExporterDock({ config, uiTheme }: CodeExporterDockProps) {
                 className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
                   wrapLines
                     ? isDark
-                      ? 'border-sky-400 bg-sky-500/20 text-sky-300'
-                      : 'border-sky-600 bg-sky-50 text-sky-700'
+                      ? 'border-[#06F4FC] bg-[#06F4FC]/15 text-[#06F4FC]'
+                      : 'border-[#8B3DDF] bg-[#8B3DDF]/10 text-[#8B3DDF]'
                     : isDark
-                      ? 'border-slate-700 bg-slate-800 text-slate-200 hover:border-sky-400'
-                      : 'border-slate-300 bg-white text-slate-800 hover:border-sky-500'
+                      ? 'border-[#E5E7EB]/20 bg-[#020408] text-[#FFFFFF] hover:border-[#06F4FC]'
+                      : 'border-[#E5E7EB] bg-[#FFFFFF] text-[#020408] hover:border-[#8B3DDF]'
                 }`}
               >
                 <WrapText className="h-3.5 w-3.5" />
@@ -172,13 +176,17 @@ export function CodeExporterDock({ config, uiTheme }: CodeExporterDockProps) {
               <button
                 type="button"
                 onClick={handleCopy}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold ${
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
                   isDark
-                    ? 'border-slate-700 bg-slate-800 text-slate-100 hover:border-sky-400'
-                    : 'border-slate-300 bg-white text-slate-800 hover:border-sky-500'
+                    ? 'border-[#E5E7EB]/20 bg-[#020408] text-[#FFFFFF] hover:border-[#06F4FC]'
+                    : 'border-[#E5E7EB] bg-[#FFFFFF] text-[#020408] hover:border-[#8B3DDF]'
                 }`}
               >
-                {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+                {copied ? (
+                  <Check className={`h-3.5 w-3.5 ${isDark ? 'text-[#06F4FC]' : 'text-[#8B3DDF]'}`} />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" />
+                )}
                 {copied ? 'Copied!' : 'Copy Code'}
               </button>
               <button
@@ -186,7 +194,11 @@ export function CodeExporterDock({ config, uiTheme }: CodeExporterDockProps) {
                 onClick={() =>
                   downloadTextFile(exported.filename, exported.code, exported.mimeType)
                 }
-                className="inline-flex items-center gap-1.5 rounded-lg bg-sky-400 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-sky-300"
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                  isDark
+                    ? 'bg-[#06F4FC] text-[#020408] hover:bg-[#00D4E8]'
+                    : 'bg-[#8B3DDF] text-[#FFFFFF] hover:bg-[#AA5FFA]'
+                }`}
               >
                 <Download className="h-3.5 w-3.5" />
                 Download {exported.filename}
@@ -197,10 +209,10 @@ export function CodeExporterDock({ config, uiTheme }: CodeExporterDockProps) {
           <pre
             tabIndex={0}
             aria-label="Generated logo code"
-            className={`max-h-64 w-full max-w-full overflow-auto rounded-xl border p-3 font-mono text-[11px] leading-relaxed focus:outline-none focus:ring-2 focus:ring-sky-400 ${
+            className={`max-h-64 w-full max-w-full overflow-auto rounded-xl border p-3 font-mono text-[11px] leading-relaxed focus:outline-none focus:ring-2 ${
               isDark
-                ? 'code-scroll-dark border-slate-800 bg-slate-950 text-sky-100'
-                : 'code-scroll-light border-slate-300 bg-slate-50 text-slate-900'
+                ? 'code-scroll-dark border-[#E5E7EB]/14 bg-[#020408] text-[#F5F8FC] focus:ring-[#06F4FC]'
+                : 'code-scroll-light border-[#E5E7EB] bg-[#F5F8FC] text-[#020408] focus:ring-[#8B3DDF]'
             } ${wrapLines ? 'whitespace-pre-wrap break-all' : 'whitespace-pre'}`}
           >
             <code>{exported.code}</code>

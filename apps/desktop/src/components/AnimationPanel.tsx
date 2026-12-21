@@ -32,12 +32,16 @@ export function AnimationPanel({
     <div
       className={
         isDark
-          ? 'rounded-xl border border-sky-500/30 bg-slate-900/85 p-3.5'
-          : 'rounded-xl border border-sky-300 bg-sky-50/60 p-3.5'
+          ? 'rounded-xl border border-[#06F4FC]/30 bg-[#FFFFFF]/[0.04] p-3.5'
+          : 'rounded-xl border border-[#8B3DDF]/30 bg-[#FFFFFF] p-3.5'
       }
     >
       <div className="mb-2.5 flex items-center justify-between">
-        <div className="flex items-center text-xs font-bold uppercase tracking-wider text-sky-400">
+        <div
+          className={`flex items-center text-xs font-bold uppercase tracking-wider ${
+            isDark ? 'text-[#06F4FC]' : 'text-[#8B3DDF]'
+          }`}
+        >
           <Sparkles className="mr-1.5 h-3.5 w-3.5" />
           <span>Animation Mode</span>
           <Tooltip
@@ -45,7 +49,11 @@ export function AnimationPanel({
             explanation="SVG styles animate with zero-JS Pure CSS. 3D Voxel animates on HTML5 Canvas. Both respect prefers-reduced-motion."
           />
         </div>
-        <span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-[10px] font-semibold text-sky-300">
+        <span
+          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+            isDark ? 'bg-[#06F4FC]/15 text-[#06F4FC]' : 'bg-[#8B3DDF]/10 text-[#8B3DDF]'
+          }`}
+        >
           {style === 'voxel-3d' ? 'Canvas 3D' : 'Pure CSS'}
         </span>
       </div>
@@ -67,24 +75,30 @@ export function AnimationPanel({
               className={`rounded-xl border p-2.5 text-left transition ${
                 active
                   ? isDark
-                    ? 'border-sky-400 bg-sky-500/20'
-                    : 'border-sky-600 bg-sky-100'
+                    ? 'border-[#06F4FC] bg-[#06F4FC]/15'
+                    : 'border-[#8B3DDF] bg-[#8B3DDF]/10'
                   : isDark
-                    ? 'border-slate-800 bg-slate-950/80 hover:border-slate-600'
-                    : 'border-slate-200 bg-white hover:border-slate-400'
+                    ? 'border-[#E5E7EB]/14 bg-[#020408] hover:border-[#E5E7EB]/35'
+                    : 'border-[#E5E7EB] bg-[#F5F8FC] hover:border-[#020408]/35'
               }`}
             >
               <div className="mb-1 flex flex-col items-start gap-1">
                 <span
                   className={`rounded px-1.5 py-0.5 font-mono text-[9px] uppercase ${
-                    isDark ? 'bg-slate-800 text-sky-300' : 'bg-slate-200 text-sky-700'
+                    isDark
+                      ? 'bg-[#FFFFFF]/10 text-[#06F4FC]'
+                      : 'bg-[#8B3DDF]/15 text-[#8B3DDF]'
                   }`}
                 >
                   {card.badge}
                 </span>
                 <span className="whitespace-nowrap text-xs font-bold">{card.title}</span>
               </div>
-              <p className={`text-[10px] leading-snug ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+              <p
+                className={`text-[10px] leading-snug ${
+                  isDark ? 'text-[#E5E7EB]/65' : 'text-[#020408]/65'
+                }`}
+              >
                 {card.description}
               </p>
             </button>
@@ -94,9 +108,15 @@ export function AnimationPanel({
 
       {/* Speed Slider */}
       <label className="mt-3 block text-[11px]">
-        <span className="mb-1 flex justify-between text-slate-400">
+        <span
+          className={`mb-1 flex justify-between ${
+            isDark ? 'text-[#E5E7EB]/70' : 'text-[#020408]/70'
+          }`}
+        >
           <span>Animation Speed</span>
-          <strong className="font-mono text-sky-400">{animation.speed.toFixed(2)}x</strong>
+          <strong className={`font-mono ${isDark ? 'text-[#06F4FC]' : 'text-[#8B3DDF]'}`}>
+            {animation.speed.toFixed(2)}x
+          </strong>
         </span>
         <input
           type="range"
@@ -105,17 +125,25 @@ export function AnimationPanel({
           step={0.25}
           value={animation.speed}
           onChange={(e) => update({ speed: Number(e.target.value) })}
-          className="w-full accent-sky-400"
+          className={`w-full ${isDark ? 'accent-[#06F4FC]' : 'accent-[#8B3DDF]'}`}
         />
       </label>
 
       {/* Build Controls */}
       {animation.mode === 'build' && (
-        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-2.5">
+        <div
+          className={`mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t pt-2.5 ${
+            isDark ? 'border-[#E5E7EB]/14' : 'border-[#E5E7EB]'
+          }`}
+        >
           <button
             type="button"
             onClick={onReplayBuild}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-sky-400 px-2.5 py-1.5 text-xs font-bold text-slate-950 hover:bg-sky-300"
+            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
+              isDark
+                ? 'bg-[#06F4FC] text-[#020408] hover:bg-[#00D4E8]'
+                : 'bg-[#8B3DDF] text-[#FFFFFF] hover:bg-[#AA5FFA]'
+            }`}
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Replay Build
@@ -125,8 +153,8 @@ export function AnimationPanel({
               type="checkbox"
               checked={animation.loopBuild}
               onChange={(e) => update({ loopBuild: e.target.checked })}
-              className={`h-4 w-4 cursor-pointer rounded accent-sky-400 ${
-                isDark ? 'studio-checkbox-dark' : ''
+              className={`h-4 w-4 cursor-pointer rounded ${
+                isDark ? 'studio-checkbox-dark' : 'studio-checkbox-light'
               }`}
             />
             Auto-Loop Build
@@ -136,13 +164,17 @@ export function AnimationPanel({
 
       {/* 3D Voxel Particles Toggle */}
       {style === 'voxel-3d' && (
-        <label className="mt-2.5 flex cursor-pointer items-center gap-2 border-t border-slate-800 pt-2.5 text-xs">
+        <label
+          className={`mt-2.5 flex cursor-pointer items-center gap-2 border-t pt-2.5 text-xs ${
+            isDark ? 'border-[#E5E7EB]/14' : 'border-[#E5E7EB]'
+          }`}
+        >
           <input
             type="checkbox"
             checked={animation.particles}
             onChange={(e) => update({ particles: e.target.checked })}
-            className={`h-4 w-4 cursor-pointer rounded accent-sky-400 ${
-              isDark ? 'studio-checkbox-dark' : ''
+            className={`h-4 w-4 cursor-pointer rounded ${
+              isDark ? 'studio-checkbox-dark' : 'studio-checkbox-light'
             }`}
           />
           Pixel Sparkles / Particles

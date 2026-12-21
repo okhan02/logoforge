@@ -66,20 +66,22 @@ const VOXEL_TEXTURES: Array<{ id: VoxelTexture; label: string }> = [
 export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: ControlPanelProps) {
   const isDark = uiTheme === 'dark';
   const cardCls = isDark
-    ? 'rounded-xl border border-slate-800 bg-slate-900/70 p-3.5'
-    : 'rounded-xl border border-slate-200 bg-white p-3.5';
+    ? 'rounded-xl border border-[#E5E7EB]/14 bg-[#FFFFFF]/[0.035] p-3.5'
+    : 'rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] p-3.5';
   const inputCls = isDark
-    ? 'w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100 focus:border-sky-400 focus:outline-none'
-    : 'w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-900 focus:border-sky-500 focus:outline-none';
+    ? 'w-full rounded-lg border border-[#E5E7EB]/20 bg-[#020408] px-2.5 py-1.5 text-xs text-[#FFFFFF] focus:border-[#06F4FC] focus:outline-none'
+    : 'w-full rounded-lg border border-[#E5E7EB] bg-[#F5F8FC] px-2.5 py-1.5 text-xs text-[#020408] focus:border-[#8B3DDF] focus:outline-none';
   const pillBase = 'rounded-lg border px-2.5 py-1.5 text-xs font-medium transition';
   const pillInactive = isDark
-    ? 'border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-500'
-    : 'border-slate-300 bg-slate-50 text-slate-700 hover:border-slate-400';
-  const pillActive = 'border-sky-400 bg-sky-500/20 text-sky-300 font-semibold';
-  const pillActiveLight = 'border-sky-600 bg-sky-50 text-sky-700 font-semibold';
-  const labelCls = isDark ? 'text-slate-400' : 'text-slate-600';
-  const headingCls = isDark ? 'text-sky-400' : 'text-sky-700';
-  const amberHeadingCls = isDark ? 'text-amber-400' : 'text-amber-700';
+    ? 'border-[#E5E7EB]/18 bg-[#020408] text-[#F5F8FC]/80 hover:border-[#E5E7EB]/40'
+    : 'border-[#E5E7EB] bg-[#F5F8FC] text-[#020408]/80 hover:border-[#020408]/35';
+  const pillActive = 'border-[#06F4FC] bg-[#06F4FC]/15 text-[#06F4FC] font-semibold';
+  const pillActiveLight = 'border-[#8B3DDF] bg-[#8B3DDF]/10 text-[#8B3DDF] font-semibold';
+  const labelCls = isDark ? 'text-[#E5E7EB]/65' : 'text-[#020408]/65';
+  const headingCls = isDark ? 'text-[#06F4FC]' : 'text-[#8B3DDF]';
+  const pixelHeadingCls = isDark ? 'text-[#FF895D]' : 'text-[#8B3DDF]';
+  const sliderCls = isDark ? 'accent-[#06F4FC]' : 'accent-[#8B3DDF]';
+  const checkboxCls = isDark ? 'studio-checkbox-dark' : 'studio-checkbox-light';
 
   const update = (patch: Partial<LogoConfig>) => onChange({ ...config, ...patch });
   const updatePalette = (patch: Partial<LogoConfig['palette']>) =>
@@ -91,7 +93,9 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
   return (
     <aside
       className={`w-full shrink-0 space-y-3.5 overflow-y-auto border-r p-4 lg:w-[360px] ${
-        isDark ? 'border-slate-800 bg-[#0B132B]' : 'border-slate-200 bg-slate-50'
+        isDark
+          ? 'code-scroll-dark border-[#E5E7EB]/14 bg-[#020408]'
+          : 'code-scroll-light border-[#E5E7EB] bg-[#F5F8FC]'
       }`}
     >
       {config.animation.enabled && (
@@ -200,7 +204,7 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
       {/* 3. Conditional 16-Bit Pixel & 3D Voxel Controls */}
       {isPixelOrVoxel && (
         <div className={cardCls}>
-          <div className={`mb-2 flex items-center text-xs font-bold uppercase tracking-wider ${amberHeadingCls}`}>
+          <div className={`mb-2 flex items-center text-xs font-bold uppercase tracking-wider ${pixelHeadingCls}`}>
             <span>{config.style === 'voxel-3d' ? '3D Voxel Controls' : '16-Bit Pixel Controls'}</span>
             <Tooltip
               label="Voxel Depth & 16-Bit Crisp Edges"
@@ -215,9 +219,7 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
                   type="checkbox"
                   checked={config.pixelOutline}
                   onChange={(e) => update({ pixelOutline: e.target.checked })}
-                  className={`h-4 w-4 cursor-pointer rounded accent-sky-400 ${
-                    isDark ? 'studio-checkbox-dark' : ''
-                  }`}
+                  className={`h-4 w-4 cursor-pointer rounded ${checkboxCls}`}
                 />
                 1px Outline
               </label>
@@ -226,9 +228,7 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
                   type="checkbox"
                   checked={config.pixelBevel}
                   onChange={(e) => update({ pixelBevel: e.target.checked })}
-                  className={`h-4 w-4 cursor-pointer rounded accent-sky-400 ${
-                    isDark ? 'studio-checkbox-dark' : ''
-                  }`}
+                  className={`h-4 w-4 cursor-pointer rounded ${checkboxCls}`}
                 />
                 16-Bit Bevel
               </label>
@@ -251,7 +251,7 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
                   onChange={(e) =>
                     update({ voxelDepth: Number(e.target.value) as 1 | 2 | 3 })
                   }
-                  className="w-full accent-sky-400"
+                  className={`w-full ${sliderCls}`}
                 />
               </label>
 
@@ -376,7 +376,7 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
               step={0.05}
               value={config.clearSpaceRatio}
               onChange={(e) => update({ clearSpaceRatio: Number(e.target.value) })}
-              className="w-full accent-sky-400"
+              className={`w-full ${sliderCls}`}
             />
           </label>
 
@@ -393,7 +393,7 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
               disabled={isPixelOrVoxel}
               value={config.strokeWidth}
               onChange={(e) => update({ strokeWidth: Number(e.target.value) })}
-              className="w-full accent-sky-400 disabled:cursor-not-allowed"
+              className={`w-full ${sliderCls} disabled:cursor-not-allowed`}
             />
           </label>
         </div>
@@ -408,12 +408,13 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
         <div className="grid grid-cols-3 gap-2 text-[11px]">
           <label
             className={`flex flex-col items-center gap-1 rounded-lg border p-1.5 ${
-              isDark ? 'border-slate-800' : 'border-slate-200'
+              isDark ? 'border-[#E5E7EB]/14' : 'border-[#E5E7EB]'
             }`}
           >
             <span className={labelCls}>Primary</span>
             <input
               type="color"
+              aria-label="Primary color"
               value={config.palette.primary}
               onChange={(e) => updatePalette({ primary: e.target.value.toUpperCase() })}
               className="h-7 w-full cursor-pointer rounded border-0 bg-transparent"
@@ -421,12 +422,13 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
           </label>
           <label
             className={`flex flex-col items-center gap-1 rounded-lg border p-1.5 ${
-              isDark ? 'border-slate-800' : 'border-slate-200'
+              isDark ? 'border-[#E5E7EB]/14' : 'border-[#E5E7EB]'
             }`}
           >
             <span className={labelCls}>Secondary</span>
             <input
               type="color"
+              aria-label="Secondary color"
               value={config.palette.secondary}
               onChange={(e) => updatePalette({ secondary: e.target.value.toUpperCase() })}
               className="h-7 w-full cursor-pointer rounded border-0 bg-transparent"
@@ -434,12 +436,13 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
           </label>
           <label
             className={`flex flex-col items-center gap-1 rounded-lg border p-1.5 ${
-              isDark ? 'border-slate-800' : 'border-slate-200'
+              isDark ? 'border-[#E5E7EB]/14' : 'border-[#E5E7EB]'
             }`}
           >
             <span className={labelCls}>Accent</span>
             <input
               type="color"
+              aria-label="Accent color"
               value={config.palette.accent}
               onChange={(e) => updatePalette({ accent: e.target.value.toUpperCase() })}
               className="h-7 w-full cursor-pointer rounded border-0 bg-transparent"
@@ -511,7 +514,13 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
           </select>
         </label>
 
-        <div className="mt-2.5 rounded-lg bg-slate-950/70 p-2 font-mono text-[10px] text-slate-300">
+        <div
+          className={`mt-2.5 rounded-lg border p-2 font-mono text-[10px] ${
+            isDark
+              ? 'border-[#E5E7EB]/14 bg-[#020408] text-[#F5F8FC]/85'
+              : 'border-[#E5E7EB] bg-[#F5F8FC] text-[#020408]'
+          }`}
+        >
           <div>HEX: {primaryReadout.hex}</div>
           <div>
             RGB: ({primaryReadout.rgb.r}, {primaryReadout.rgb.g}, {primaryReadout.rgb.b})
