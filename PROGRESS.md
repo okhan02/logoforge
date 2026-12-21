@@ -2,7 +2,15 @@
 
 **Active Version:** `v0.7.0 — Security Hardening & Automated CI/CD`  
 **Last Completed Version:** `v0.6.0 — Official Website & Update Announcements`  
-**Last Updated:** 2026-12-21T05:08:32+05:00
+**Last Updated:** 2026-12-21T05:36:10+05:00
+
+---
+
+## Checkpoint — 2026-12-21T05:36:10+05:00 (Repository Visuals Refreshed to Finalized Brand Identity)
+- **Status:** Completed
+- **Outcome:** Refreshed Dark/Light repository hero banners and 4-step visual workflow diagrams in `docs/assets/` (`banner-dark.png`, `banner-light.png`, `workflow-dark.png`, `workflow-light.png`) to match the finalized LogoForge 12-color brand identity and trademark lockup (`README.md` `<picture>` paths verified unchanged).
+- **Agreed Next Steps:**
+  1. Begin `v0.7.0 — Security Hardening, Automated CI/CD & Desktop Installers` (including GitHub Pages deployment for `apps/website`).
 
 ---
 
