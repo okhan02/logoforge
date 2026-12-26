@@ -56,15 +56,26 @@ export function sanitizeHexColor(input: string, fallback = '#38BDF8'): string {
   return '#38BDF8';
 }
 
+/** Reserved Windows device names that cannot be used as standalone filenames. */
+const WINDOWS_RESERVED_FILENAMES = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
+
 /**
  * Sanitizes brand text (primary name, accent text, or tagline).
- * Strips HTML/XML tags, removes control characters, collapses whitespace,
- * and enforces a safe maximum length so layouts stay predictable.
+ * Iteratively strips HTML/XML tags to prevent nested-tag smuggling (e.g. `<<script>`),
+ * removes unsafe URI schemes and inline handlers, removes control characters,
+ * collapses whitespace, and enforces a safe maximum length so layouts stay predictable.
  */
 export function sanitizeBrandText(input: string, maxLength = 48): string {
-  const withoutTags = input.replace(/<[^>]*>/g, '');
+  let withoutTags = input;
+  let prev = '';
+  while (withoutTags !== prev) {
+    prev = withoutTags;
+    withoutTags = withoutTags.replace(/<[^>]*>/g, '');
+  }
   const withoutSchemes = withoutTags
     .replace(/javascript\s*:/gi, '')
+    .replace(/vbscript\s*:/gi, '')
+    .replace(/data\s*:\s*text\/html/gi, '')
     .replace(/\bon[a-z]+\s*=/gi, '');
   const withoutControl = withoutSchemes.replace(/[\u0000-\u001F\u007F]/g, ' ');
   const collapsed = withoutControl.replace(/\s+/g, ' ').trim();
@@ -75,7 +86,8 @@ export function sanitizeBrandText(input: string, maxLength = 48): string {
 /**
  * Defense-in-depth validator run on generated SVG strings.
  * Detects any accidental script tags, inline event handlers (`onload=`, `onclick=`),
- * `javascript:` URIs, `<foreignObject>`, or external `http(s)://` resource links.
+ * `javascript:`/`vbscript:`/`data:text/html` URIs, `<foreignObject>`, embedded elements
+ * (`<iframe>`/`<embed>`/`<object>`), or external `http(s)://` resource links.
  */
 export function assertSafeSvgOutput(svg: string): { safe: boolean; violations: string[] } {
   const violations: string[] = [];
@@ -83,11 +95,20 @@ export function assertSafeSvgOutput(svg: string): { safe: boolean; violations: s
   if (/<script\b/i.test(svg)) {
     violations.push('Contains forbidden <script> tag');
   }
+  if (/<(iframe|embed|object)\b/i.test(svg)) {
+    violations.push('Contains forbidden embedded element (<iframe>/<embed>/<object>)');
+  }
   if (/\son[a-z]+\s*=/i.test(svg)) {
     violations.push('Contains forbidden inline event handler (on*=)');
   }
   if (/javascript\s*:/i.test(svg)) {
     violations.push('Contains forbidden javascript: URI');
+  }
+  if (/vbscript\s*:/i.test(svg)) {
+    violations.push('Contains forbidden vbscript: URI');
+  }
+  if (/data\s*:\s*text\/html/i.test(svg)) {
+    violations.push('Contains forbidden data:text/html URI');
   }
   if (/<foreignObject\b/i.test(svg)) {
     violations.push('Contains forbidden <foreignObject> element');
@@ -100,6 +121,19 @@ export function assertSafeSvgOutput(svg: string): { safe: boolean; violations: s
     safe: violations.length === 0,
     violations,
   };
+}
+
+/**
+ * Escapes user-supplied text before placing it inside a JS/TS block comment
+ * so closing comment markers or line breaks can never break out into executable code.
+ */
+export function escapeJsComment(input: string): string {
+  return input
+    .replace(/[\u0000-\u001F\u007F]/g, ' ')
+    .replace(/\r|\n/g, ' ')
+    .replace(/\*\//g, '*\\/')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 /**
@@ -134,7 +168,8 @@ export function serializeSafeJson(value: unknown): string {
 
 /**
  * Produces a safe, cross-platform lowercase filename without path traversal
- * (`..`, slashes) or reserved Windows characters.
+ * (`..`, slashes), reserved Windows device names (`CON`, `PRN`, `AUX`, `NUL`,
+ * `COM1`-`COM9`, `LPT1`-`LPT9`), or special characters.
  */
 export function sanitizeFilename(baseName: string, extension: string): string {
   const cleanBase = baseName
@@ -143,6 +178,9 @@ export function sanitizeFilename(baseName: string, extension: string): string {
     .replace(/-+/g, '-')
     .replace(/^-|-$/g, '');
   const cleanExt = extension.toLowerCase().replace(/[^a-z0-9]/g, '');
-  const safeBase = cleanBase || 'logoforge-logo';
+  const nonEmptyBase = cleanBase || 'logoforge-logo';
+  const safeBase = WINDOWS_RESERVED_FILENAMES.test(nonEmptyBase)
+    ? `lf-${nonEmptyBase}`
+    : nonEmptyBase;
   return cleanExt ? `${safeBase}.${cleanExt}` : safeBase;
 }

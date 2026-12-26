@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.7.0] — 2026-12-26
+
+### Added
+- **Automated CI/CD, Website Deployment & Desktop Installers (SHA-pinned, least-privilege `permissions: {}`):**
+  - `.github/workflows/ci.yml`: Runs `npm ci`, `npm run typecheck`, `npm test`, `npm run build`, and `npm audit --omit=dev --audit-level=high` on Node 24 for pushes and PRs on `main`, `desktop`, and `website`.
+  - `.github/workflows/deploy-website.yml`: Builds `@logoforge/logo-engine` and `@logoforge/website` (`apps/website/dist/`) and deploys to GitHub Pages.
+  - `.github/workflows/codeql.yml`: Weekly + push/PR CodeQL analysis (`javascript-typescript`, `security-extended`).
+  - `.github/workflows/release-desktop.yml`: Builds native installers across `windows-latest` (`.exe`/`.msi`), `macos-latest` (Universal `.dmg`), and `ubuntu-22.04` (`.AppImage`/`.deb`), generates `SHA256SUMS.txt` from the exact uploaded assets, and attaches them to a **Draft GitHub Release** (never auto-published).
+  - `.github/dependabot.yml`: Weekly grouped updates for `npm`, `github-actions`, and `cargo` (`/apps/desktop/src-tauri`).
+- **Tauri v2 Desktop Bundle Readiness:**
+  - Generated `apps/desktop/src-tauri/icons/` from the official LogoForge LF monogram (`apps/desktop/src/assets/logo-dark.png`).
+  - Enabled `bundle.active: true` (`msi`, `nsis`, `dmg`, `deb`, `appimage`), monorepo `beforeBuildCommand`, `AGPL-3.0-only` license metadata, `Cargo.lock`, and `@tauri-apps/cli` + `tauri` script in `apps/desktop/package.json`.
+- **Guides & Documentation:** Added `guides/CICD_AND_RELEASES.md` (linked in `AGENTS.md` and `.agent/rules/AGENTS.md`) and updated `guides/SECURITY_AND_PATCHES.md`.
+
+### Changed
+- Bumped workspace versions (`@logoforge/logo-engine`, `@logoforge/desktop`, `@logoforge/website`) and Tauri config/`Cargo.toml` to `0.7.0`.
+- Moved `astro` from `dependencies` to `devDependencies` in `apps/website/package.json` (static build-time tool) so `npm audit --omit=dev --audit-level=high` passes cleanly with 0 runtime vulnerabilities.
+
+### Security
+- Hardened `packages/logo-engine/src/security/sanitizer.ts` (reserved Windows device filenames `CON`/`PRN`/`AUX`/`NUL`/`COM1`–`COM9`/`LPT1`–`LPT9`, iterative nested-tag stripping, `vbscript:`/`data:text/html`/`<iframe>`/`<embed>`/`<object>` blocking, `escapeJsComment()`).
+- Hardened `packages/logo-engine/src/exporters/code-exporters.ts` (escaped JSDoc comments, `host.replaceChildren()` instead of `innerHTML`, escaped Python triple-quotes/backslashes in Qt WebView embeds, defense-in-depth SVG safety check).
+- Added `apps/desktop/src/components/SafeSvg.tsx` (`DOMParser` + `document.importNode` + `assertSafeSvgOutput`) and replaced all 11 `dangerouslySetInnerHTML` usages across `apps/desktop/src/components/`.
+- Expanded XSS/sanitization regression tests (`packages/logo-engine/tests/sanitizer.test.ts`, `exporters.test.ts`).
+
 ## [0.6.0] — 2026-12-21
 
 ### Added

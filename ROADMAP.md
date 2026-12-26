@@ -45,12 +45,12 @@
 - [x] Build public showcase and Desktop App download pages
 - [x] Build dedicated Release Notes & Security Patch Announcements page
 
-## v0.7.0 — Security Hardening & Automated CI/CD *(Next)*
-- [ ] Enforce output code sanitization (XSS prevention) across all exporters
-- [ ] Configure GitHub Actions for linting, testing, and checksummed releases
-- [ ] Enable Dependabot and CodeQL security scanning
+## v0.7.0 — Security Hardening & Automated CI/CD *(Completed)*
+- [x] Enforce output code sanitization (XSS prevention) across all exporters
+- [x] Configure GitHub Actions for linting, testing, and checksummed releases
+- [x] Enable Dependabot and CodeQL security scanning
 
-## v1.0.0 — Full Public Release & Mobile App Expansion
+## v1.0.0 — Full Public Release & Mobile App Expansion *(Next)*
 - [ ] Final QA, accessibility audit, and documentation review
 - [ ] Public v1.0.0 release announcement
 - [ ] Plan and initialize Mobile App expansion

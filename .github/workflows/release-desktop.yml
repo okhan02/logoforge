@@ -1,0 +1,227 @@
+name: Release Desktop Installers
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Release tag (e.g. v0.7.0). Defaults to version in tauri.conf.json.'
+        required: false
+        type: string
+
+# Deny all permissions by default; grant only what each job requires.
+permissions: {}
+
+jobs:
+  create-draft-release:
+    name: Create or Reuse Draft Release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      release_id: ${{ steps.release.outputs.release_id }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Resolve tag and ensure Draft GitHub Release exists
+        id: release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_TAG: ${{ inputs.tag_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+
+          if [ -n "$INPUT_TAG" ]; then
+            TAG_NAME="$INPUT_TAG"
+          elif [ "$REF_TYPE" = "tag" ]; then
+            TAG_NAME="$REF_NAME"
+          else
+            APP_VER="$(node -p "require('./apps/desktop/src-tauri/tauri.conf.json').version")"
+            TAG_NAME="v${APP_VER}"
+          fi
+
+          # Validate tag format to prevent injection and malformed release tags.
+          if ! printf '%s' "$TAG_NAME" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.]+)?$'; then
+            echo "Invalid release tag format: $TAG_NAME" >&2
+            exit 1
+          fi
+
+          EXISTING_ID="$(gh api "repos/${GITHUB_REPOSITORY}/releases" --paginate \
+            --jq ".[] | select(.draft == true and .tag_name == \"${TAG_NAME}\") | .id" | head -n 1 || true)"
+
+          if [ -n "$EXISTING_ID" ]; then
+            RELEASE_ID="$EXISTING_ID"
+            echo "Reusing existing draft release ID ${RELEASE_ID} for ${TAG_NAME}."
+          else
+            NOTES="$(cat <<EOF
+          ## LogoForge Studio ${TAG_NAME} (Draft)
+
+          100% free, open-source (**AGPL-3.0-only**), offline Logo & Code Generator.
+
+          ### Included Installers
+          - **Windows:** \`.exe\` (NSIS) & \`.msi\`
+          - **macOS:** Universal \`.dmg\` (Apple Silicon & Intel)
+          - **Linux:** \`.AppImage\` & \`.deb\` (built on Ubuntu 22.04 for broad compatibility)
+
+          ### Verify Downloads (SHA-256)
+          Compare your downloaded installer against \`SHA256SUMS.txt\` attached to this release.
+
+          ### Notice About Unsigned Open-Source Installers
+          Because LogoForge is a \$0-budget community project, installers are not yet code-signed with paid OS certificates. Windows SmartScreen or macOS Gatekeeper may show a standard warning for unsigned open-source apps. Verify the SHA-256 checksum before opening.
+          EOF
+            )"
+            RELEASE_ID="$(gh api --method POST "repos/${GITHUB_REPOSITORY}/releases" \
+              -f tag_name="$TAG_NAME" \
+              -f target_commitish="$GITHUB_SHA" \
+              -f name="LogoForge Studio ${TAG_NAME}" \
+              -f body="$NOTES" \
+              -F draft=true \
+              -F prerelease=false \
+              --jq '.id')"
+            echo "Created draft release ID ${RELEASE_ID} for ${TAG_NAME}."
+          fi
+
+          echo "release_id=${RELEASE_ID}" >> "$GITHUB_OUTPUT"
+          echo "tag_name=${TAG_NAME}" >> "$GITHUB_OUTPUT"
+
+  build-desktop:
+    name: Build (${{ matrix.platform }})
+    needs: create-draft-release
+    runs-on: ${{ matrix.platform }}
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-latest
+            args: ''
+          - platform: macos-latest
+            args: '--target universal-apple-darwin'
+          - platform: ubuntu-22.04
+            args: ''
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js 24 LTS
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: stable
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: 'apps/desktop/src-tauri -> target'
+
+      - name: Install Linux system dependencies (Ubuntu 22.04)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libappindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            xdg-utils
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Build shared logo engine
+        run: npm run build --workspace=@logoforge/logo-engine
+
+      - name: Build & attach Tauri installer to Draft Release
+        uses: tauri-apps/tauri-action@2bdb93444bec41549fade7826d20ae1631b599eb # action-v1.0.1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APPIMAGE_EXTRACT_AND_RUN: '1'
+        with:
+          projectPath: apps/desktop
+          releaseId: ${{ needs.create-draft-release.outputs.release_id }}
+          releaseDraft: true
+          uploadUpdaterJson: false
+          uploadUpdaterSignatures: false
+          retryAttempts: 2
+          args: ${{ matrix.args }}
+
+  generate-checksums:
+    name: Generate & Attach SHA256SUMS.txt
+    needs:
+      - create-draft-release
+      - build-desktop
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Compute SHA-256 checksums for all Draft Release installers
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_ID: ${{ needs.create-draft-release.outputs.release_id }}
+        run: |
+          set -euo pipefail
+          TMPDIR="$(mktemp -d)"
+          trap 'rm -rf "$TMPDIR"' EXIT
+
+          ASSETS_JSON="$(gh api "repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}/assets")"
+
+          # Remove any stale SHA256SUMS.txt before regenerating.
+          OLD_SUMS_ID="$(printf '%s' "$ASSETS_JSON" | jq -r '.[] | select(.name == "SHA256SUMS.txt") | .id' | head -n 1 || true)"
+          if [ -n "$OLD_SUMS_ID" ]; then
+            gh api --method DELETE "repos/${GITHUB_REPOSITORY}/releases/assets/${OLD_SUMS_ID}"
+          fi
+
+          COUNT=0
+          while IFS=$'\t' read -r ASSET_ID ASSET_NAME; do
+            [ -z "$ASSET_ID" ] && continue
+            echo "Downloading ${ASSET_NAME} (asset ${ASSET_ID})..."
+            curl --fail-with-body -sSL \
+              -H "Authorization: Bearer ${GH_TOKEN}" \
+              -H "Accept: application/octet-stream" \
+              "https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/assets/${ASSET_ID}" \
+              -o "${TMPDIR}/${ASSET_NAME}"
+            COUNT=$((COUNT + 1))
+          done < <(printf '%s' "$ASSETS_JSON" | jq -r '.[] | select(.name != "SHA256SUMS.txt") | "\(.id)\t\(.name)"')
+
+          if [ "$COUNT" -eq 0 ]; then
+            echo "No installer assets found on draft release ${RELEASE_ID}." >&2
+            exit 1
+          fi
+
+          (cd "$TMPDIR" && sha256sum * | LC_ALL=C sort -k2) > SHA256SUMS.txt
+          {
+            echo "### Generated SHA256SUMS.txt (${COUNT} assets)"
+            echo '```'
+            cat SHA256SUMS.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          curl --fail-with-body -sSL -X POST \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Content-Type: text/plain; charset=utf-8" \
+            --data-binary @SHA256SUMS.txt \
+            "https://uploads.github.com/repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}/assets?name=SHA256SUMS.txt"
+
+          IS_DRAFT="$(gh api "repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}" --jq '.draft')"
+          if [ "$IS_DRAFT" != "true" ]; then
+            echo "Expected release ${RELEASE_ID} to remain a draft!" >&2
+            exit 1
+          fi
+          echo "Attached SHA256SUMS.txt to draft release ${RELEASE_ID} (${COUNT} installers)."

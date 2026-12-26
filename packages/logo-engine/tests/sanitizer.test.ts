@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   assertSafeSvgOutput,
+  escapeJsComment,
   escapeXmlText,
   renderLogoSvg,
   sanitizeBrandText,
+  sanitizeFilename,
   sanitizeHexColor,
   sanitizeSvgId,
 } from '../src/index.js';
@@ -41,5 +43,41 @@ describe('Security & XSS Sanitizer', () => {
     expect(safety.safe).toBe(true);
     expect(safety.violations).toEqual([]);
     expect(res.svg).not.toContain('<script');
+  });
+
+  it('prefixes reserved Windows device names and strips traversal in sanitizeFilename', () => {
+    expect(sanitizeFilename('CON', 'svg')).toBe('lf-con.svg');
+    expect(sanitizeFilename('prn', 'pdf')).toBe('lf-prn.pdf');
+    expect(sanitizeFilename('AUX', 'png')).toBe('lf-aux.png');
+    expect(sanitizeFilename('nul', 'html')).toBe('lf-nul.html');
+    expect(sanitizeFilename('COM1', 'eps')).toBe('lf-com1.eps');
+    expect(sanitizeFilename('LPT9', 'jsx')).toBe('lf-lpt9.jsx');
+    expect(sanitizeFilename('../../etc/passwd', 'svg')).toBe('etc-passwd.svg');
+  });
+
+  it('iteratively strips nested tags and unsafe URI schemes in sanitizeBrandText', () => {
+    expect(sanitizeBrandText('<<script>alert(1)</script>Logo')).not.toContain('<');
+    expect(sanitizeBrandText('vbscript:msgbox(1) Brand')).not.toMatch(/vbscript:/i);
+    expect(sanitizeBrandText('data:text/html,<svg>Brand')).not.toMatch(/data\s*:\s*text\/html/i);
+  });
+
+  it('rejects iframe, embed, object, vbscript, and data:text/html in assertSafeSvgOutput', () => {
+    const payloads = [
+      '<svg><iframe src="x"></iframe></svg>',
+      '<svg><embed src="x"/></svg>',
+      '<svg><object data="x"></object></svg>',
+      '<svg><a href="vbscript:msgbox(1)">x</a></svg>',
+      '<svg><a href="data:text/html,<script>alert(1)</script>">x</a></svg>',
+    ];
+    for (const payload of payloads) {
+      expect(assertSafeSvgOutput(payload).safe).toBe(false);
+    }
+  });
+
+  it('escapes block comment breakout sequences and newlines in escapeJsComment', () => {
+    const escaped = escapeJsComment('Acme */ alert(1); /*\nLine2');
+    expect(escaped).not.toContain('*/');
+    expect(escaped).not.toContain('\n');
+    expect(escaped).toBe('Acme *\\/ alert(1); /* Line2');
   });
 });

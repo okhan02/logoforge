@@ -1,9 +1,9 @@
 [package]
 name = "logoforge-desktop"
-version = "0.3.0"
+version = "0.7.0"
 description = "LogoForge Studio — Free, open-source offline Logo & Code Generator"
 authors = ["LogoForge Contributors"]
-license = "MIT"
+license = "AGPL-3.0-only"
 edition = "2021"
 
 [lib]

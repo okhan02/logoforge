@@ -1,6 +1,7 @@
 import { renderLogoSvg, type LogoConfig } from '@logoforge/logo-engine';
 import { RotateCcw } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { SafeSvg } from './SafeSvg';
 import { VoxelViewport } from './VoxelViewport';
 
 type StageBackground = 'dark-grid' | 'light' | 'checker' | 'transparent';
@@ -173,11 +174,11 @@ export function PreviewStage({
         {config.style === 'voxel-3d' ? (
           <VoxelViewport config={config} replayToken={replayToken} scalePx={previewWidth} />
         ) : (
-          <div
+          <SafeSvg
             key={`${replayToken}-${config.animation.enabled}-${config.animation.mode}-${config.animation.speed}-${config.animation.loopBuild}`}
+            svg={svgResult.svg}
             style={{ width: `${previewWidth}px`, maxWidth: '100%' }}
             className="flex items-center justify-center p-2 transition-all duration-150 [&>svg]:h-auto [&>svg]:w-full"
-            dangerouslySetInnerHTML={{ __html: svgResult.svg }}
           />
         )}
       </div>

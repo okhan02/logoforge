@@ -29,6 +29,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { downloadBinaryFile, downloadTextFile, formatByteSize } from '../utils/exportHelpers';
 import { BrandMonogram, BrandWordmark } from './BrandLockup';
+import { SafeSvg } from './SafeSvg';
 
 interface ExportBrandKitModalProps {
   open: boolean;
@@ -537,42 +538,42 @@ export function ExportBrandKitModal({
                 </p>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                   <div className="flex flex-col items-center gap-2 rounded-xl border border-[#E5E7EB]/14 bg-[#020408] p-3">
-                    <div
+                    <SafeSvg
+                      svg={iconOnlySvg}
                       className="flex h-20 w-20 items-center justify-center rounded-full border border-[#E5E7EB]/20 p-3.5"
                       style={{ backgroundColor: config.palette.backgroundDark }}
-                      dangerouslySetInnerHTML={{ __html: iconOnlySvg }}
                     />
                     <span className="text-[11px] font-medium text-[#E5E7EB]/70">Circular Avatar</span>
                   </div>
 
                   <div className="flex flex-col items-center gap-2 rounded-xl border border-[#E5E7EB]/14 bg-[#020408] p-3">
-                    <div
+                    <SafeSvg
+                      svg={iconOnlySvg}
                       className="flex h-20 w-20 items-center justify-center rounded-lg border border-[#E5E7EB]/20 p-3.5"
                       style={{ backgroundColor: config.palette.backgroundDark }}
-                      dangerouslySetInnerHTML={{ __html: iconOnlySvg }}
                     />
                     <span className="text-[11px] font-medium text-[#E5E7EB]/70">Square Avatar</span>
                   </div>
 
                   <div className="flex flex-col items-center gap-2 rounded-xl border border-[#E5E7EB]/14 bg-[#020408] p-3">
-                    <div
+                    <SafeSvg
+                      svg={iconOnlySvg}
                       className="flex h-20 w-20 items-center justify-center rounded-[22%] border border-[#E5E7EB]/20 p-3 shadow-inner"
                       style={{ backgroundColor: config.palette.backgroundDark }}
-                      dangerouslySetInnerHTML={{ __html: iconOnlySvg }}
                     />
                     <span className="text-[11px] font-medium text-[#E5E7EB]/70">Rounded App Icon</span>
                   </div>
 
                   <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-[#E5E7EB]/14 bg-[#020408] p-3">
-                    <div
+                    <SafeSvg
+                      svg={darkLockupSvg}
                       className="flex h-9 w-full items-center justify-center rounded-md px-2 [&>svg]:max-h-6 [&>svg]:w-auto"
                       style={{ backgroundColor: config.palette.backgroundDark }}
-                      dangerouslySetInnerHTML={{ __html: darkLockupSvg }}
                     />
-                    <div
+                    <SafeSvg
+                      svg={lightLockupSvg}
                       className="flex h-9 w-full items-center justify-center rounded-md border border-[#E5E7EB] px-2 [&>svg]:max-h-6 [&>svg]:w-auto"
                       style={{ backgroundColor: config.palette.backgroundLight }}
-                      dangerouslySetInnerHTML={{ __html: lightLockupSvg }}
                     />
                     <span className="text-[11px] font-medium text-[#E5E7EB]/70">Light / Dark Lockups</span>
                   </div>

@@ -1,12 +1,12 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "LogoForge Studio",
-  "version": "0.5.0",
+  "version": "0.7.0",
   "identifier": "dev.logoforge.studio",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:5173",
-    "beforeBuildCommand": "npm run build",
+    "beforeBuildCommand": "npm --prefix ../.. run build --workspace=@logoforge/logo-engine && npm run build",
     "frontendDist": "../dist"
   },
   "app": {
@@ -26,6 +26,19 @@
     }
   },
   "bundle": {
-    "active": false
+    "active": true,
+    "targets": ["msi", "nsis", "dmg", "deb", "appimage"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "category": "GraphicsAndDesign",
+    "shortDescription": "Free, open-source offline Logo & Code Generator",
+    "longDescription": "LogoForge Studio creates static and animated Vector, 16-Bit Pixel, and 3D Voxel logos with 100% offline code exports and Brand Kits.",
+    "copyright": "Copyright (c) LogoForge Contributors",
+    "license": "AGPL-3.0-only"
   }
 }

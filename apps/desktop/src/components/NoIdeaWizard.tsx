@@ -7,6 +7,7 @@ import {
   type WizardVibe,
 } from '../utils/wizardRecommendations';
 import { BrandMonogram, BrandWordmark } from './BrandLockup';
+import { SafeSvg } from './SafeSvg';
 
 interface NoIdeaWizardProps {
   open: boolean;
@@ -263,9 +264,9 @@ export function NoIdeaWizard({
                         </span>
                       </div>
                       <div className="stage-dark-grid mb-2.5 flex h-28 items-center justify-center overflow-hidden rounded-lg border border-[#E5E7EB]/14 p-2">
-                        <div
+                        <SafeSvg
+                          svg={previewSvg.svg}
                           className="flex max-h-full max-w-full items-center justify-center [&>svg]:max-h-24 [&>svg]:w-auto"
-                          dangerouslySetInnerHTML={{ __html: previewSvg.svg }}
                         />
                       </div>
                       <p className={`text-[11px] leading-snug ${mutedCls}`}>{pick.reason}</p>

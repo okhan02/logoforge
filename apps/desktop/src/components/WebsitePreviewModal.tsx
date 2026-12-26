@@ -10,6 +10,7 @@ import { Monitor, Moon, Smartphone, Sun, Tablet, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { buildWebsitePreviewHtml, type WebsitePreviewTheme } from '../utils/websitePreviewHtml';
 import { BrandMonogram, BrandWordmark } from './BrandLockup';
+import { SafeSvg } from './SafeSvg';
 
 interface WebsitePreviewModalProps {
   open: boolean;
@@ -416,9 +417,10 @@ export function WebsitePreviewModal({
                       : 'border-[#E5E7EB] bg-[#FFFFFF] text-[#020408]'
                   }`}
                 >
-                  <span
+                  <SafeSvg
+                    as="span"
+                    svg={faviconSvg}
                     className="inline-flex h-4 w-4 shrink-0 items-center justify-center [&>svg]:h-4 [&>svg]:w-4"
-                    dangerouslySetInnerHTML={{ __html: faviconSvg }}
                   />
                   <span className="truncate">
                     {config.brandName}

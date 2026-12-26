@@ -1,8 +1,26 @@
 # LogoForge Progress Log
 
-**Active Version:** `v0.7.0 — Security Hardening & Automated CI/CD`  
-**Last Completed Version:** `v0.6.0 — Official Website & Update Announcements`  
-**Last Updated:** 2026-12-21T05:36:10+05:00
+**Active Version:** `v1.0.0 — Full Public Release & Mobile App Expansion`  
+**Last Completed Version:** `v0.7.0 — Security Hardening, Automated CI/CD & Desktop Installers`  
+**Last Updated:** 2026-12-26T20:41:17+05:00
+
+---
+
+## Checkpoint — 2026-12-26T20:41:17+05:00 (`v0.7.0` Completed & Approved by Owner)
+- **Status:** Completed
+- **Outcome:** Completed `v0.7.0` security hardening, SHA-pinned least-privilege GitHub Actions CI/CD, GitHub Pages deployment, Dependabot & CodeQL scanning, Tauri v2 desktop bundle readiness (`ubuntu-22.04` for Linux, Universal macOS `.dmg`, Windows `.exe`/`.msi` with `SHA256SUMS.txt` on Draft Releases), and `guides/CICD_AND_RELEASES.md`. Left `docs/assets/logo-dark.png` and `docs/assets/logo-light.png` untouched and untracked per Owner instruction.
+- **Added / Updated Paths:** `.github/workflows/{ci,deploy-website,codeql,release-desktop}.yml`, `.github/dependabot.yml`, `packages/logo-engine/src/security/sanitizer.ts`, `packages/logo-engine/src/exporters/code-exporters.ts`, `packages/logo-engine/tests/{sanitizer,exporters}.test.ts`, `apps/desktop/src/components/SafeSvg.tsx`, `apps/desktop/src/components/{PreviewStage,ExportBrandKitModal,NoIdeaWizard,UsabilityStrip,WebsitePreviewModal}.tsx`, `apps/desktop/src-tauri/{tauri.conf.json,Cargo.toml,Cargo.lock,icons/}`, `packages/logo-engine/package.json`, `apps/desktop/package.json`, `apps/website/package.json`, `package-lock.json`, `.gitignore`, `guides/CICD_AND_RELEASES.md`, `guides/SECURITY_AND_PATCHES.md`, `AGENTS.md`, `.agent/rules/AGENTS.md`, `CHANGELOG.md`, `ROADMAP.md`, and `PROGRESS.md`.
+- **Verified Results:**
+  - `npm run typecheck`: Passed (0 errors across `logo-engine`, `desktop`, and `website`; `astro check`: 22 files, 0 errors/warnings/hints).
+  - `npm test`: Passed (15 test files, 75/75 tests passing: `logo-engine` 61, `desktop` 9, `website` 5).
+  - `npm run build`: Passed (all 3 workspaces compiled cleanly; 9 static pages in `apps/website/dist/`).
+  - `npm audit --omit=dev --audit-level=high`: Passed (`found 0 vulnerabilities`, exit `0`).
+  - `cargo generate-lockfile && cargo check`: Passed (`logoforge-desktop v0.7.0`).
+  - DOM sink scan (`dangerouslySetInnerHTML`/`innerHTML`): Passed (0 runtime occurrences in `packages/` or `apps/`).
+  - GitHub Actions YAML, SHA pins & `permissions: {}`: Passed (`PY_YAML_OK`; `ci.yml` 2/2, `codeql.yml` 3/3, `deploy-website.yml` 5/5, `release-desktop.yml` 6/6 pinned; all 4 set top-level `permissions: {}`).
+- **Agreed Next Steps:**
+  1. Complete one-time GitHub repository settings (`Pages → Source: GitHub Actions`, `Actions → Workflow permissions: Read`, `Code security → Dependabot & CodeQL`).
+  2. Test-run workflows and begin `v1.0.0 — Full Public Release & Mobile App Expansion`.
 
 ---
 

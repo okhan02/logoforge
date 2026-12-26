@@ -91,5 +91,6 @@ Before writing any code, creating files, or running modifying commands:
 - [Desktop App Development](guides/DESKTOP_APP_DEVELOPMENT.md) — Running, testing, and extending `apps/desktop` safely.
 - [Website Development](guides/WEBSITE_DEVELOPMENT.md) — Running, testing, and publishing `apps/website` and announcements safely.
 - [Security & Patches](guides/SECURITY_AND_PATCHES.md) — Sanitization, dependency audits, Tauri sandbox rules, and patch checklist.
+- [CI/CD, Security Scanning & Desktop Releases](guides/CICD_AND_RELEASES.md) — GitHub Actions CI, Pages deployment, Dependabot, CodeQL, Draft Releases, and `SHA256SUMS.txt`.
 - [Announcements & Releases](guides/ANNOUNCEMENTS_AND_RELEASES.md) — How approved updates and security patches are published on the website.
 - [How to Create New Guides](guides/HOW_TO_CREATE_NEW_GUIDES.md) — Standard template for adding new playbooks.

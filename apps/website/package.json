@@ -1,6 +1,6 @@
 {
   "name": "@logoforge/website",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "license": "AGPL-3.0-only",
@@ -13,13 +13,13 @@
   },
   "dependencies": {
     "@fontsource/poppins": "^5.1.1",
-    "@logoforge/logo-engine": "*",
-    "astro": "^7.5.2"
+    "@logoforge/logo-engine": "*"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@tailwindcss/vite": "^4.0.0",
     "@types/node": "^22.0.0",
+    "astro": "^7.5.2",
     "tailwindcss": "^4.0.0",
     "typescript": "^5.8.0",
     "vitest": "^3.1.0"

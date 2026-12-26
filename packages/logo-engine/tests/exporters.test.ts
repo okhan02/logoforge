@@ -116,4 +116,51 @@ describe('Live Offline Code Exporters', () => {
     expect(both.filename).toBe('logo-forge.svg');
     expect(single.filename).toBe('logo.svg');
   });
+
+  it('neutralizes JSDoc comment breakout and avoids innerHTML in React exports', () => {
+    for (const style of ['minimalist', 'voxel-3d'] as const) {
+      const res = exportLogoCode(
+        { brandName: 'Acme */ alert(1); /*', brandAccent: '', style },
+        'react',
+      );
+      expect(res.code).not.toContain('innerHTML');
+      const jsdocHeader = res.code.match(/\/\*\*[\s\S]*?\*\//)?.[0] ?? '';
+      expect(jsdocHeader).not.toContain('Acme */');
+      if (style === 'voxel-3d') {
+        expect(res.code).toContain('host.replaceChildren();');
+      }
+    }
+  });
+
+  it('escapes Python triple quotes and backslashes cleanly in Qt WebView embeds', () => {
+    const res = exportLogoCode(
+      { brandName: 'Acme', brandAccent: 'C:\\path"""end', style: 'minimalist' },
+      'desktop-qt',
+    );
+    expect(res.code).toContain('view.setHtml("""');
+    expect(res.code).not.toContain('C:\\path"""end');
+  });
+
+  it('prefixes reserved Windows filenames and blocks nested scripts across all exporters', () => {
+    for (const format of ['svg', 'html', 'react', 'vue'] as const) {
+      const res = exportLogoCode(
+        { brandName: 'CON', brandAccent: '', style: 'minimalist' },
+        format,
+      );
+      expect(res.filename.startsWith('lf-con')).toBe(true);
+    }
+
+    const nestedXss = {
+      brandName: '<<script>alert(1)</script>',
+      brandAccent: 'vbscript:msgbox(1)',
+      tagline: 'data:text/html,<svg>',
+      style: 'minimalist' as const,
+    };
+    for (const format of ALL_FORMATS) {
+      const res = exportLogoCode(nestedXss, format);
+      expect(res.code).not.toContain('<script>alert(1)</script>');
+      expect(res.code).not.toMatch(/vbscript:/i);
+      expect(res.code).not.toMatch(/data\s*:\s*text\/html/i);
+    }
+  });
 });

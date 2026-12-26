@@ -5,6 +5,7 @@ import {
 } from '@logoforge/logo-engine';
 import { AlertTriangle, CheckCircle2, XCircle } from 'lucide-react';
 import { useMemo } from 'react';
+import { SafeSvg } from './SafeSvg';
 import { Tooltip } from './Tooltip';
 
 interface UsabilityStripProps {
@@ -132,15 +133,15 @@ export function UsabilityStrip({ config, uiTheme }: UsabilityStripProps) {
         </div>
         <div className="grid grid-cols-2 gap-2.5">
           <div className="flex h-20 items-center justify-center overflow-hidden rounded-lg border border-[#E5E7EB]/18 bg-[#020408] p-2">
-            <div
+            <SafeSvg
+              svg={darkVariant.svg}
               className="flex max-h-full max-w-full items-center justify-center [&>svg]:max-h-14 [&>svg]:w-auto"
-              dangerouslySetInnerHTML={{ __html: darkVariant.svg }}
             />
           </div>
           <div className="flex h-20 items-center justify-center overflow-hidden rounded-lg border border-[#E5E7EB] bg-[#FFFFFF] p-2">
-            <div
+            <SafeSvg
+              svg={lightVariant.svg}
               className="flex max-h-full max-w-full items-center justify-center [&>svg]:max-h-14 [&>svg]:w-auto"
-              dangerouslySetInnerHTML={{ __html: lightVariant.svg }}
             />
           </div>
         </div>
@@ -157,9 +158,10 @@ export function UsabilityStrip({ config, uiTheme }: UsabilityStripProps) {
         </div>
         <div className="rounded-lg border border-[#E5E7EB]/20 bg-[#020408] p-2">
           <div className="flex items-center gap-2 rounded-t-md bg-[#FFFFFF]/[0.08] px-3 py-1.5 text-xs text-[#FFFFFF]">
-            <span
+            <SafeSvg
+              as="span"
+              svg={faviconVariant.svg}
               className="inline-flex h-4 w-4 shrink-0 items-center justify-center overflow-hidden [&>svg]:h-4 [&>svg]:w-4"
-              dangerouslySetInnerHTML={{ __html: faviconVariant.svg }}
             />
             <span className="truncate font-medium">
               {config.brandName} {config.brandAccent} — Official Site
