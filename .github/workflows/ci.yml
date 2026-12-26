@@ -40,6 +40,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Build shared logo engine
+        run: npm run build --workspace=@logoforge/logo-engine
+
       - name: Typecheck all workspaces
         run: npm run typecheck
 

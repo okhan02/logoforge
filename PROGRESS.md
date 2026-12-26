@@ -1,8 +1,23 @@
 # LogoForge Progress Log
 
-**Active Version:** `v1.0.0 — Full Public Release & Mobile App Expansion`  
-**Last Completed Version:** `v0.7.0 — Security Hardening, Automated CI/CD & Desktop Installers`  
-**Last Updated:** 2026-12-26T20:41:17+05:00
+**Active Version:** `v0.7.0 — Security Hardening, Automated CI/CD & Desktop Installers (Awaiting Green CI, Tag & Draft Release)`  
+**Last Completed Version:** `v0.6.0 — Official Website & Update Announcements`  
+**Last Updated:** 2026-12-27T03:27:08+05:00
+
+---
+
+## Checkpoint — 2026-12-27T03:27:08+05:00 (`v0.7.0` CI Build-Order Fix & Status Alignment)
+- **Status:** In Progress (Awaiting green CI, tag `v0.7.0`, and Draft Release verification before `v1.0.0` begins)
+- **Outcome:** `v0.7.0` code/config is in place on `2c4811e` and `Deploy Website` already passed on `2c4811e` (run `52016227318`, `https://okhan02.github.io/logoforge/`). Fixed the clean-checkout CI bug (`TS2307` missing `@logoforge/logo-engine` `dist/` before `apps/desktop` typecheck/tests) by building `@logoforge/logo-engine` first in root `package.json` (`typecheck` and `test`) and adding an explicit `Build shared logo engine` step after `npm ci` in `.github/workflows/ci.yml`. Left `docs/assets/logo-dark.png` and `docs/assets/logo-light.png` untouched and untracked.
+- **Updated Paths:** `package.json`, `.github/workflows/ci.yml`, `PROGRESS.md`.
+- **Verified Results (Clean Checkout — `packages/logo-engine/dist/` deleted before `typecheck` and again before `test`):**
+  - `npm run typecheck` (`DIST_EXISTS_BEFORE_TYPECHECK=False`): Passed (`exit 0`; `logo-engine`, `desktop`, and `website` `astro check` 22 files: 0 errors, 0 warnings, 0 hints).
+  - `npm test` (`DIST_EXISTS_BEFORE_TEST=False`): Passed (`exit 0`; 15 test files, 75/75 tests passing: `logo-engine` 61, `desktop` 9, `website` 5).
+  - `npm run build`: Passed (`exit 0`; `logo-engine`, `desktop`, and `website` 9 static pages in `apps/website/dist/`).
+  - `.github/workflows/ci.yml` YAML validation: Passed (`CI_YAML_OK`).
+- **Agreed Next Steps:**
+  1. Owner reviews and approves commit/push of this CI fix to `main` (and sync to `desktop`/`website`).
+  2. Confirm green `CI` on GitHub, then tag `v0.7.0` and verify the `Release Desktop Installers` Draft Release + `SHA256SUMS.txt` before beginning `v1.0.0`.
 
 ---
 
