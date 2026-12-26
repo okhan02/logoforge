@@ -19,7 +19,7 @@
     "preview": "node scripts/generate-preview.mjs"
   },
   "devDependencies": {
-    "typescript": "^5.8.0",
+    "typescript": "^7.1.2",
     "vitest": "^3.1.0"
   }
 }
