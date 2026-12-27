@@ -11,6 +11,7 @@ This guide defines how LogoForge uses **Git Worktrees** so agents can work on go
 | `E:\logoforge\main` | `main` | Governance, `guides/`, shared `packages/logo-engine`, releases |
 | `E:\logoforge\desktop` | `desktop` | Tauri v2 + React + TypeScript + Tailwind Desktop App |
 | `E:\logoforge\website` | `website` | Astro + Tailwind public website & release announcements |
+| `E:\logoforge\mobile` | `mobile` *(planned)* | Isolated Tauri v2 Mobile (Android/iOS) expansion (see `guides/MOBILE_APP_DEVELOPMENT.md`) |
 
 ---
 
@@ -19,6 +20,7 @@ This guide defines how LogoForge uses **Git Worktrees** so agents can work on go
    - Shared engine or governance changes -> `E:\logoforge\main`
    - Desktop app UI/Tauri changes -> `E:\logoforge\desktop`
    - Website/announcements changes -> `E:\logoforge\website`
+   - Mobile app planning/scaffold *(once approved & created)* -> `E:\logoforge\mobile`
 2. **Never switch branches inside a worktree** (`git checkout` to another worktree's branch fails by design and keeps work isolated).
 3. **Sync from `main` cleanly:**
    ```powershell

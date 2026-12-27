@@ -1,8 +1,23 @@
 # LogoForge Progress Log
 
-**Active Version:** `v0.7.0 — Security Hardening, Automated CI/CD & Desktop Installers (Awaiting Green CI, Tag & Draft Release)`  
-**Last Completed Version:** `v0.6.0 — Official Website & Update Announcements`  
-**Last Updated:** 2026-12-27T03:27:08+05:00
+**Active Version:** `v1.0.0 — Full Public Release & Mobile App Expansion`  
+**Last Completed Version:** `v0.7.0 — Security Hardening, Automated CI/CD & Desktop Installers (Tagged & Draft Release Verified — Ready for Owner Publish)`  
+**Last Updated:** 2026-12-27T06:59:39+05:00
+
+---
+
+## Checkpoint — 2026-12-27T06:59:39+05:00 (`v0.7.0` Tag & Draft Release Verified; Website Notes & Mobile Guide Drafted)
+- **Status:** Drafted (Awaiting Owner approval before commit/push/worktree creation/release publish)
+- **Outcome:** Confirmed green GitHub Actions on `e524f10` (`CI` on `main`/`desktop`/`website`, `Deploy Website`, `CodeQL`), verified annotated Git tag `v0.7.0` (`dd163e1` → `e524f10`), `Release Desktop Installers` run `52023292565` (`success`), and Draft Release `498960601` (`draft: true`) with all 5 native installers (`.exe`, `.msi`, Universal `.dmg`, `.AppImage`, `.deb`) + `SHA256SUMS.txt`. Drafted `v0-7-0.md`, `download.astro`, `DownloadSection.astro`, and `announcements.test.ts` in `E:\logoforge\website` (`website` branch), plus `guides/MOBILE_APP_DEVELOPMENT.md` and guide links in `E:\logoforge\main` (`main` branch). Transitioned Active Version to `v1.0.0`. Left `docs/assets/logo-dark.png` and `docs/assets/logo-light.png` untouched and untracked.
+- **Updated Paths:**
+  - `E:\logoforge\website`: `apps/website/src/content/announcements/v0-7-0.md`, `apps/website/src/pages/download.astro`, `apps/website/src/components/DownloadSection.astro`, `apps/website/tests/announcements.test.ts`.
+  - `E:\logoforge\main`: `guides/MOBILE_APP_DEVELOPMENT.md`, `AGENTS.md`, `.agent/rules/AGENTS.md`, `guides/GIT_WORKFLOW_AND_WORKTREES.md`, `PROGRESS.md`.
+- **Verified Results:**
+  - `E:\logoforge\website`: `npm run typecheck` (`exit 0`; `astro check` 22 files: 0 errors, 0 warnings, 0 hints), `npm test` (`exit 0`; 15 files, 75/75 tests), `npm run build` (`exit 0`; 10 static pages built including `/announcements/v0-7-0/index.html`).
+  - `E:\logoforge\main`: `npm run typecheck` (`exit 0`; `astro check` 22 files: 0 errors, 0 warnings, 0 hints), `npm test` (`exit 0`; 15 files, 75/75 tests), `npm run build` (`exit 0`; 9 static pages built in `apps/website/dist/`).
+- **Agreed Next Steps:**
+  1. Owner reviews and approves committing/pushing `website` & `main` updates (and creating isolated `E:\logoforge\mobile` worktree when ready).
+  2. Owner manually publishes Draft Release `498960601` (`v0.7.0`) right before merging updated `website` download links to `main` so public download URLs resolve with HTTP 200.
 
 ---
 

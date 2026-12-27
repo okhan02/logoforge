@@ -71,6 +71,7 @@ Before writing any code, creating files, or running modifying commands:
 - `E:\logoforge\main` (`main` branch) — Governance, `guides/`, shared `packages/logo-engine`, and release coordination.
 - `E:\logoforge\desktop` (`desktop` branch) — Tauri v2 + React + TypeScript + Tailwind Desktop App.
 - `E:\logoforge\website` (`website` branch) — Astro + Tailwind public website and release announcements on GitHub Pages.
+- `E:\logoforge\mobile` (`mobile` branch, *planned / not created yet*) — Isolated Tauri v2 Mobile (Android/iOS) expansion sharing `@logoforge/logo-engine`.
 
 ---
 
@@ -90,6 +91,7 @@ Before writing any code, creating files, or running modifying commands:
 - [UI/UX Design System](guides/UI_UX_DESIGN_SYSTEM.md) — Dark-navy studio UI standards, preview stage controls, and accessibility rules.
 - [Desktop App Development](guides/DESKTOP_APP_DEVELOPMENT.md) — Running, testing, and extending `apps/desktop` safely.
 - [Website Development](guides/WEBSITE_DEVELOPMENT.md) — Running, testing, and publishing `apps/website` and announcements safely.
+- [Mobile App Development](guides/MOBILE_APP_DEVELOPMENT.md) — Planning, isolating, and verifying the future Tauri v2 Mobile expansion.
 - [Security & Patches](guides/SECURITY_AND_PATCHES.md) — Sanitization, dependency audits, Tauri sandbox rules, and patch checklist.
 - [CI/CD, Security Scanning & Desktop Releases](guides/CICD_AND_RELEASES.md) — GitHub Actions CI, Pages deployment, Dependabot, CodeQL, Draft Releases, and `SHA256SUMS.txt`.
 - [Announcements & Releases](guides/ANNOUNCEMENTS_AND_RELEASES.md) — How approved updates and security patches are published on the website.
