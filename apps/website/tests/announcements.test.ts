@@ -7,7 +7,7 @@ const ANNOUNCEMENTS_DIR = join(process.cwd(), 'src', 'content', 'announcements')
 describe('Release & Security Announcements Content', () => {
   const files = readdirSync(ANNOUNCEMENTS_DIR).filter((f) => f.endsWith('.md'));
 
-  it('includes all expected versions from v0.1.0 through v0.6.0', () => {
+  it('includes all expected versions from v0.1.0 through v0.7.0', () => {
     expect(files.sort()).toEqual([
       'v0-1-0.md',
       'v0-2-0.md',
@@ -15,6 +15,7 @@ describe('Release & Security Announcements Content', () => {
       'v0-4-0.md',
       'v0-5-0.md',
       'v0-6-0.md',
+      'v0-7-0.md',
     ]);
   });
 
@@ -22,7 +23,7 @@ describe('Release & Security Announcements Content', () => {
     for (const file of files) {
       const content = readFileSync(join(ANNOUNCEMENTS_DIR, file), 'utf-8');
       expect(content).toMatch(/^---\r?\n/);
-      expect(content).toMatch(/version:\s*"v0\.\d+\.\d+"/);
+      expect(content).toMatch(/version:\s*"v\d+\.\d+\.\d+"/);
       expect(content).toMatch(/title:\s*".+"/);
       expect(content).toMatch(/date:\s*"\d{4}-\d{2}-\d{2}"/);
       expect(content).toMatch(/category:\s*"(release|security)"/);

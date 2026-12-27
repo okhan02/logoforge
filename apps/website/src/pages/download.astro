@@ -3,16 +3,48 @@ import DownloadSection from '../components/DownloadSection.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { withBase } from '../utils/paths';
 
-const installerRoadmap = [
-  { platform: 'Windows', format: '.exe / .msi Installer', status: 'Scheduled for v0.7.0 (GitHub Actions + SHA-256)' },
-  { platform: 'macOS', format: '.dmg Universal Bundle', status: 'Scheduled for v0.7.0 (GitHub Actions + SHA-256)' },
-  { platform: 'Linux', format: '.AppImage / .deb Package', status: 'Scheduled for v0.7.0 (GitHub Actions + SHA-256)' },
+const RELEASE_TAG = 'v0.7.0';
+const RELEASE_BASE = `https://github.com/okhan02/logoforge/releases/download/${RELEASE_TAG}`;
+const RELEASE_PAGE = `https://github.com/okhan02/logoforge/releases/tag/${RELEASE_TAG}`;
+const CHECKSUMS_URL = `${RELEASE_BASE}/SHA256SUMS.txt`;
+
+const v070Installers = [
+  {
+    platform: 'Windows (NSIS)',
+    format: '.exe Setup',
+    filename: 'LogoForge.Studio_0.7.0_x64-setup.exe',
+    size: '6.57 MB',
+  },
+  {
+    platform: 'Windows (MSI)',
+    format: '.msi Installer',
+    filename: 'LogoForge.Studio_0.7.0_x64_en-US.msi',
+    size: '7.55 MB',
+  },
+  {
+    platform: 'macOS (Universal)',
+    format: '.dmg (Apple Silicon & Intel)',
+    filename: 'LogoForge.Studio_0.7.0_universal.dmg',
+    size: '18.73 MB',
+  },
+  {
+    platform: 'Linux (AppImage)',
+    format: '.AppImage (Ubuntu 22.04+)',
+    filename: 'LogoForge.Studio_0.7.0_amd64.AppImage',
+    size: '82.40 MB',
+  },
+  {
+    platform: 'Linux (Debian / Ubuntu)',
+    format: '.deb Package',
+    filename: 'LogoForge.Studio_0.7.0_amd64.deb',
+    size: '7.70 MB',
+  },
 ];
 ---
 
 <BaseLayout
   title="Downloads & Getting Started — LogoForge"
-  description="How to run the free, open-source LogoForge Desktop Studio locally today and what is scheduled for v0.7.0 native installers."
+  description="Download free, open-source LogoForge Desktop Studio v0.7.0 native installers with verified SHA-256 checksums or run locally from source."
 >
   <section class="mx-auto max-w-6xl px-4 pt-12 pb-4 sm:px-6 sm:pt-16">
     <p class="text-xs font-bold tracking-widest uppercase" style="color: var(--lf-accent-text);">
@@ -22,65 +54,146 @@ const installerRoadmap = [
       Get LogoForge Desktop Studio
     </h1>
     <p class="mt-3 max-w-2xl text-sm leading-relaxed sm:text-base" style="color: var(--lf-text-secondary);">
-      LogoForge is 100% free and open-source under the AGPL-3.0 Open-Source Core license. You can run the full Desktop Studio locally from source today, or try the interactive engine directly in your browser on the <a href={withBase('/#live-demo')} class="font-semibold underline" style="color: var(--lf-accent-text);">Live Demo</a>.
+      LogoForge is 100% free and open-source under the AGPL-3.0 Open-Source Core license. Download native <strong>{RELEASE_TAG}</strong> installers with verifiable SHA-256 checksums below, run from source, or try the interactive engine directly in your browser on the <a href={withBase('/#live-demo')} class="font-semibold underline" style="color: var(--lf-accent-text);">Live Demo</a>.
     </p>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+    <div class="lf-card rounded-2xl p-6">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-extrabold" style="color: var(--lf-text-primary);">
+            Prebuilt Native Installers ({RELEASE_TAG})
+          </h2>
+          <p class="mt-1 text-sm leading-relaxed" style="color: var(--lf-text-secondary);">
+            Built exclusively via automated GitHub Actions with verifiable SHA-256 checksums.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a
+            href={CHECKSUMS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="lf-card inline-flex items-center rounded-xl px-4 py-2 text-xs font-bold"
+            style="color: var(--lf-accent-text);"
+          >
+            SHA256SUMS.txt
+          </a>
+          <a
+            href={RELEASE_PAGE}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="lf-card inline-flex items-center rounded-xl px-4 py-2 text-xs font-bold"
+            style="color: var(--lf-text-primary);"
+          >
+            GitHub Release ({RELEASE_TAG})
+          </a>
+          <a
+            href={withBase('/announcements/v0-7-0/')}
+            class="lf-card inline-flex items-center rounded-xl px-4 py-2 text-xs font-bold"
+            style="color: var(--lf-text-primary);"
+          >
+            Release Notes
+          </a>
+        </div>
+      </div>
+
+      <div class="mt-5 overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b" style="border-color: var(--lf-border); color: var(--lf-text-muted);">
+              <th class="py-2 pr-3 font-bold">Platform</th>
+              <th class="py-2 pr-3 font-bold">Package</th>
+              <th class="py-2 pr-3 font-bold">Size</th>
+              <th class="py-2 font-bold">Download</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              v070Installers.map((row) => (
+                <tr class="border-b last:border-b-0" style="border-color: var(--lf-border);">
+                  <td class="py-3 pr-3 font-bold" style="color: var(--lf-text-primary);">{row.platform}</td>
+                  <td class="py-3 pr-3 font-mono text-xs" style="color: var(--lf-text-secondary);">{row.format}</td>
+                  <td class="py-3 pr-3 font-mono text-xs" style="color: var(--lf-text-secondary);">{row.size}</td>
+                  <td class="py-3">
+                    <a
+                      href={`${RELEASE_BASE}/${row.filename}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="font-semibold underline"
+                      style="color: var(--lf-accent-text);"
+                    >
+                      {row.filename}
+                    </a>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 py-4 sm:px-6">
+    <div class="grid gap-6 md:grid-cols-2">
+      <div class="lf-card rounded-2xl p-6">
+        <h2 class="text-lg font-extrabold" style="color: var(--lf-text-primary);">
+          Verify Checksums (SHA-256)
+        </h2>
+        <p class="mt-2 text-sm leading-relaxed" style="color: var(--lf-text-secondary);">
+          Compare your downloaded installer against <a href={CHECKSUMS_URL} target="_blank" rel="noopener noreferrer" class="font-semibold underline" style="color: var(--lf-accent-text);">SHA256SUMS.txt</a> before installing:
+        </p>
+        <div
+          class="mt-4 rounded-xl border p-4 font-mono text-xs"
+          style="background-color: #020408; border-color: rgba(229, 231, 235, 0.18); color: #F5F8FC;"
+        >
+          <pre tabindex="0" class="overflow-x-auto leading-relaxed"><code># Windows (PowerShell)
+Get-FileHash .\LogoForge.Studio_0.7.0_x64-setup.exe -Algorithm SHA256
+
+# macOS
+shasum -a 256 LogoForge.Studio_0.7.0_universal.dmg
+
+# Linux
+sha256sum -c SHA256SUMS.txt</code></pre>
+        </div>
+      </div>
+
+      <div class="lf-card rounded-2xl p-6">
+        <h2 class="text-lg font-extrabold" style="color: var(--lf-text-primary);">
+          Unsigned Open-Source Installer Notice
+        </h2>
+        <div
+          class="mt-3 rounded-xl border p-4 text-sm leading-relaxed"
+          style="border-color: rgba(251, 103, 76, 0.45); background-color: rgba(251, 103, 76, 0.08); color: var(--lf-text-primary);"
+        >
+          Because LogoForge is a $0-budget community project licensed under <strong>AGPL-3.0-only</strong>, installers are not yet code-signed with paid OS certificates. Windows SmartScreen or macOS Gatekeeper may show a standard warning for unsigned open-source apps. Always verify the file hash against <strong>SHA256SUMS.txt</strong> before opening.
+        </div>
+      </div>
+    </div>
   </section>
 
   <DownloadSection compact={false} />
 
   <section class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-    <div class="grid gap-6 md:grid-cols-2">
-      <div class="lf-card rounded-2xl p-6">
-        <h2 class="text-lg font-extrabold" style="color: var(--lf-text-primary);">
-          Step-by-Step Local Setup
-        </h2>
-        <ol class="mt-4 space-y-3 text-sm leading-relaxed" style="color: var(--lf-text-secondary);">
-          <li>
-            <strong style="color: var(--lf-text-primary);">1. Install Prerequisites:</strong> Ensure <code class="font-semibold">Git</code> and <code class="font-semibold">Node.js 20+</code> are installed on your computer.
-          </li>
-          <li>
-            <strong style="color: var(--lf-text-primary);">2. Clone &amp; Install:</strong> Run <code class="font-semibold">git clone https://github.com/okhan02/logoforge.git</code> followed by <code class="font-semibold">npm install</code>.
-          </li>
-          <li>
-            <strong style="color: var(--lf-text-primary);">3. Build &amp; Launch:</strong> Run <code class="font-semibold">npm run build</code> and then <code class="font-semibold">npm run dev:desktop</code> to open the Studio at <code class="font-semibold">http://localhost:5173</code>.
-          </li>
-          <li>
-            <strong style="color: var(--lf-text-primary);">4. Optional Native Tauri Shell:</strong> With Rust installed, run <code class="font-semibold">npm run tauri dev</code> inside <code class="font-semibold">apps/desktop</code> to launch the native desktop window.
-          </li>
-        </ol>
-      </div>
-
-      <div class="lf-card rounded-2xl p-6">
-        <h2 class="text-lg font-extrabold" style="color: var(--lf-text-primary);">
-          Prebuilt Native Installers (v0.7.0)
-        </h2>
-        <p class="mt-2 text-sm leading-relaxed" style="color: var(--lf-text-secondary);">
-          Prebuilt binaries will be published exclusively through automated GitHub Actions with verifiable SHA-256 checksums starting in <strong>v0.7.0</strong>.
-        </p>
-
-        <div class="mt-4 overflow-x-auto">
-          <table class="w-full text-left text-xs sm:text-sm">
-            <thead>
-              <tr class="border-b" style="border-color: var(--lf-border); color: var(--lf-text-muted);">
-                <th class="py-2 pr-3 font-bold">Platform</th>
-                <th class="py-2 pr-3 font-bold">Package</th>
-                <th class="py-2 font-bold">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {
-                installerRoadmap.map((row) => (
-                  <tr class="border-b last:border-b-0" style="border-color: var(--lf-border);">
-                    <td class="py-2.5 pr-3 font-bold" style="color: var(--lf-text-primary);">{row.platform}</td>
-                    <td class="py-2.5 pr-3 font-mono text-xs" style="color: var(--lf-text-secondary);">{row.format}</td>
-                    <td class="py-2.5 text-xs font-semibold" style="color: #FB674C;">{row.status}</td>
-                  </tr>
-                ))
-              }
-            </tbody>
-          </table>
-        </div>
-      </div>
+    <div class="lf-card rounded-2xl p-6">
+      <h2 class="text-lg font-extrabold" style="color: var(--lf-text-primary);">
+        Step-by-Step Local Setup
+      </h2>
+      <ol class="mt-4 space-y-3 text-sm leading-relaxed" style="color: var(--lf-text-secondary);">
+        <li>
+          <strong style="color: var(--lf-text-primary);">1. Install Prerequisites:</strong> Ensure <code class="font-semibold">Git</code> and <code class="font-semibold">Node.js 22.23+ (or 24 LTS)</code> are installed on your computer.
+        </li>
+        <li>
+          <strong style="color: var(--lf-text-primary);">2. Clone &amp; Install:</strong> Run <code class="font-semibold">git clone https://github.com/okhan02/logoforge.git</code> followed by <code class="font-semibold">npm install</code>.
+        </li>
+        <li>
+          <strong style="color: var(--lf-text-primary);">3. Build &amp; Launch:</strong> Run <code class="font-semibold">npm run build</code> and then <code class="font-semibold">npm run dev:desktop</code> to open the Studio at <code class="font-semibold">http://localhost:5173</code>.
+        </li>
+        <li>
+          <strong style="color: var(--lf-text-primary);">4. Optional Native Tauri Shell:</strong> With Rust installed, run <code class="font-semibold">npm run tauri dev</code> inside <code class="font-semibold">apps/desktop</code> to launch the native desktop window.
+        </li>
+      </ol>
     </div>
   </section>
 </BaseLayout>
