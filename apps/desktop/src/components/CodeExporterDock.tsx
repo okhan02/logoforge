@@ -61,8 +61,9 @@ export function CodeExporterDock({ config, uiTheme }: CodeExporterDockProps) {
       <div className="flex min-w-0 max-w-full flex-wrap items-center justify-between gap-2 px-4 py-2.5">
         <button
           type="button"
+          aria-expanded={expanded}
           onClick={() => setExpanded((v) => !v)}
-          className={`inline-flex items-center gap-2 text-xs font-bold tracking-wide ${
+          className={`inline-flex min-h-[44px] items-center gap-2 text-xs font-bold tracking-wide lg:min-h-0 ${
             isDark ? 'text-[#06F4FC] hover:text-[#4DAEF8]' : 'text-[#8B3DDF] hover:text-[#AA5FFA]'
           }`}
         >
@@ -81,13 +82,15 @@ export function CodeExporterDock({ config, uiTheme }: CodeExporterDockProps) {
         </button>
 
         {expanded && (
-          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+          <div role="tablist" aria-label="Code export formats" className="flex min-w-0 flex-wrap items-center gap-1.5">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
                 type="button"
+                role="tab"
+                aria-selected={activeTab === tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
+                className={`min-h-[44px] rounded-lg border px-2.5 py-1 text-xs font-medium transition lg:min-h-0 ${
                   activeTab === tab.id
                     ? isDark
                       ? 'border-[#06F4FC] bg-[#06F4FC]/15 text-[#06F4FC] font-semibold'
@@ -122,8 +125,9 @@ export function CodeExporterDock({ config, uiTheme }: CodeExporterDockProps) {
                 <button
                   key={fw.id}
                   type="button"
+                  aria-pressed={desktopTarget === fw.id}
                   onClick={() => setDesktopTarget(fw.id)}
-                  className={`rounded-md border px-2 py-0.5 text-[11px] font-medium transition ${
+                  className={`min-h-[44px] rounded-md border px-2 py-0.5 text-[11px] font-medium transition lg:min-h-0 ${
                     desktopTarget === fw.id
                       ? isDark
                         ? 'border-[#AA5FFA] bg-[#AA5FFA]/20 text-[#AA5FFA]'
@@ -160,7 +164,7 @@ export function CodeExporterDock({ config, uiTheme }: CodeExporterDockProps) {
                 type="button"
                 onClick={() => setWrapLines((w) => !w)}
                 aria-pressed={wrapLines}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
+                className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition lg:min-h-0 ${
                   wrapLines
                     ? isDark
                       ? 'border-[#06F4FC] bg-[#06F4FC]/15 text-[#06F4FC]'
@@ -176,7 +180,7 @@ export function CodeExporterDock({ config, uiTheme }: CodeExporterDockProps) {
               <button
                 type="button"
                 onClick={handleCopy}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition lg:min-h-0 ${
                   isDark
                     ? 'border-[#E5E7EB]/20 bg-[#020408] text-[#FFFFFF] hover:border-[#06F4FC]'
                     : 'border-[#E5E7EB] bg-[#FFFFFF] text-[#020408] hover:border-[#8B3DDF]'
@@ -194,7 +198,7 @@ export function CodeExporterDock({ config, uiTheme }: CodeExporterDockProps) {
                 onClick={() =>
                   downloadTextFile(exported.filename, exported.code, exported.mimeType)
                 }
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition lg:min-h-0 ${
                   isDark
                     ? 'bg-[#06F4FC] text-[#020408] hover:bg-[#00D4E8]'
                     : 'bg-[#8B3DDF] text-[#FFFFFF] hover:bg-[#AA5FFA]'

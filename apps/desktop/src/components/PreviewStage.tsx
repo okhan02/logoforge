@@ -81,8 +81,9 @@ export function PreviewStage({
             <button
               key={bg.id}
               type="button"
+              aria-pressed={stageBg === bg.id}
               onClick={() => handleBackgroundClick(bg.id)}
-              className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
+              className={`min-h-[44px] rounded-lg border px-2.5 py-1 text-xs font-medium transition lg:min-h-0 ${
                 stageBg === bg.id
                   ? isDarkUi
                     ? 'border-[#06F4FC] bg-[#06F4FC]/15 text-[#06F4FC] font-semibold'
@@ -110,8 +111,9 @@ export function PreviewStage({
             <button
               key={sz}
               type="button"
+              aria-pressed={previewWidth === sz}
               onClick={() => setPreviewWidth(sz)}
-              className={`rounded-lg border px-2 py-1 text-xs font-mono transition ${
+              className={`min-h-[44px] rounded-lg border px-2 py-1 text-xs font-mono transition lg:min-h-0 ${
                 previewWidth === sz
                   ? isDarkUi
                     ? 'border-[#06F4FC] bg-[#06F4FC]/15 text-[#06F4FC] font-bold'
@@ -149,7 +151,7 @@ export function PreviewStage({
               <button
                 type="button"
                 onClick={onReplayBuild}
-                className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[11px] font-semibold transition ${
+                className={`inline-flex min-h-[44px] items-center gap-1 rounded-full border px-3 py-1 text-[11px] font-semibold transition lg:min-h-0 ${
                   stageBg === 'light'
                     ? 'border-[#8B3DDF]/35 bg-[#8B3DDF]/10 text-[#8B3DDF] hover:bg-[#8B3DDF]/20'
                     : 'border-[#06F4FC]/40 bg-[#06F4FC]/15 text-[#06F4FC] hover:bg-[#06F4FC]/25'
@@ -198,7 +200,7 @@ export function PreviewStage({
           step={4}
           value={previewWidth}
           onChange={(e) => setPreviewWidth(Number(e.target.value))}
-          className={`flex-1 ${isDarkUi ? 'accent-[#06F4FC]' : 'accent-[#8B3DDF]'}`}
+          className={`min-h-[44px] flex-1 lg:min-h-0 ${isDarkUi ? 'accent-[#06F4FC]' : 'accent-[#8B3DDF]'}`}
         />
         <span
           className={`w-14 text-right font-mono text-xs font-semibold ${

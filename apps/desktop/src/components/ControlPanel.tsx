@@ -69,9 +69,9 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
     ? 'rounded-xl border border-[#E5E7EB]/14 bg-[#FFFFFF]/[0.035] p-3.5'
     : 'rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] p-3.5';
   const inputCls = isDark
-    ? 'w-full rounded-lg border border-[#E5E7EB]/20 bg-[#020408] px-2.5 py-1.5 text-xs text-[#FFFFFF] focus:border-[#06F4FC] focus:outline-none'
-    : 'w-full rounded-lg border border-[#E5E7EB] bg-[#F5F8FC] px-2.5 py-1.5 text-xs text-[#020408] focus:border-[#8B3DDF] focus:outline-none';
-  const pillBase = 'rounded-lg border px-2.5 py-1.5 text-xs font-medium transition';
+    ? 'min-h-[44px] w-full rounded-lg border border-[#E5E7EB]/20 bg-[#020408] px-2.5 py-1.5 text-xs text-[#FFFFFF] focus:border-[#06F4FC] focus:outline-none lg:min-h-0'
+    : 'min-h-[44px] w-full rounded-lg border border-[#E5E7EB] bg-[#F5F8FC] px-2.5 py-1.5 text-xs text-[#020408] focus:border-[#8B3DDF] focus:outline-none lg:min-h-0';
+  const pillBase = 'min-h-[44px] rounded-lg border px-2.5 py-1.5 text-xs font-medium transition lg:min-h-0';
   const pillInactive = isDark
     ? 'border-[#E5E7EB]/18 bg-[#020408] text-[#F5F8FC]/80 hover:border-[#E5E7EB]/40'
     : 'border-[#E5E7EB] bg-[#F5F8FC] text-[#020408]/80 hover:border-[#020408]/35';
@@ -92,6 +92,7 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
 
   return (
     <aside
+      aria-label="Logo customization controls"
       className={`w-full shrink-0 space-y-3.5 overflow-y-auto border-r p-4 lg:w-[360px] ${
         isDark
           ? 'code-scroll-dark border-[#E5E7EB]/14 bg-[#020408]'
@@ -163,6 +164,7 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
             <button
               key={t.id}
               type="button"
+              aria-pressed={config.logoType === t.id}
               onClick={() => {
                 if (t.id === 'wordmark' && config.lockup === 'icon-only') {
                   update({ logoType: t.id, lockup: 'horizontal' });
@@ -190,6 +192,7 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
             <button
               key={s.id}
               type="button"
+              aria-pressed={config.style === s.id}
               onClick={() => update({ style: s.id })}
               className={`${pillBase} ${
                 config.style === s.id ? (isDark ? pillActive : pillActiveLight) : pillInactive
@@ -214,7 +217,7 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
 
           {config.style === 'pixel-16bit' && (
             <div className="flex gap-4 text-xs">
-              <label className="flex cursor-pointer items-center gap-2">
+              <label className="flex min-h-[44px] cursor-pointer items-center gap-2 lg:min-h-0">
                 <input
                   type="checkbox"
                   checked={config.pixelOutline}
@@ -223,7 +226,7 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
                 />
                 1px Outline
               </label>
-              <label className="flex cursor-pointer items-center gap-2">
+              <label className="flex min-h-[44px] cursor-pointer items-center gap-2 lg:min-h-0">
                 <input
                   type="checkbox"
                   checked={config.pixelBevel}
@@ -251,7 +254,7 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
                   onChange={(e) =>
                     update({ voxelDepth: Number(e.target.value) as 1 | 2 | 3 })
                   }
-                  className={`w-full ${sliderCls}`}
+                  className={`min-h-[44px] w-full lg:min-h-0 ${sliderCls}`}
                 />
               </label>
 
@@ -262,6 +265,7 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
                     <button
                       key={tex.id}
                       type="button"
+                      aria-pressed={config.voxelTexture === tex.id}
                       onClick={() => update({ voxelTexture: tex.id })}
                       className={`${pillBase} ${
                         config.voxelTexture === tex.id
@@ -331,6 +335,7 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
             <button
               key={l.id}
               type="button"
+              aria-pressed={config.lockup === l.id}
               onClick={() => {
                 if (l.id === 'icon-only' && config.logoType === 'wordmark') {
                   update({ lockup: l.id, logoType: 'combination' });
@@ -353,6 +358,7 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
             <button
               key={t}
               type="button"
+              aria-pressed={config.theme === t}
               onClick={() => update({ theme: t })}
               className={`${pillBase} ${
                 config.theme === t ? (isDark ? pillActive : pillActiveLight) : pillInactive
@@ -376,7 +382,7 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
               step={0.05}
               value={config.clearSpaceRatio}
               onChange={(e) => update({ clearSpaceRatio: Number(e.target.value) })}
-              className={`w-full ${sliderCls}`}
+              className={`min-h-[44px] w-full lg:min-h-0 ${sliderCls}`}
             />
           </label>
 
@@ -393,7 +399,7 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
               disabled={isPixelOrVoxel}
               value={config.strokeWidth}
               onChange={(e) => update({ strokeWidth: Number(e.target.value) })}
-              className={`w-full ${sliderCls} disabled:cursor-not-allowed`}
+              className={`min-h-[44px] w-full lg:min-h-0 ${sliderCls} disabled:cursor-not-allowed`}
             />
           </label>
         </div>
@@ -417,7 +423,7 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
               aria-label="Primary color"
               value={config.palette.primary}
               onChange={(e) => updatePalette({ primary: e.target.value.toUpperCase() })}
-              className="h-7 w-full cursor-pointer rounded border-0 bg-transparent"
+              className="h-11 w-full cursor-pointer rounded border-0 bg-transparent lg:h-7"
             />
           </label>
           <label
@@ -431,7 +437,7 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
               aria-label="Secondary color"
               value={config.palette.secondary}
               onChange={(e) => updatePalette({ secondary: e.target.value.toUpperCase() })}
-              className="h-7 w-full cursor-pointer rounded border-0 bg-transparent"
+              className="h-11 w-full cursor-pointer rounded border-0 bg-transparent lg:h-7"
             />
           </label>
           <label
@@ -445,7 +451,7 @@ export function ControlPanel({ config, uiTheme, onChange, onReplayBuild }: Contr
               aria-label="Accent color"
               value={config.palette.accent}
               onChange={(e) => updatePalette({ accent: e.target.value.toUpperCase() })}
-              className="h-7 w-full cursor-pointer rounded border-0 bg-transparent"
+              className="h-11 w-full cursor-pointer rounded border-0 bg-transparent lg:h-7"
             />
           </label>
         </div>

@@ -23,7 +23,7 @@ export function Tooltip({ label, explanation }: TooltipProps) {
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
         onClick={() => setOpen((prev) => !prev)}
-        className="ml-1.5 inline-flex h-4 w-4 items-center justify-center rounded-full text-[var(--lf-text-muted)] transition-colors hover:text-[var(--lf-accent-text)] focus:outline-none focus:ring-2 focus:ring-[var(--lf-focus-ring)]"
+        className="-my-3 ml-1.5 inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--lf-text-muted)] transition-colors hover:text-[var(--lf-accent-text)] focus:outline-none focus:ring-2 focus:ring-[var(--lf-focus-ring)] lg:my-0 lg:h-4 lg:w-4"
       >
         <HelpCircle className="h-3.5 w-3.5" />
       </button>

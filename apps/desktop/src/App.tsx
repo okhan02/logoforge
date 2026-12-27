@@ -44,6 +44,13 @@ export function App() {
         uiTheme === 'dark' ? 'bg-[#020408] text-[#FFFFFF]' : 'bg-[#F5F8FC] text-[#020408]'
       }`}
     >
+      <a
+        href="#studio-main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:inline-flex focus:min-h-[44px] focus:items-center focus:rounded-lg focus:border-2 focus:border-[#06F4FC] focus:bg-[#020408] focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-[#FFFFFF]"
+      >
+        Skip to main content
+      </a>
+
       <StudioHeader
         uiTheme={uiTheme}
         animationEnabled={config.animation.enabled}
@@ -65,7 +72,7 @@ export function App() {
         onOpenWizard={() => setWizardOpen(true)}
       />
 
-      <main className="flex w-full min-w-0 max-w-full flex-1 flex-col lg:flex-row">
+      <main id="studio-main" className="flex w-full min-w-0 max-w-full flex-1 flex-col lg:flex-row">
         <ControlPanel
           config={config}
           uiTheme={uiTheme}

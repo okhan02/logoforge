@@ -54,7 +54,7 @@ export function StudioHeader({
                   : 'border-[#8B3DDF]/25 bg-[#8B3DDF]/10 text-[#8B3DDF]'
               }`}
             >
-              v0.5.0
+              v0.7.0
             </span>
           </div>
           <p className={`text-xs ${isDark ? 'text-[#E5E7EB]/65' : 'text-[#020408]/65'}`}>
@@ -75,8 +75,9 @@ export function StudioHeader({
       >
         <button
           type="button"
+          aria-pressed={!animationEnabled}
           onClick={() => onToggleAnimationMode(false)}
-          className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+          className={`min-h-[44px] rounded-lg px-3 py-1.5 text-xs font-semibold transition lg:min-h-0 ${
             !animationEnabled
               ? isDark
                 ? 'bg-[#06F4FC]/20 text-[#06F4FC]'
@@ -90,8 +91,9 @@ export function StudioHeader({
         </button>
         <button
           type="button"
+          aria-pressed={animationEnabled}
           onClick={() => onToggleAnimationMode(true)}
-          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+          className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition lg:min-h-0 ${
             animationEnabled
               ? isDark
                 ? 'bg-[#AA5FFA]/20 text-[#AA5FFA]'
@@ -111,7 +113,7 @@ export function StudioHeader({
         <button
           type="button"
           onClick={onQuickDownloadSvg}
-          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+          className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition lg:min-h-0 ${
             isDark
               ? 'border-[#E5E7EB]/20 bg-[#FFFFFF]/[0.035] text-[#FFFFFF] hover:border-[#06F4FC]'
               : 'border-[#E5E7EB] bg-[#F5F8FC] text-[#020408] hover:border-[#8B3DDF]'
@@ -123,7 +125,7 @@ export function StudioHeader({
         <button
           type="button"
           onClick={onQuickDownloadHtml}
-          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+          className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition lg:min-h-0 ${
             isDark
               ? 'border-[#E5E7EB]/20 bg-[#FFFFFF]/[0.035] text-[#FFFFFF] hover:border-[#06F4FC]'
               : 'border-[#E5E7EB] bg-[#F5F8FC] text-[#020408] hover:border-[#8B3DDF]'
@@ -136,7 +138,7 @@ export function StudioHeader({
         <button
           type="button"
           onClick={onOpenWebsitePreview}
-          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+          className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition lg:min-h-0 ${
             isDark
               ? 'border-[#06F4FC]/40 bg-[#06F4FC]/10 text-[#06F4FC] hover:border-[#06F4FC] hover:bg-[#06F4FC]/20'
               : 'border-[#8B3DDF]/35 bg-[#8B3DDF]/10 text-[#8B3DDF] hover:border-[#8B3DDF]'
@@ -149,7 +151,7 @@ export function StudioHeader({
         <button
           type="button"
           onClick={onOpenBrandKit}
-          className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold shadow-md transition ${
+          className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold shadow-md transition lg:min-h-0 ${
             isDark
               ? 'bg-[#06F4FC] text-[#020408] hover:bg-[#00D4E8]'
               : 'bg-[#8B3DDF] text-[#FFFFFF] hover:bg-[#AA5FFA]'
@@ -162,7 +164,7 @@ export function StudioHeader({
         <button
           type="button"
           onClick={onOpenWizard}
-          className="brand-gradient-bg inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold text-[#020408] shadow-md transition hover:brightness-110"
+          className="brand-gradient-bg inline-flex min-h-[44px] items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold text-[#020408] shadow-md transition hover:brightness-110 lg:min-h-0"
         >
           <Wand2 className="h-3.5 w-3.5" />
           No-Idea Wizard
@@ -173,7 +175,7 @@ export function StudioHeader({
           onClick={onToggleUiTheme}
           aria-label="Switch between Dark Mode and Light Mode"
           aria-pressed={!isDark}
-          className={`inline-flex h-9 shrink-0 cursor-pointer flex-row items-center gap-2 rounded-full border px-3.5 text-xs font-medium whitespace-nowrap transition-colors ${
+          className={`inline-flex min-h-[44px] shrink-0 cursor-pointer flex-row items-center gap-2 rounded-full border px-3.5 text-xs font-medium whitespace-nowrap transition-colors lg:h-9 lg:min-h-0 ${
             isDark
               ? 'border-[#E5E7EB]/20 bg-[#FFFFFF]/[0.035] text-[#FFFFFF] hover:border-[#06F4FC]/60'
               : 'border-[#E5E7EB] bg-[#F5F8FC] text-[#020408] hover:border-[#8B3DDF]/60'

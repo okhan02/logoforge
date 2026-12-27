@@ -66,13 +66,14 @@ export function AnimationPanel({
             <button
               key={card.id}
               type="button"
+              aria-pressed={active}
               onClick={() => {
                 update({ mode: card.id });
                 if (card.id === 'build') {
                   onReplayBuild();
                 }
               }}
-              className={`rounded-xl border p-2.5 text-left transition ${
+              className={`min-h-[44px] rounded-xl border p-2.5 text-left transition lg:min-h-0 ${
                 active
                   ? isDark
                     ? 'border-[#06F4FC] bg-[#06F4FC]/15'
@@ -125,7 +126,7 @@ export function AnimationPanel({
           step={0.25}
           value={animation.speed}
           onChange={(e) => update({ speed: Number(e.target.value) })}
-          className={`w-full ${isDark ? 'accent-[#06F4FC]' : 'accent-[#8B3DDF]'}`}
+          className={`min-h-[44px] w-full lg:min-h-0 ${isDark ? 'accent-[#06F4FC]' : 'accent-[#8B3DDF]'}`}
         />
       </label>
 
@@ -139,7 +140,7 @@ export function AnimationPanel({
           <button
             type="button"
             onClick={onReplayBuild}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
+            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold transition lg:min-h-0 ${
               isDark
                 ? 'bg-[#06F4FC] text-[#020408] hover:bg-[#00D4E8]'
                 : 'bg-[#8B3DDF] text-[#FFFFFF] hover:bg-[#AA5FFA]'
@@ -148,7 +149,7 @@ export function AnimationPanel({
             <RotateCcw className="h-3.5 w-3.5" />
             Replay Build
           </button>
-          <label className="flex cursor-pointer items-center gap-2 text-xs">
+          <label className="flex min-h-[44px] cursor-pointer items-center gap-2 text-xs lg:min-h-0">
             <input
               type="checkbox"
               checked={animation.loopBuild}
@@ -165,7 +166,7 @@ export function AnimationPanel({
       {/* 3D Voxel Particles Toggle */}
       {style === 'voxel-3d' && (
         <label
-          className={`mt-2.5 flex cursor-pointer items-center gap-2 border-t pt-2.5 text-xs ${
+          className={`mt-2.5 flex min-h-[44px] cursor-pointer items-center gap-2 border-t pt-2.5 text-xs lg:min-h-0 ${
             isDark ? 'border-[#E5E7EB]/14' : 'border-[#E5E7EB]'
           }`}
         >
