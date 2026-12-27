@@ -12,7 +12,7 @@ import BrandWordmark from './BrandWordmark.astro';
     <div class="grid gap-8 md:grid-cols-3">
       <div class="space-y-3">
         <a href={withBase('/')} class="inline-flex items-center gap-2.5">
-          <BrandLogo sizeClass="h-9 w-9" loading="lazy" />
+          <BrandLogo sizeClass="h-9 w-9" loading="eager" />
           <BrandWordmark class="text-xl" />
         </a>
         <p class="max-w-xs text-sm leading-relaxed" style="color: var(--lf-text-secondary);">
@@ -120,7 +120,7 @@ import BrandWordmark from './BrandWordmark.astro';
         LogoForge — Open-Source Core under AGPL-3.0. Brand &amp; LF monogram protected by Trademark Policy. Zero external trackers or paid APIs.
       </p>
       <p>
-        Website v0.6.0 &bull; Powered by <code class="font-semibold">@logoforge/logo-engine</code>
+        Website v0.7.0 &bull; Powered by <code class="font-semibold">@logoforge/logo-engine</code>
       </p>
     </div>
   </div>

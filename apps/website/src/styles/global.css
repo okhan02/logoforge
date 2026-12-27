@@ -96,6 +96,29 @@
   color: transparent;
 }
 
+[data-theme="light"] .brand-gradient-text {
+  background: linear-gradient(
+    90deg,
+    #00D4E8 0%,
+    #4DAEF8 24%,
+    #8B3DDF 52%,
+    #D64B9D 76%,
+    #FB674C 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (forced-colors: active) {
+  .brand-gradient-text {
+    background: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    color: CanvasText;
+  }
+}
+
 .brand-gradient-bg {
   background: linear-gradient(
     90deg,

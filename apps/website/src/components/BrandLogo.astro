@@ -20,13 +20,21 @@ const {
   <Image
     src={logoDark}
     alt={alt}
+    width={256}
+    height={256}
     loading={loading}
+    decoding="async"
+    data-logo-theme="dark"
     class={`theme-dark-only object-contain mix-blend-lighten ${sizeClass}`}
   />
   <Image
     src={logoLight}
     alt={alt}
+    width={256}
+    height={256}
     loading={loading}
+    decoding="async"
+    data-logo-theme="light"
     class={`theme-light-only object-contain ${sizeClass}`}
   />
 </span>

@@ -84,12 +84,15 @@ export function initLiveDemo(): void {
   const copyBtn = document.getElementById('demo-copy-code') as HTMLButtonElement | null;
   const copyStatus = document.getElementById('demo-copy-status');
 
+  const getActiveSiteTheme = (): ThemeMode =>
+    document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+
   const state: DemoState = {
     brandName: 'Logo',
     brandAccent: 'Forge',
     style: 'gradient',
     paletteIndex: 0,
-    theme: 'dark',
+    theme: getActiveSiteTheme(),
     animEnabled: false,
     animMode: 'idle',
     animSpeed: 1.0,
@@ -456,10 +459,28 @@ export function initLiveDemo(): void {
     drawVoxelFrame(performance.now());
   });
 
+  // Keep the Live Demo logo, wordmark, and subtitle synced with site theme toggles
+  const onSiteThemeChange = (event: Event) => {
+    const detail = (event as CustomEvent<{ theme?: ThemeMode }>).detail;
+    const nextTheme: ThemeMode =
+      detail?.theme === 'light' || detail?.theme === 'dark' ? detail.theme : getActiveSiteTheme();
+    if (state.theme === nextTheme) return;
+    state.theme = nextTheme;
+    renderPreview();
+  };
+  window.addEventListener('logoforge:theme-change', onSiteThemeChange);
+
   // Initial render
   renderPreview();
 
-  document.addEventListener('astro:before-swap', stopVoxelLoop, { once: true });
+  document.addEventListener(
+    'astro:before-swap',
+    () => {
+      stopVoxelLoop();
+      window.removeEventListener('logoforge:theme-change', onSiteThemeChange);
+    },
+    { once: true },
+  );
 }
 
 initLiveDemo();

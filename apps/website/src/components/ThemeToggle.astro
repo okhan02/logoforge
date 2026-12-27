@@ -12,7 +12,7 @@ const { id = 'site-theme-toggle' } = Astro.props;
   data-theme-toggle
   aria-label="Switch between Dark Mode and Light Mode"
   aria-pressed="false"
-  class="lf-card inline-flex h-9 cursor-pointer flex-row items-center gap-2 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors hover:border-[#06F4FC]/60"
+  class="lf-card inline-flex min-h-[44px] cursor-pointer flex-row items-center gap-2 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors hover:border-[#06F4FC]/60 md:h-9 md:min-h-0"
   style="color: var(--lf-text-primary);"
 >
   <span class="theme-dark-only inline-flex flex-row items-center gap-2 whitespace-nowrap">
@@ -52,6 +52,8 @@ const { id = 'site-theme-toggle' } = Astro.props;
         btn.addEventListener('click', () => {
           const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
           document.documentElement.dataset.theme = next;
+          const meta = document.querySelector('meta[name="color-scheme"]');
+          if (meta) meta.setAttribute('content', next);
           try {
             localStorage.setItem(STORAGE_KEY, next);
           } catch {
@@ -67,6 +69,13 @@ const { id = 'site-theme-toggle' } = Astro.props;
     if (!window.__lfThemeToggleBound) {
       window.__lfThemeToggleBound = true;
       document.addEventListener('astro:page-load', bindThemeToggles);
+      window.addEventListener('logoforge:theme-change', (event) => {
+        const theme = event.detail?.theme || document.documentElement.dataset.theme || 'dark';
+        const isLight = theme === 'light';
+        document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(isLight));
+        });
+      });
     }
   })();
 </script>

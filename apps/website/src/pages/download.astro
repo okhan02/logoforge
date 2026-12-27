@@ -59,7 +59,7 @@ const v070Installers = [
   </section>
 
   <section class="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-    <div class="lf-card rounded-2xl p-6">
+    <div class="lf-card min-w-0 rounded-2xl p-6">
       <div class="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 class="text-lg font-extrabold" style="color: var(--lf-text-primary);">
@@ -74,7 +74,7 @@ const v070Installers = [
             href={CHECKSUMS_URL}
             target="_blank"
             rel="noopener noreferrer"
-            class="lf-card inline-flex items-center rounded-xl px-4 py-2 text-xs font-bold"
+            class="lf-card inline-flex min-h-[44px] items-center rounded-xl px-4 py-2 text-xs font-bold md:min-h-0"
             style="color: var(--lf-accent-text);"
           >
             SHA256SUMS.txt
@@ -83,14 +83,14 @@ const v070Installers = [
             href={RELEASE_PAGE}
             target="_blank"
             rel="noopener noreferrer"
-            class="lf-card inline-flex items-center rounded-xl px-4 py-2 text-xs font-bold"
+            class="lf-card inline-flex min-h-[44px] items-center rounded-xl px-4 py-2 text-xs font-bold md:min-h-0"
             style="color: var(--lf-text-primary);"
           >
             GitHub Release ({RELEASE_TAG})
           </a>
           <a
             href={withBase('/announcements/v0-7-0/')}
-            class="lf-card inline-flex items-center rounded-xl px-4 py-2 text-xs font-bold"
+            class="lf-card inline-flex min-h-[44px] items-center rounded-xl px-4 py-2 text-xs font-bold md:min-h-0"
             style="color: var(--lf-text-primary);"
           >
             Release Notes
@@ -120,7 +120,7 @@ const v070Installers = [
                       href={`${RELEASE_BASE}/${row.filename}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      class="font-semibold underline"
+                      class="inline-flex min-h-[44px] items-center font-semibold underline md:min-h-0"
                       style="color: var(--lf-accent-text);"
                     >
                       {row.filename}
@@ -137,7 +137,7 @@ const v070Installers = [
 
   <section class="mx-auto max-w-6xl px-4 py-4 sm:px-6">
     <div class="grid gap-6 md:grid-cols-2">
-      <div class="lf-card rounded-2xl p-6">
+      <div class="lf-card min-w-0 rounded-2xl p-6">
         <h2 class="text-lg font-extrabold" style="color: var(--lf-text-primary);">
           Verify Checksums (SHA-256)
         </h2>
@@ -159,7 +159,7 @@ sha256sum -c SHA256SUMS.txt</code></pre>
         </div>
       </div>
 
-      <div class="lf-card rounded-2xl p-6">
+      <div class="lf-card min-w-0 rounded-2xl p-6">
         <h2 class="text-lg font-extrabold" style="color: var(--lf-text-primary);">
           Unsigned Open-Source Installer Notice
         </h2>
@@ -176,7 +176,7 @@ sha256sum -c SHA256SUMS.txt</code></pre>
   <DownloadSection compact={false} />
 
   <section class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-    <div class="lf-card rounded-2xl p-6">
+    <div class="lf-card min-w-0 rounded-2xl p-6">
       <h2 class="text-lg font-extrabold" style="color: var(--lf-text-primary);">
         Step-by-Step Local Setup
       </h2>
