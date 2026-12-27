@@ -1,3 +1,5 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   DEMO_CODE_FORMATS,
@@ -12,11 +14,30 @@ describe('Website Path & Live Demo Helpers', () => {
   it('resolves base-path URLs cleanly for GitHub Pages', () => {
     expect(withBase('/download/', '/logoforge/')).toBe('/logoforge/download/');
     expect(withBase('favicon.png', '/logoforge')).toBe('/logoforge/favicon.png');
+    expect(withBase('/announcements/v0-7-0/', '/logoforge')).toBe('/logoforge/announcements/v0-7-0/');
     expect(withBase('/announcements/', '/')).toBe('/announcements/');
     expect(withBase('#live-demo', '/logoforge/')).toBe('#live-demo');
     expect(withBase('https://github.com/okhan02/logoforge', '/logoforge/')).toBe(
       'https://github.com/okhan02/logoforge',
     );
+  });
+
+  it('keeps official logo assets present, eager-loaded, and theme-synced', () => {
+    const cwd = process.cwd();
+    expect(existsSync(join(cwd, 'src', 'assets', 'logo-dark.png'))).toBe(true);
+    expect(existsSync(join(cwd, 'src', 'assets', 'logo-light.png'))).toBe(true);
+    expect(existsSync(join(cwd, 'public', 'favicon.png'))).toBe(true);
+
+    const brandLogo = readFileSync(join(cwd, 'src', 'components', 'BrandLogo.astro'), 'utf-8');
+    const navbar = readFileSync(join(cwd, 'src', 'components', 'Navbar.astro'), 'utf-8');
+    const footer = readFileSync(join(cwd, 'src', 'components', 'Footer.astro'), 'utf-8');
+    const liveDemo = readFileSync(join(cwd, 'src', 'scripts', 'live-demo.ts'), 'utf-8');
+
+    expect(brandLogo).not.toContain('loading="lazy"');
+    expect(footer).not.toContain('loading="lazy"');
+    expect(navbar).not.toContain('hover:opacity-90');
+    expect(liveDemo).toContain('logoforge:theme-change');
+    expect(liveDemo).toContain('document.documentElement.dataset.theme');
   });
 
   it('renders safe SVGs across all non-voxel styles including 16-Bit Pixel', () => {

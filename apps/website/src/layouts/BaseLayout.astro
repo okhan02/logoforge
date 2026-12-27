@@ -30,30 +30,43 @@ const {
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="icon" type="image/png" href={withBase('/favicon.png')} />
+    <meta name="color-scheme" content="dark" />
     <ClientRouter />
     <script is:inline>
       (() => {
+        const STORAGE_KEY = 'logoforge-site-theme';
         const readTheme = () => {
           try {
-            const saved = localStorage.getItem('logoforge-site-theme');
-            return saved === 'light' || saved === 'dark' ? saved : 'dark';
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved === 'light' || saved === 'dark') return saved;
           } catch {
-            return 'dark';
+            // Fall back to current document state when storage is blocked
           }
+          return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
         };
 
-        document.documentElement.dataset.theme = readTheme();
+        const applyTheme = (doc, theme) => {
+          if (!doc?.documentElement) return;
+          doc.documentElement.dataset.theme = theme;
+          const meta = doc.querySelector('meta[name="color-scheme"]');
+          if (meta) meta.setAttribute('content', theme);
+        };
+
+        applyTheme(document, readTheme());
 
         if (!window.__lfThemeTransitionBound) {
           window.__lfThemeTransitionBound = true;
           document.addEventListener('astro:before-swap', (event) => {
-            const nextTheme = readTheme();
-            if (event.newDocument?.documentElement) {
-              event.newDocument.documentElement.dataset.theme = nextTheme;
-            }
+            applyTheme(event.newDocument, readTheme());
           });
           document.addEventListener('astro:after-swap', () => {
-            document.documentElement.dataset.theme = readTheme();
+            applyTheme(document, readTheme());
+          });
+          window.addEventListener('storage', (event) => {
+            if (event.key !== STORAGE_KEY) return;
+            const nextTheme = event.newValue === 'light' ? 'light' : 'dark';
+            applyTheme(document, nextTheme);
+            window.dispatchEvent(new CustomEvent('logoforge:theme-change', { detail: { theme: nextTheme } }));
           });
         }
       })();
@@ -62,7 +75,7 @@ const {
   <body>
     <a
       href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:px-4 focus:py-2 focus:text-sm focus:font-bold"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:inline-flex focus:min-h-[44px] focus:items-center focus:rounded-lg focus:px-4 focus:py-2 focus:text-sm focus:font-bold"
       style="background-color: #020408; color: #FFFFFF; border: 2px solid #06F4FC;"
     >
       Skip to main content
