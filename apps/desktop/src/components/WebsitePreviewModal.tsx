@@ -80,12 +80,12 @@ export function WebsitePreviewModal({
         ...config,
         idPrefix: `${config.idPrefix}-tabfav`,
         style: config.style === 'voxel-3d' ? 'pixel-16bit' : config.style,
-        theme: siteTheme,
+        theme: uiTheme,
         logoType: config.logoType === 'wordmark' ? 'lettermark' : config.logoType,
         lockup: 'icon-only',
         animation: { ...config.animation, enabled: false },
       }).svg,
-    [config, siteTheme],
+    [config, uiTheme],
   );
 
   // Intercept #anchor link clicks inside srcDoc from the host so Chromium never navigates
